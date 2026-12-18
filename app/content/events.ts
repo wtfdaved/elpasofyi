@@ -126,7 +126,7 @@ export const ANNUAL_EVENTS: AnnualEvent[] = [
     where: 'Sun Bowl Stadium, UTEP',
     what: 'The 93rd edition of one of the oldest college bowl games in the country, played into the side of the mountain and broadcast nationally on CBS.',
     why: 'New in 2026: Old El Paso took over as title sponsor in September, replacing Tony the Tiger after years of Kellogg’s branding. The game is now the Old El Paso Sun Bowl.',
-    next: { start: '2026-12-31', detail: '93rd Sun Bowl, noon Mountain, on CBS' },
+    next: { start: '2026-12-31', detail: 'SMU vs. UCLA, noon Mountain, on CBS. Khalid at halftime' },
     source: { label: 'Sun Bowl Association', url: 'https://sunbowl.org' },
     tags: ['football', 'tradition', 'new year'],
     marquee: true,
