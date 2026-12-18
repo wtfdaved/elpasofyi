@@ -28,6 +28,50 @@ export interface NewsPost {
 
 const POSTS: NewsPost[] = [
   {
+    slug: 'new-years-eve-el-paso-2026',
+    title: 'New Year\u2019s Eve in El Paso: where to go this year',
+    dek: 'A bowl game at noon, a free tailgate before it, and a hotel downtown throwing three parties at once. Here is what is confirmed for December 31, and what is still up in the air.',
+    date: '2026-12-18',
+    category: 'Events',
+    readMinutes: 4,
+    tags: ['new year', 'sun bowl', 'downtown', 'nightlife', 'winterfest'],
+    sources: [
+      { label: 'Sun Bowl Association \u2014 Fan Fiesta', url: 'https://sunbowl.org/events/old-el-paso-sun-bowl-fan-fiesta-presented-by-el-paso-live' },
+      { label: 'Sun Bowl Association \u2014 Pregame Fan Party', url: 'https://sunbowl.org/events/sun-bowl-pregame-fan-party-presented-by-visit-el-paso' },
+      { label: 'El Paso Times, via Yahoo Sports \u2014 Sun Bowl 2026 guide', url: 'https://sports.yahoo.com/college-football/articles/sun-bowl-2026-guide-smu-211456799.html' },
+      { label: 'Hotel Paso Del Norte \u2014 Banda & Besos', url: 'https://www.eventbrite.com/e/banda-besos-new-years-eve-at-hotel-paso-del-norte-tickets-2003427715227' },
+      { label: 'Hotel Paso Del Norte \u2014 El Mirador rooftop', url: 'https://www.eventbrite.com/e/new-years-eve-at-el-mirador-with-niikko-swae-tickets-2003418564858' },
+      { label: 'Hotel Paso Del Norte \u2014 The Dome Bar', url: 'https://www.eventbrite.com/e/new-years-eve-at-the-dome-bar-reserved-table-experience-tickets-2004960397521' },
+      { label: 'Hotel Paso Del Norte \u2014 Barrel Room pregame', url: 'https://www.eventbrite.com/e/new-years-eve-pregame-at-the-barrel-room-tickets-2006444847551' },
+      { label: 'City of El Paso \u2014 2025 Star Drop release', url: 'https://www.elpasotexas.gov/assets/Press-Releases/2025.12.08-NEWS-RELEASE_New-Years-Eve-El-Paso-Star-Drop.pdf' },
+      { label: 'City of El Paso \u2014 fireworks remain illegal in city limits', url: 'https://www.elpasotexas.gov/assets/Press-Releases/2026.06.26-NEWS-RELEASE_Fireworks-Remain-Illegal-Within-City-Limits.pdf' },
+      { label: 'El Paso Live \u2014 The Rink at WinterFest', url: 'https://elpasolive.com/events/the-rink-at-winterfest' },
+    ],
+    body: [
+      'New Year\u2019s Eve lands on a Thursday this year, and in El Paso it starts at breakfast. The Sun Bowl kicks off at noon, which means the city gets a full day of plans before anyone counts down to 2027.',
+      'Here is what organizers have confirmed so far, in the order the day runs. We have left out prices on purpose: check the organizer\u2019s page before you buy.',
+      '## The night before: Fan Fiesta',
+      '- **Wednesday, December 30, 4 to 10 p.m.:** the Old El Paso Sun Bowl Fan Fiesta at the El Paso Convention Center. The Sun Bowl Association calls it a free, family-friendly event open to the public, with local bands, university pep rallies and a battle of the SMU and UCLA bands.',
+      '## The afternoon: the Sun Bowl',
+      '- **8:30 to 11:30 a.m.:** the free Pregame Fan Party at Sun Bowl Stadium, with music, games, giveaways, food and drinks, and both university bands.',
+      '- **Noon:** SMU and UCLA in the 93rd Old El Paso Sun Bowl, on CBS, with Khalid at halftime. The El Paso Times reports that parking lots open at 6 a.m. and game-day ticket windows open at 8 a.m. at the stadium\u2019s north and south entrances.',
+      'Our earlier Sun Bowl post has the rest of the game-week story, from the Meta sponsorship to the Plaza movie nights.',
+      '## The night: downtown',
+      'Hotel Paso Del Norte has the busiest calendar we found, with four separate New Year\u2019s Eve events under one roof at 10 Henry Trost Court. All four are 21 and up.',
+      '- **The Barrel Room, 5 to 10 p.m.:** a walk-in pregame with a tequila or mezcal pour and music. No reservation needed, and no food served.',
+      '- **The Dome Bar, from 5 p.m.:** reserved tables for four under the dome, live music from Joshua Lucero starting at 9, and a midnight countdown with a balloon drop. The table is the ticket; food and drinks are extra.',
+      '- **Banda & Besos, 8 p.m. to 2 a.m.:** the main party, with Grupo Kronos, La Suprema and Grupo Panthera after midnight, plus dinner stations, tacos and pozole.',
+      '- **El Mirador rooftop, 9 p.m. to 2 a.m.:** DJ DroppDeadd, then Niikko & Swae from 11 to 1, on the hotel\u2019s 10th floor.',
+      '## The city\u2019s Star Drop: not announced yet',
+      'For the last two New Year\u2019s Eves the City of El Paso has run a free Star Drop at San Jacinto Plaza, from 8 p.m. to midnight with live music, DJs, food trucks and, last year, a new 30-foot star. As of December 18 we have not seen the city announce a 2026 edition. We will update this post if it does; epwinterfest.com is the place to watch.',
+      'WinterFest itself runs through January 3, so the lights at San Jacinto Plaza are up either way, and El Paso Live lists ice rink sessions at the Convention Center on New Year\u2019s Day.',
+      '## Leave the fireworks at home',
+      'The city says the sale, possession and use of fireworks are prohibited inside El Paso city limits, and violators can face a Class C misdemeanor and a fine of up to $500. If you want a big moment at midnight without the citation, the Dome Bar\u2019s balloon drop is the legal version.',
+      '## Getting home',
+      'Downtown is the center of gravity this year, and most of these events end at 1 or 2 a.m. Pick your ride home before you leave the house, not at last call.',
+    ],
+  },
+  {
     slug: 'sun-bowl-week-smu-ucla-khalid',
     title: 'Sun Bowl season is here: SMU, UCLA, and Khalid at halftime',
     dek: 'The 93rd Old El Paso Sun Bowl has its teams and its halftime act. Here is what is set, why Meta\u2019s name is on it, and what fills the two weeks before kickoff.',
@@ -317,7 +361,7 @@ const POSTS: NewsPost[] = [
   },
 ];
 
-export const NEWS: NewsPost[] = [...POSTS].sort((a, b) => (a.date < b.date ? 1 : -1));
+export const NEWS: NewsPost[] = [...POSTS].sort((a, b) => b.date.localeCompare(a.date));
 
 export const NEWS_CATEGORIES: NewsCategory[] = ['Dispatch', 'Food', 'Outdoors', 'Events', 'Site Update'];
 
