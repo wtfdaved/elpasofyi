@@ -30,7 +30,7 @@ const POSTS: NewsPost[] = [
   {
     slug: 'new-years-eve-el-paso-2026',
     title: 'New Year\u2019s Eve in El Paso: where to go this year',
-    dek: 'A bowl game at noon, a free tailgate before it, and a hotel downtown throwing three parties at once. Here is what is confirmed for December 31, and what is still up in the air.',
+    dek: 'A bowl game at noon, a free tailgate before it, and one downtown hotel hosting four New Year\u2019s Eve events. Here is what is confirmed for December 31, and what is still up in the air.',
     date: '2026-12-18',
     category: 'Events',
     readMinutes: 4,
