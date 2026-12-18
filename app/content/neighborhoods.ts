@@ -29,7 +29,7 @@ export const NEIGHBORHOODS: Neighborhood[] = [
       'Walkable in a way almost nothing else in El Paso is.',
     ],
     knownFor: ['San Jacinto Plaza', 'The Plaza Theatre', 'Southwest University Park', 'Union Plaza bars'],
-    eat: ['Elemi', 'Café Central', 'Anson 11', 'Tabla', 'DeadBeach Brewery', 'The Tap'],
+    eat: ['Elemi', 'Café Central', 'Anson 11', 'DeadBeach Brewery', 'The Tap'],
     doHere: ['El Paso Museum of Art', 'El Paso Museum of History', 'Chihuahuas game', 'Mural walk'],
     goIf: 'You want dinner, a show, and a bar without moving your car.',
   },

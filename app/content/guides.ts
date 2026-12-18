@@ -1,4 +1,16 @@
-/** Itineraries. Each one is a route you could follow start to finish today. */
+import { THINGS, DO_LABELS } from './things-to-do';
+
+/**
+ * Guides come in three kinds:
+ * - itinerary: a route you could follow start to finish today (the default)
+ * - list: a set of places, each linking to its listing, in no particular order
+ * - basics: a practical explainer for residents and visitors, written in `body`
+ *
+ * Same editorial rules as the rest of the site: nothing invented, no printed
+ * prices or hours, and every fact in a basics guide traced to a source in `sources`.
+ */
+
+export type GuideKind = 'itinerary' | 'list' | 'basics';
 
 export interface GuideStop {
   time: string;
@@ -19,7 +31,23 @@ export interface Guide {
   stops: GuideStop[];
   swaps?: string[];
   tags: string[];
+  /** Defaults to 'itinerary'. */
+  kind?: GuideKind;
+  /** Explainer text, rendered with Prose: "## " headings, "- " lists, **bold**, [label](url). */
+  body?: string[];
+  /** ISO date the facts were last checked against their sources. */
+  checked?: string;
+  /** Where the facts came from. Shown at the bottom of the page. */
+  sources?: { label: string; url: string }[];
 }
+
+/** Everything on /do that its source lists as free, rebuilt from the listings so the two never disagree. */
+const FREE_STOPS: GuideStop[] = THINGS.filter((t) => t.cost?.startsWith('Free')).map((t) => ({
+  time: `${DO_LABELS[t.category]} · ${t.area}`,
+  title: t.name,
+  detail: t.blurb,
+  href: `/do/${t.slug}`,
+}));
 
 export const GUIDES: Guide[] = [
   {
@@ -40,7 +68,7 @@ export const GUIDES: Guide[] = [
       { time: 'Sat 12:30 p.m.', title: 'Lunch at L&J Cafe', detail: 'Cheese enchiladas under red chile at the Old Place by the Graveyard. Walk Concordia Cemetery next door afterward.', href: '/eat/l-and-j-cafe' },
       { time: 'Sat 3 p.m.', title: 'El Paso Museum of Art', detail: 'Free, cold, and downtown. Then a coffee and a lap around San Jacinto Plaza.', href: '/do/el-paso-museum-of-art' },
       { time: 'Sat 6 p.m.', title: 'Scenic Drive at dusk', detail: 'Park at Murchison and watch El Paso and Juárez light up as one city.', href: '/do/scenic-drive-overlook' },
-      { time: 'Sat 8 p.m.', title: 'Dinner downtown', detail: 'Elemi if you can get in, Café Central if you want white tablecloths, Tabla if there are four of you.', href: '/eat' },
+      { time: 'Sat 8 p.m.', title: 'Dinner downtown', detail: 'Elemi if you can get in, Café Central if you want white tablecloths.', href: '/eat' },
       { time: 'Sun 9 a.m.', title: 'Pan dulce in Segundo Barrio', detail: 'Tray, tongs, and a walk past the murals on the way back to the car.', href: '/eat/bowie-bakery' },
       { time: 'Sun 11 a.m.', title: 'The Mission Trail', detail: 'Ysleta, Socorro, San Elizario. Three centuries in about three hours, plus the plaza in San Eli.', href: '/do/el-paso-mission-trail' },
       { time: 'Sun 4 p.m.', title: "Cattleman's, or a patio", detail: 'Drive east to the ranch for a steak and a sunset, or stay in town and take the patio at Ardovino’s.', href: '/eat/cattlemans-steakhouse' },
@@ -115,10 +143,129 @@ export const GUIDES: Guide[] = [
       { time: '9 a.m.', title: 'Coffee, then San Jacinto Plaza', detail: 'Start at the alligators. Luis Jiménez’s sculpture stands where live ones lived until 1965.', href: '/do/san-jacinto-plaza' },
       { time: '10 a.m.', title: 'El Paso Museum of Art', detail: 'Free admission, strong Mexican colonial holdings, cold air.', href: '/do/el-paso-museum-of-art' },
       { time: '11:30 a.m.', title: 'Museum of History and the Digital Wall', detail: 'Pull apart a century of El Paso photographs with your hands.', href: '/do/el-paso-museum-of-history' },
-      { time: '12:30 p.m.', title: 'Lunch in Union Plaza', detail: 'Tabla, or a brewery lunch at DeadBeach on Texas Ave.', href: '/eat/deadbeach-brewery' },
+      { time: '12:30 p.m.', title: 'Lunch in Union Plaza', detail: 'A brewery lunch at DeadBeach on Texas Ave.', href: '/eat/deadbeach-brewery' },
       { time: '2 p.m.', title: 'The Plaza Theatre', detail: 'Even if there is nothing playing, look at the building. In August, the Classic Film Festival takes it over completely.', href: '/do/plaza-theatre' },
       { time: '3 p.m.', title: 'Murals toward Segundo Barrio', detail: 'Walk south. The walls get better the farther you go.', href: '/do/downtown-art-district' },
       { time: 'Evening', title: 'Ballgame or a bar', detail: 'Chihuahuas in season, otherwise The Tap or Craft & Social.', href: '/do/southwest-university-park' },
+    ],
+  },
+  {
+    slug: 'new-to-el-paso',
+    kind: 'basics',
+    title: 'New to El Paso: your first-month checklist',
+    dek: 'Car, license, utilities, trash day, voting and a library card, in the order that saves you a second trip to the same office.',
+    length: 'Checklist',
+    bestFor: 'New residents, including anyone moving here for work',
+    season: 'Year-round',
+    checked: '2026-12-18',
+    tags: ['moving', 'new residents', 'practical'],
+    intro: [
+      'Most of moving to El Paso is the same paperwork as moving anywhere in Texas. A few things are different here, and the order matters, because the state wants one step done before it will do the next.',
+    ],
+    stops: [],
+    body: [
+      '## First, the clock',
+      'El Paso runs on Mountain Time, not Central Time like most of Texas. El Paso County, Hudspeth County and part of Culberson County are the only parts of the state on Mountain Time, so a 10 a.m. call with Austin or Dallas is 9 a.m. here.',
+      '## Your car comes first',
+      'Texas Department of Public Safety asks new residents to have their vehicles registered in Texas before they apply for a Texas driver license. Do it in this order.',
+      '- **Inspection.** El Paso County is one of the state\u2019s emissions counties, so your car needs a passing emissions inspection at a DPS-certified station before you can register it. You also need Texas minimum liability insurance.',
+      '- **Registration, within 30 days.** The Texas Department of Motor Vehicles gives new residents 30 days from the move to register. You register at the El Paso County Tax Assessor-Collector, with your insurance card and proof of ownership. [TxDMV\u2019s New to Texas page](https://www.txdmv.gov/motorists/new-to-texas) has the full list.',
+      '- **Driver license, within 90 days.** DPS lets you drive on a valid out-of-state license for up to 90 days after you move. [DPS\u2019s moving to Texas guide](https://www.dps.texas.gov/section/driver-license/moving-texas) lists what to bring.',
+      '## Turn on the utilities',
+      '- **Electricity:** El Paso Electric. Start service on its [start and stop service page](https://www.epelectric.com/customer-service/start-stop-service).',
+      '- **Water and sewer:** El Paso Water. Its site has a Start, Transfer, Stop option in the residential section at [epwater.org](https://www.epwater.org).',
+      '- **Natural gas:** Texas Gas Service, which serves El Paso homes. You need an online account at [texasgasservice.com](https://www.texasgasservice.com) to start, stop or transfer service in its app.',
+      '## Trash, recycling and 311',
+      '- **Collection day:** the City of El Paso picks up garbage and curbside recycling. Households have a gray bin and a blue bin. Look up your day with the Collection Day tool on the [Environmental Services page](https://www.elpasotexas.gov/environmental-services).',
+      '- **Big items:** the city has special collections for bulky household junk, and five Citizen Collection Stations take residents\u2019 trash, household hazardous waste and bulky items. They do not take construction or demolition material, and they are not for businesses or contractors.',
+      '- **Problems:** potholes, missed pickups, graffiti and the rest go to 311. Call 3-1-1 or report it online.',
+      '## Register to vote',
+      'In El Paso County, your application has to reach the Elections Department at least 30 days before an election. You can download it from the [county elections site](https://epcountyvotestx.gov/voter-information/voter-registration), or pick one up at a post office, a DPS office, a high school or any El Paso Public Library branch. If you are already registered in Texas and just moved, you can update your address online through the Texas Secretary of State.',
+      '## Get a library card',
+      'A general El Paso Public Library card is free for City of El Paso residents. Bring a U.S. government-issued photo ID with your current address, or a Matr\u00edcula Consular, plus proof of address if your ID does not show it. You can [apply online](https://www.elpasolibrary.org/using-the-library/get-a-card/) and pick the card up at a branch a few days later, or get a digital card.',
+      '## Then go find your part of town',
+      'Once the paperwork is done, start with [the neighborhoods](/neighborhoods), learn [how to get around](/guides/getting-around-el-paso), and work through [the free things to do](/guides/free-things-to-do-in-el-paso). [Your first 48 hours](/guides/first-48-hours-in-el-paso) works just as well for new residents as it does for visitors.',
+    ],
+    sources: [
+      { label: 'Wikipedia \u2014 Time in Texas', url: 'https://en.wikipedia.org/wiki/Time_in_Texas' },
+      { label: 'Texas DPS \u2014 Moving to Texas', url: 'https://www.dps.texas.gov/section/driver-license/moving-texas' },
+      { label: 'TxDMV \u2014 New to Texas', url: 'https://www.txdmv.gov/motorists/new-to-texas' },
+      { label: 'El Paso Electric \u2014 Start/Stop Service', url: 'https://www.epelectric.com/customer-service/start-stop-service' },
+      { label: 'El Paso Water', url: 'https://www.epwater.org/business' },
+      { label: 'City of El Paso \u2014 Texas Gas Service rate case release, Feb. 2026', url: 'https://www.elpasotexas.gov/assets/Press-Releases/2026.02.05-NEWS-RELEASE_Railroad-Commission-Approves-Texas-Gas-Service-Rate-Increase-City-Reviewing-Next-Steps.pdf' },
+      { label: 'Texas Gas Service \u2014 new customer welcome', url: 'https://www.texasgasservice.com/media/TGS/Inserts_Brochures/TGS-new-customer-welcome-Eng-Esp.pdf' },
+      { label: 'City of El Paso \u2014 Environmental Services', url: 'https://www.elpasotexas.gov/environmental-services' },
+      { label: 'El Paso County Elections \u2014 Voter Registration', url: 'https://epcountyvotestx.gov/voter-information/voter-registration' },
+      { label: 'El Paso Public Library \u2014 Get a Card', url: 'https://www.elpasolibrary.org/using-the-library/get-a-card/' },
+    ],
+  },
+  {
+    slug: 'getting-around-el-paso',
+    kind: 'basics',
+    title: 'Getting around El Paso: airport, Brio, streetcar, train and the bridge',
+    dek: 'Most of El Paso is built for driving. Here is what works when you are not, from the airport bus to walking across to Ju\u00e1rez.',
+    length: 'Explainer',
+    bestFor: 'Visitors without a car, new residents, anyone flying in',
+    season: 'Year-round',
+    checked: '2026-12-18',
+    tags: ['transit', 'airport', 'border', 'practical'],
+    intro: [
+      'El Paso stretches about 25 miles along the Franklin Mountains, and most of our guides assume a car. But downtown, UTEP, the airport and the main corridors are all on transit, and the bridge to Ju\u00e1rez is a walk from downtown.',
+      'Fares and schedules change, so we link to the agencies instead of printing them. Check Sun Metro\u2019s own site before you ride.',
+    ],
+    stops: [],
+    body: [
+      '## From the airport',
+      '- **Sun Metro Route 33** runs daily between El Paso International Airport and the Five Points Transit Center, with stops including Loretto Academy and Bassett Place. It does not run on city holidays.',
+      '- **The Montana Brio** rapid-transit line has a station at the airport.',
+      '- **Taxis** are licensed by the city and wait outside baggage claim around the clock.',
+      '## Brio: the fast buses',
+      'Brio is Sun Metro\u2019s rapid-transit network. It runs on four corridors named for the streets they follow: **Mesa**, the first line, opened in 2014; **Dyer**, toward the Northeast, and **Alameda**, toward Mission Valley, both opened in 2018; and **Montana**, toward the East Side by way of the airport, opened in 2022.',
+      '## The streetcar',
+      'The El Paso Streetcar runs a 4.8-mile route in two loops through uptown and downtown. It connects UTEP, the ballpark, hospitals, government buildings, historic neighborhoods and the international bridge, and you can transfer to Sun Metro buses and Brio. Check [Sun Metro\u2019s streetcar page](https://sunmetro.net/streetcar/streetcar-route) for the current schedule and fares.',
+      '## Walking to Ju\u00e1rez',
+      '- **Which bridge:** of the three bridges the City of El Paso runs, only Paso del Norte, at the foot of downtown, is open to people on foot, in both directions. Stanton-Lerdo and Ysleta-Zaragoza are for vehicles.',
+      '- **Wait times:** the city links each bridge to live wait times at [pdnuno.com](https://pdnuno.com/border-crossings/paso-del-norte).',
+      '- **Coming back:** U.S. Customs and Border Protection accepts a U.S. passport, a passport card, an enhanced driver license or a trusted traveler card such as SENTRI from U.S. citizen adults at land crossings. U.S. citizen children under 16 can show an original or copy of a birth certificate.',
+      '- **Before you go:** the State Department\u2019s [Mexico travel advisory](https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories/mexico-travel-advisory.html) puts Chihuahua state, which includes Ju\u00e1rez, at Level 3, \u201creconsider travel,\u201d and asks U.S. citizens to follow the same limits on where in Ju\u00e1rez its own employees may go. Read it before you cross.',
+      '## By train',
+      'Amtrak stops at Union Depot, 700 San Francisco St., on the west edge of downtown. The Sunset Limited, between New Orleans and Los Angeles, and the Texas Eagle each stop three times a week in each direction, so check the schedule on [amtrak.com](https://www.amtrak.com/sunsetlimited) before you plan around it.',
+      '## If you are driving',
+      'I-10 runs the length of the city. [Transmountain Road](/do/transmountain-road) crosses the Franklin Mountains between the West Side and the Northeast, and it is worth driving once just for the view.',
+    ],
+    sources: [
+      { label: 'El Paso International Airport \u2014 Buses and taxis', url: 'https://www.elpasointernationalairport.com/parking-and-transportation/transportation/buses-and' },
+      { label: 'City of El Paso \u2014 Airport Brio station advisory, May 2023', url: 'https://elpasotexas.gov/assets/Press-Releases/2023.05.16-MEDIA-ADVISORY_Sun-Metro-Hosting-Ribbon-Cutting-Ceremony-for-New-AIrport-Brio-Station.pdf' },
+      { label: 'Wikipedia \u2014 Sun Metro Brio', url: 'https://en.wikipedia.org/wiki/Sun_Metro_Brio' },
+      { label: 'Sun Metro \u2014 Streetcar route', url: 'https://sunmetro.net/streetcar/streetcar-route' },
+      { label: 'City of El Paso \u2014 International Bridges', url: 'https://elpasotexas.gov/international-bridges' },
+      { label: 'CBP \u2014 Western Hemisphere Travel Initiative FAQs', url: 'https://cbp.gov/travel/us-citizens/western-hemisphere-travel-initiative/faqs' },
+      { label: 'U.S. State Department \u2014 Mexico travel advisory, May 29, 2026', url: 'https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories/mexico-travel-advisory.html' },
+      { label: 'Amtrak \u2014 Sunset Limited', url: 'https://www.amtrak.com/sunsetlimited' },
+      { label: 'Rail Passengers Association \u2014 El Paso station fact sheet', url: 'https://www.railpassengers.org/site/assets/files/1903/elp.pdf' },
+    ],
+  },
+  {
+    slug: 'free-things-to-do-in-el-paso',
+    kind: 'list',
+    title: 'Free things to do in El Paso',
+    dek: 'Museums, a national memorial, the missions, murals, overlooks and canyons, all with no admission charge.',
+    length: `${FREE_STOPS.length} places`,
+    bestFor: 'Anyone on a budget, families, and new residents',
+    season: 'Year-round; outdoor spots are best October through April',
+    checked: '2026-12-18',
+    tags: ['free', 'budget', 'family', 'overview'],
+    intro: [
+      'A surprising amount of El Paso costs nothing to see. The city-run art and history museums downtown have free general admission, Chamizal National Memorial charges no entry fee, and the best views in town are from a public road.',
+      'Special exhibits can carry a fee even where general admission is free, and parking is not always free. Check the place\u2019s own page before you go.',
+    ],
+    stops: FREE_STOPS,
+    sources: [
+      { label: 'El Paso Museum of Art \u2014 Visit', url: 'https://epma.art/visit' },
+      { label: 'El Paso Museum of History \u2014 Visit', url: 'https://history.elpasotexas.gov/visit' },
+      { label: 'NPS \u2014 Chamizal National Memorial fees', url: 'https://www.nps.gov/cham/planyourvisit/fees.htm' },
+      { label: 'El Paso Holocaust Museum', url: 'https://elpasoholocaustmuseum.org/' },
+      { label: 'Visit El Paso \u2014 National Border Patrol Museum', url: 'https://visitelpaso.com/places/national-border-patrol-museum' },
     ],
   },
 ];

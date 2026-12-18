@@ -23,7 +23,7 @@ export const NAV: { label: string; href: string; blurb: string }[] = [
   { label: 'Things to Do', href: '/do', blurb: 'Mountains, missions, museums, ballgames' },
   { label: 'Events', href: '/events', blurb: 'The annual calendar, month by month' },
   { label: 'News', href: '/news', blurb: 'Dispatches on what is going on' },
-  { label: 'Guides', href: '/guides', blurb: 'Itineraries you can actually follow' },
+  { label: 'Guides', href: '/guides', blurb: 'Itineraries, plus basics for new arrivals' },
   { label: 'Neighborhoods', href: '/neighborhoods', blurb: 'Block by block' },
 ];
 

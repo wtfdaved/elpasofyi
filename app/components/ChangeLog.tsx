@@ -19,7 +19,9 @@ export default function ChangeLog({ limit }: { limit?: number }) {
         <li key={`${change.kind}-${change.name}`} className="flex flex-col gap-2 py-5 sm:flex-row sm:gap-6">
           <div className="flex shrink-0 items-start gap-3 sm:w-52">
             <span className={`chip ${TONE[change.kind]}`}>{CHANGE_LABELS[change.kind]}</span>
-            <span className="font-mono text-xs uppercase tracking-widest text-ink-faint">{change.when}</span>
+            {change.when && (
+              <span className="font-mono text-xs uppercase tracking-widest text-ink-faint">{change.when}</span>
+            )}
           </div>
           <div>
             <h3 className="text-lg leading-snug">
