@@ -18,6 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/news`, changeFrequency: 'daily', priority: 0.9 },
     { url: `${base}/guides`, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${base}/neighborhoods`, changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${base}/map`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${base}/stay`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${base}/about`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${base}/privacy`, changeFrequency: 'yearly', priority: 0.2 },

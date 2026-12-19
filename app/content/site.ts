@@ -38,6 +38,7 @@ export const NAV: { label: string; href: string; blurb: string }[] = [
   { label: 'News', href: '/news', blurb: 'Dispatches on what is going on' },
   { label: 'Guides', href: '/guides', blurb: 'Itineraries, plus basics for new arrivals' },
   { label: 'Neighborhoods', href: '/neighborhoods', blurb: 'Block by block' },
+  { label: 'Map', href: '/map', blurb: 'Every listing with an address, pinned' },
 ];
 
 export const SECONDARY_NAV: { label: string; href: string }[] = [
