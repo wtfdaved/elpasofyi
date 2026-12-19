@@ -1,5 +1,7 @@
 /** Small helpers for outbound links. */
 
+import { SITE } from '../content/site';
+
 /** A maps search URL that works on desktop and both mobile platforms. */
 export function mapsUrl(name: string, address?: string): string {
   const query = [name, address, 'El Paso, TX'].filter(Boolean).join(', ');
@@ -23,4 +25,14 @@ export function longDate(iso: string): string {
     year: 'numeric',
     timeZone: 'UTC',
   });
+}
+
+/**
+ * A Stay22 "Allez" link that opens the hotel on a booking site with our
+ * affiliate ID, so a booking credits elpaso.fyi. Docs: dev.stay22.com/docs/allez/parameters
+ */
+export function stay22Url(opts: { hotelname: string; address: string; campaign: string }): string | undefined {
+  if (!SITE.stay22.aid) return undefined;
+  const q = new URLSearchParams({ aid: SITE.stay22.aid, hotelname: opts.hotelname, address: opts.address, campaign: opts.campaign });
+  return `https://www.stay22.com/allez/roam?${q.toString()}`;
 }

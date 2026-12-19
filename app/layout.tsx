@@ -64,6 +64,7 @@ export const metadata: Metadata = {
 
 const GA_ID = SITE.tracking.gaMeasurementId;
 const GTM_ID = SITE.tracking.gtmId;
+const LMA_ID = SITE.stay22.lmaId;
 
 const organizationSchema = {
   '@context': 'https://schema.org',
@@ -129,6 +130,19 @@ gtag('js', new Date());
 gtag('config', '${GA_ID}');`}
             </Script>
           </>
+        )}
+        {LMA_ID && (
+          <Script id="stay22-lma" strategy="afterInteractive">
+            {`(function (s, t, a, y, twenty, two) {
+  s.Stay22 = s.Stay22 || {};
+  s.Stay22.params = { lmaID: '${LMA_ID}' };
+  twenty = t.createElement(a);
+  two = t.getElementsByTagName(a)[0];
+  twenty.async = 1;
+  twenty.src = y;
+  two.parentNode.insertBefore(twenty, two);
+})(window, document, 'script', 'https://lma.stay22.com/letmeallez.js');`}
+          </Script>
         )}
       </body>
     </html>

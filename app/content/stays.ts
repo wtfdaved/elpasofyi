@@ -9,11 +9,16 @@ export interface Stay {
   blurb: string;
   why: string[];
   note?: string;
+  /** Street address from the hotel's own site (or a listing that matches it), checked Dec 19, 2026. */
+  address?: string;
+  /** False where Stay22 cannot be trusted to find this exact property. */
+  bookable?: boolean;
 }
 
 export const STAYS: Stay[] = [
   {
     slug: 'hotel-paso-del-norte',
+    address: '10 Henry Trost Ct, El Paso, TX 79901',
     name: 'Hotel Paso del Norte',
     kind: 'Historic luxury hotel',
     area: 'Downtown',
@@ -26,6 +31,7 @@ export const STAYS: Stay[] = [
   },
   {
     slug: 'plaza-hotel-pioneer-park',
+    address: '106 W Mills Ave, El Paso, TX 79901',
     name: 'Plaza Hotel Pioneer Park',
     kind: 'Art Deco hotel',
     area: 'Downtown',
@@ -38,6 +44,7 @@ export const STAYS: Stay[] = [
   },
   {
     slug: 'hotel-indigo-el-paso',
+    address: '325 N Kansas St, El Paso, TX 79901',
     name: 'Hotel Indigo El Paso Downtown',
     kind: 'Boutique hotel',
     area: 'Downtown',
@@ -47,6 +54,7 @@ export const STAYS: Stay[] = [
   },
   {
     slug: 'stanton-house',
+    address: '209 N Stanton St, El Paso, TX 79901',
     name: 'The Stanton House',
     kind: 'Design boutique',
     area: 'Downtown',
@@ -56,6 +64,7 @@ export const STAYS: Stay[] = [
   },
   {
     slug: 'gardner-hotel',
+    address: '311 E Franklin Ave, El Paso, TX 79901',
     name: 'The Gardner Hotel',
     kind: 'Historic budget hotel & hostel',
     area: 'Downtown',
@@ -66,6 +75,8 @@ export const STAYS: Stay[] = [
   },
   {
     slug: 'ardovinos-desert-crossing-stay',
+    address: '1 Ardovino Dr, Sunland Park, NM 88063',
+    bookable: false,
     name: "Ardovino's Desert Crossing",
     kind: 'Desert inn',
     area: 'Sunland Park, New Mexico',

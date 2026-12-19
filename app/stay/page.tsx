@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import PageHero from '../components/PageHero';
 import { STAYS } from '../content/stays';
 import { SITE } from '../content/site';
+import BookStay, { AFFILIATE_NOTE } from '../components/BookStay';
 
 export const metadata: Metadata = {
   title: 'Where to Stay in El Paso',
@@ -36,7 +37,7 @@ export default function StayPage() {
                 <span className="font-bold text-xs text-ink-faint">{stay.price}</span>
               </div>
               <h2 className="mt-4 text-2xl leading-snug">{stay.name}</h2>
-              <p className="mt-1 text-xs text-ink-faint">{stay.area}</p>
+              <p className="mt-1 text-xs text-ink-faint">{stay.address ?? stay.area}</p>
               <p className="mt-3 leading-relaxed text-ink-soft">{stay.blurb}</p>
               <ul className="mt-5 flex-1 space-y-2">
                 {stay.why.map((w) => (
@@ -46,6 +47,7 @@ export default function StayPage() {
                   </li>
                 ))}
               </ul>
+              <BookStay stay={stay} campaign="stay_page" className="mt-6 self-start" />
               {stay.note && (
                 <p className="mt-5 border-t border-sand-line pt-4 text-xs leading-relaxed text-ink-faint">
                   {stay.note}
@@ -56,8 +58,7 @@ export default function StayPage() {
         </div>
 
         <p className="mt-12 max-w-prose text-sm leading-relaxed text-ink-faint">
-          We do not take booking commissions and we do not link to aggregators. Book direct, and
-          confirm rates and availability with the hotel.
+          {AFFILIATE_NOTE} You can always book direct with the hotel instead.
         </p>
       </div>
     </>

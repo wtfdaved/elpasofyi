@@ -8,6 +8,7 @@ import ChangeLog from './components/ChangeLog';
 import NewsletterForm from './components/NewsletterForm';
 import SaveButton from './components/SaveButton';
 import PhotoCredits from './components/PhotoCredits';
+import BookStay, { AFFILIATE_NOTE } from './components/BookStay';
 import { CANON, PLACES } from './content/places';
 import { DO_CANON, THINGS } from './content/things-to-do';
 import { GUIDES } from './content/guides';
@@ -207,12 +208,16 @@ export default function HomePage() {
                 </span>
                 <span className="mt-2 text-xl font-extrabold">{s.name}</span>
                 <span className="mt-2 flex-1 text-sm leading-relaxed text-white/80">{s.blurb}</span>
-                <Link href={`/stay#${s.slug}`} className="btn-base mt-5 rounded-xl bg-white text-ink hover:bg-teal-soft">
-                  Read more
-                </Link>
+                <span className="mt-5 flex flex-wrap gap-2">
+                  <BookStay stay={s} campaign="home" className="bg-white !text-ink hover:!bg-teal-soft" />
+                  <Link href={`/stay#${s.slug}`} className="btn-base rounded-xl border border-white/40 text-white hover:bg-white/10">
+                    Read more
+                  </Link>
+                </span>
               </li>
             ))}
           </ul>
+          <p className="mt-5 text-xs text-white/70">{AFFILIATE_NOTE}</p>
         </div>
       </section>
 

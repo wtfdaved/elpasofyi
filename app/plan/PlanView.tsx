@@ -9,6 +9,7 @@ import PhotoCredits from '../components/PhotoCredits';
 import { buildPlan, parsePlan, LENGTHS, WHO } from '../lib/planner';
 import { CATALOG, idFromHref } from '../lib/catalog';
 import { STAYS } from '../content/stays';
+import BookStay, { AFFILIATE_NOTE } from '../components/BookStay';
 
 export default function PlanView() {
   const params = useSearchParams();
@@ -84,17 +85,19 @@ export default function PlanView() {
           </p>
           <ul className="mt-6 grid gap-3 sm:grid-cols-2">
             {STAYS.slice(0, 4).map((s) => (
-              <li key={s.slug} className="rounded-xl bg-white/10 p-4">
+              <li key={s.slug} className="flex flex-col rounded-xl bg-white/10 p-4">
                 <p className="font-bold">{s.name}</p>
-                <p className="text-sm text-white/75">
+                <p className="flex-1 text-sm text-white/75">
                   {s.kind} · {s.price}
                 </p>
+                <BookStay stay={s} campaign="plan_page" className="mt-3 self-start bg-white !text-ink hover:!bg-teal-soft" />
               </li>
             ))}
           </ul>
-          <Link href="/stay" className="btn-base mt-6 rounded-xl bg-white text-ink hover:bg-teal-soft">
+          <Link href="/stay" className="mt-6 inline-flex items-center gap-2 font-bold text-white underline underline-offset-4">
             All places to stay <ArrowRight className="h-4 w-4" />
           </Link>
+          <p className="mt-4 text-xs text-white/70">{AFFILIATE_NOTE}</p>
         </section>
 
         <PhotoCredits keys={photoKeys} className="mt-8" />

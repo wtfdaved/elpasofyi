@@ -27,6 +27,15 @@ export const SITE = {
     gaMeasurementId: 'G-38Y1BJER5R',
     googleSiteVerification: 'wCigvL6X9K2tXwysHGCK5V7EeChAH-DMhCGmuPNzEEQ',
   },
+  /**
+   * Stay22 affiliate account. aid tags our hotel links; lmaId turns on their
+   * LetMeAllez script, which credits outbound links to booking sites. Leave a
+   * value empty to turn it off.
+   */
+  stay22: {
+    aid: 'elpasofyi',
+    lmaId: '6b26dabe3af9d25955849963',
+  },
   /** Last date the editors swept the listings end to end. */
   lastReviewed: '2026-09-21',
 } as const;
