@@ -57,7 +57,7 @@ export const CHANGES: Change[] = [
     when: '2024',
     sortDate: '2024-02-11',
     what:
-      'The James Beard-recognized masa restaurant left its downtown room on N Kansas and reopened in a larger space at 13500 Eastlake Blvd in far east El Paso. A sister taquería later opened on Paseo del Norte on the West Side.',
+      'The James Beard-recognized masa restaurant left its downtown room on N Kansas and reopened in a larger space at 13500 Eastlake Blvd, out past the far East Side in Horizon City. A sister taquería later opened on Paseo del Norte on the West Side.',
     href: '/eat/elemi',
     source: { label: 'El Paso Times', url: 'https://www.elpasotimes.com' },
   },
@@ -87,12 +87,30 @@ export const CHANGES: Change[] = [
   {
     kind: 'coming',
     name: 'Wyler Aerial Tramway',
-    when: 'Phase 1 targeted for fall 2026',
+    when: 'No reopening date yet',
     sortDate: '2026-10-01',
     what:
-      'The gondola to Ranger Peak has been closed since 2018. Roughly $27 million in state funding is rebuilding the site — parking, access and restrooms first, the tramway itself in a later phase that still needs fundraising.',
+      'The gondola to Ranger Peak has been closed since 2018. Phase 1, with parking, access and visitor amenities, is under construction with state funding; the tramway itself comes in a later phase that still needs fundraising. As of December 2026, Texas Parks & Wildlife lists the tramway and grounds as closed except for guided programs.',
     href: '/do/wyler-aerial-tramway',
-    source: { label: 'Texas Parks & Wildlife', url: 'https://tpwd.texas.gov/state-parks/wyler-aerial-tramway/updates' },
+    source: { label: 'Texas Parks & Wildlife', url: 'https://tpwd.texas.gov/state-parks/wyler-aerial-tramway' },
+  },
+  {
+    kind: 'closed',
+    name: 'Taquer\u00eda El Tiger',
+    when: 'August 2025',
+    sortDate: '2025-08-19',
+    what:
+      'The Socorro Road taco truck that Texas Monthly ranked No. 5 in the state announced it was shutting down for good. We have not found a new location.',
+    source: { label: 'KISS-FM El Paso', url: 'https://kisselpaso.com/taqueria-el-tiger-closing/' },
+  },
+  {
+    kind: 'closed',
+    name: 'Tacoholics',
+    when: 'December 2021',
+    sortDate: '2021-12-28',
+    what:
+      'The local taco brand closed in El Paso and moved its business to the San Antonio and Austin area. Its old Zaragoza location is listed as closed.',
+    source: { label: 'KISS-FM El Paso', url: 'https://kisselpaso.com/tacoholics-texas-el-paso/' },
   },
 ];
 

@@ -514,7 +514,7 @@ export const THINGS: Thing[] = [
       'When it returns it will again be the only aerial tramway in Texas, with a view into two states and Mexico.',
     ],
     planning: [
-      'Phase 1 — parking, accessibility, restrooms and site work — has been targeted for completion around fall 2026.',
+      'Phase 1 — parking, access and visitor amenities — is under construction. As of December 2026, Texas Parks & Wildlife lists the tramway and grounds as closed except for guided programs, with no reopening date.',
       'The tramway itself, along with a visitor center and trails, comes in a later phase that still needs fundraising. Expect years, not months.',
       'For the same view without the wait, drive Scenic Drive or hike from McKelligon Canyon.',
     ],
