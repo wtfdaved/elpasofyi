@@ -178,5 +178,6 @@ export const EATERIES: Record<string, Eatery> = {
   'cafe-mayapan': { serves: { breakfast: [6], lunch: MON_SAT }, source: 'https://visitelpaso.com/places/cafe-mayapan' },
   'ripe-eatery': { serves: { breakfast: [0, 6], lunch: [1, 2, 3, 4, 5], dinner: MON_SAT }, source: 'https://visitelpaso.com/places/ripe-eatery' },
   taconeta: { serves: { lunch: TUE_SUN, dinner: TUE_SAT }, source: 'https://visitelpaso.com/places/taconeta' },
+  'kress-market': { serves: { lunch: ALL, dinner: ALL }, source: 'https://incredibletexas.com/kress-market-el-paso/ (The Diner at Kress, open daily; other counters vary)' },
   'the-tap': { serves: { lunch: ALL, dinner: ALL, drinks: ALL }, source: 'https://visitelpaso.com/places/the-tap' },
 };

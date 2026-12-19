@@ -99,7 +99,7 @@ interface Template {
   steps: Step[];
 }
 
-const DOWNTOWN_EATS = ['cafe-central', 'anson-11', 'the-tap', 'taconeta'];
+const DOWNTOWN_EATS = ['kress-market', 'cafe-central', 'anson-11', 'the-tap', 'taconeta'];
 const DOWNTOWN_DINNER = ['anson-11', 'cafe-central', 'oak-and-antler', 'the-tap', 'taconeta'];
 const DOWNTOWN_BARS = ['the-tiki-room', 'the-berkeley', 'the-tap'];
 const WEST_EATS = ['lucys-cafe', 'state-line', 'ripe-eatery'];
@@ -182,7 +182,7 @@ const TEMPLATES: Template[] = [
     more: { label: 'El Paso with kids', href: '/guides/el-paso-with-kids' },
     steps: [
       { kind: 'visit', time: 'Morning', pick: ['el-paso-zoo', 'la-nube'] },
-      { kind: 'meal', time: 'Lunch', meal: 'lunch', pick: ['l-and-j-cafe', 'salt-and-honey', 'taconeta', ...DOWNTOWN_EATS] },
+      { kind: 'meal', time: 'Lunch', meal: 'lunch', pick: ['kress-market', 'l-and-j-cafe', 'salt-and-honey', 'taconeta', ...DOWNTOWN_EATS] },
       { kind: 'visit', time: 'Afternoon', pick: ['la-nube', 'el-paso-museum-of-history', 'chamizal-national-memorial'] },
       { kind: 'visit', time: 'Late afternoon', pick: ['san-jacinto-plaza'] },
       { kind: 'sunset', pick: ['scenic-drive-overlook'] },
