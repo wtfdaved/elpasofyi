@@ -5,6 +5,8 @@ import { ArrowLeft, ExternalLink } from 'lucide-react';
 import Prose, { inline } from '../../components/Prose';
 import { GUIDES, getGuide } from '../../content/guides';
 import { SITE } from '../../content/site';
+import PagePhoto from '../../components/PagePhoto';
+import { getPhoto } from '../../content/photos';
 
 export function generateStaticParams() {
   return GUIDES.map((g) => ({ slug: g.slug }));
@@ -89,6 +91,8 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           <h1 className="mt-5 text-4xl sm:text-5xl">{guide.title}</h1>
           <p className="mt-4 text-lg leading-relaxed text-ink-soft">{guide.dek}</p>
         </header>
+
+        <PagePhoto photo={getPhoto(`guides/${guide.slug}`)} />
 
         <div className="mt-10 max-w-prose space-y-5">
           {guide.intro.map((p, i) => (
