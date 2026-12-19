@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import PageHero from '../components/PageHero';
+import BookingBox from '../components/BookingBox';
 import DoBrowser from '../components/DoBrowser';
 import { THINGS, THINGS_VERIFIED } from '../content/things-to-do';
 import { SITE } from '../content/site';
@@ -40,6 +41,10 @@ export default function DoPage() {
 
       <div className="container-custom py-14">
         <DoBrowser things={THINGS} />
+        <div className="mt-14 grid gap-5 md:grid-cols-2">
+          <BookingBox kind="tours" campaign="do_index" />
+          <BookingBox kind="cars" campaign="do_index" />
+        </div>
       </div>
     </>
   );

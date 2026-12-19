@@ -6,7 +6,11 @@ import Prose, { inline } from '../../components/Prose';
 import { GUIDES, getGuide } from '../../content/guides';
 import { SITE } from '../../content/site';
 import PagePhoto from '../../components/PagePhoto';
+import BookingBox from '../../components/BookingBox';
 import { getPhoto } from '../../content/photos';
+
+/** Guides where a rental car is the next thing a reader needs. */
+const CAR_GUIDES = ['first-48-hours-in-el-paso', 'getting-around-el-paso', 'mountain-day'];
 
 export function generateStaticParams() {
   return GUIDES.map((g) => ({ slug: g.slug }));
@@ -144,6 +148,9 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
               ))}
             </ul>
           </section>
+        )}
+        {CAR_GUIDES.includes(guide.slug) && (
+          <BookingBox kind="cars" campaign={`guide_${guide.slug.replace(/-/g, '_')}`} className="mt-12 max-w-prose" />
         )}
         {(guide.checked || (guide.sources && guide.sources.length > 0)) && (
           <footer className="mt-14 max-w-prose border-t border-sand-line pt-6">

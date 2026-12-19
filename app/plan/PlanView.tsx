@@ -10,6 +10,7 @@ import { buildPlan, parsePlan, LENGTHS, WHO } from '../lib/planner';
 import { CATALOG, idFromHref } from '../lib/catalog';
 import { STAYS } from '../content/stays';
 import BookStay, { AFFILIATE_NOTE } from '../components/BookStay';
+import BookingBox from '../components/BookingBox';
 
 export default function PlanView() {
   const params = useSearchParams();
@@ -108,6 +109,10 @@ export default function PlanView() {
         <p className="mt-4 text-sm text-ink-faint">
           Hours change. Check each place before you go.
         </p>
+        <div className="mt-6 space-y-4">
+          <BookingBox kind="cars" campaign="plan_page" />
+          <BookingBox kind="tours" campaign="plan_page" />
+        </div>
       </aside>
     </div>
   );
