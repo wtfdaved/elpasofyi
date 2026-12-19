@@ -14,6 +14,19 @@ export const SITE = {
     instagram: 'https://www.instagram.com/elpaso.fyi',
     tiktok: 'https://www.tiktok.com/@elpaso.fyi',
   },
+  /**
+   * Visitor tracking. Leave a value empty to turn that service off.
+   * gtmId: the Google Tag Manager container, like GTM-XXXXXXX. Google Analytics runs
+   *   through it when the container has a Google Analytics tag.
+   * gaMeasurementId: a Google Analytics 4 web stream ID, like G-XXXXXXXXXX, if one is
+   *   ever loaded directly instead of through Tag Manager.
+   * googleSiteVerification: the content value of Search Console's HTML-tag method.
+   */
+  tracking: {
+    gtmId: '',
+    gaMeasurementId: 'G-38Y1BJER5R',
+    googleSiteVerification: 'wCigvL6X9K2tXwysHGCK5V7EeChAH-DMhCGmuPNzEEQ',
+  },
   /** Last date the editors swept the listings end to end. */
   lastReviewed: '2026-09-21',
 } as const;

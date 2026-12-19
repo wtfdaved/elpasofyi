@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/privacy' },
 };
 
-const UPDATED = 'September 20, 2026';
+const UPDATED = 'December 19, 2026';
 
 const BODY = [
   `${SITE.name} is a reading site. You can browse every page here without giving us anything, and we do not ask you to create an account.`,
@@ -17,12 +17,14 @@ const BODY = [
   '- **Your email address, only if you subscribe** to The Weekend Drop newsletter. It is passed to our newsletter provider and used to send you that newsletter.',
   '- **Anything you choose to email us** — a correction, a tip, a listing request. We keep it long enough to act on it.',
   '- **Aggregate, privacy-friendly analytics** about page visits, through Vercel Analytics. These are counts of page views and referrers, not profiles of individuals.',
+  '- **Google Analytics**, which uses cookies to count visits and see how readers find and move through the site. We use it for traffic reports only, not for advertising. You can block it with your browser\u2019s cookie settings or Google\u2019s opt-out add-on.',
+  '- **Google Search Console**, which reports how the site shows up in Google search. It does not run in your browser.',
   '## What we do not do',
   '- We do not sell or rent your information.',
   '- We do not run advertising trackers or third-party ad networks on this site.',
   '- We do not require personal information to read anything here.',
   '## Third parties',
-  'Two services see data on our behalf: our newsletter provider, which stores subscriber email addresses and handles delivery, and our hosting and analytics provider, which serves the site and reports aggregate traffic. Each has its own privacy policy, and each processes data under our instructions.',
+  'Three services see data on our behalf: our newsletter provider, which stores subscriber email addresses and handles delivery; our hosting provider, which serves the site and reports aggregate traffic; and Google, which runs Google Analytics. Each has its own privacy policy.',
   '## Your choices',
   'Every newsletter we send includes an unsubscribe link, and unsubscribing removes you from the list. You can also email us to be removed, to ask what we hold about you, or to have it deleted.',
   '## Children',
