@@ -18,7 +18,7 @@ function bold(text: string, keyPrefix: string) {
 }
 
 /** Inline **bold** plus [label](https://...) or [label](/internal) links. */
-function inline(text: string, keyPrefix: string) {
+export function inline(text: string, keyPrefix: string) {
   const out: React.ReactNode[] = [];
   let last = 0;
   let n = 0;
