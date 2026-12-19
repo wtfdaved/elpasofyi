@@ -16,6 +16,9 @@ const nextConfig: NextConfig = {
       { source: '/accommodations', destination: '/stay', permanent: true },
       { source: '/accommodations/:slug', destination: '/stay', permanent: true },
       { source: '/cameras', destination: '/news', permanent: false },
+      // Closed places come out of places.ts and land in the changes tracker on /news.
+      { source: '/eat/taqueria-el-tiger', destination: '/news', permanent: true },
+      { source: '/eat/tacoholics', destination: '/news', permanent: true },
     ];
   },
 };

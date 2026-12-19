@@ -206,7 +206,7 @@ export const PLACES: Place[] = [
     name: 'Elemi',
     category: 'tacos',
     kind: 'Modern Mexican',
-    area: 'Far East, Eastlake',
+    area: 'Horizon City, Eastlake Blvd',
     zone: 'East Side',
     price: '$$$',
     address: '13500 Eastlake Blvd',
@@ -258,23 +258,6 @@ export const PLACES: Place[] = [
     tags: ['tacos', 'texas monthly', 'central'],
   },
   {
-    slug: 'taqueria-el-tiger',
-    name: 'Taquería El Tiger',
-    category: 'tacos',
-    kind: 'Street-style taquería',
-    area: 'Socorro, Lower Valley',
-    zone: 'Lower Valley',
-    price: '$',
-    address: '10167 Socorro Rd, Socorro',
-    blurb:
-      'Street-style tacos out in Socorro, No. 5 on Texas Monthly’s 50 best taco restaurants in Texas. Worth the drive down the valley.',
-    why: [
-      'Bold, unfussy, exactly what a taqueria on Socorro Road should be.',
-      'Pairs with a Mission Trail afternoon — the missions are minutes away.',
-    ],
-    tags: ['tacos', 'texas monthly', 'mission trail'],
-  },
-  {
     slug: 'el-botanero-mariscos',
     name: 'El Botanero Mariscos',
     category: 'tacos',
@@ -320,18 +303,6 @@ export const PLACES: Place[] = [
     ],
     order: 'Arrachera tacos, then a full lap of the salsa bar.',
     tags: ['tacos', 'salsa bar', 'quick'],
-  },
-  {
-    slug: 'tacoholics',
-    name: 'Tacoholics',
-    category: 'tacos',
-    kind: 'Taquería',
-    area: 'Central El Paso',
-    zone: 'Central',
-    price: '$',
-    blurb: 'A local taco brand that grew out of a food-truck following into a proper following.',
-    why: ['Homegrown, not a chain import.', 'The kind of place where the regulars order by nickname.'],
-    tags: ['tacos', 'local brand', 'casual'],
   },
 
   // -------------------------------------------------------- Sit-down
