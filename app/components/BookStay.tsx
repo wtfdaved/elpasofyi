@@ -20,4 +20,4 @@ export default function BookStay({ stay, campaign, className = '' }: { stay: Sta
 }
 
 export const AFFILIATE_NOTE =
-  'When you book through our hotel links we may earn a commission, at no cost to you. It never changes which places we recommend.';
+  'When you book a hotel, tour or rental car through our links we may earn a commission, at no cost to you. It never changes which places we recommend.';

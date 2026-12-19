@@ -3,6 +3,7 @@ import PageHero from '../components/PageHero';
 import { STAYS } from '../content/stays';
 import { SITE } from '../content/site';
 import BookStay, { AFFILIATE_NOTE } from '../components/BookStay';
+import BookingBox from '../components/BookingBox';
 
 export const metadata: Metadata = {
   title: 'Where to Stay in El Paso',
@@ -57,7 +58,9 @@ export default function StayPage() {
           ))}
         </div>
 
-        <p className="mt-12 max-w-prose text-sm leading-relaxed text-ink-faint">
+        <BookingBox kind="cars" campaign="stay_page" className="mt-12 max-w-xl" />
+
+        <p className="mt-8 max-w-prose text-sm leading-relaxed text-ink-faint">
           {AFFILIATE_NOTE} You can always book direct with the hotel instead.
         </p>
       </div>

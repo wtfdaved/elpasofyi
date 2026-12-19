@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import SaveButton from '../../components/SaveButton';
+import BookingBox from '../../components/BookingBox';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ExternalLink, Map, MapPin } from 'lucide-react';
@@ -129,6 +130,8 @@ export default async function ThingPage({ params }: { params: Promise<{ slug: st
                 )}
               </div>
             </div>
+
+            <BookingBox kind="tours" campaign="do_page" />
 
             {thing.note && (
               <div className="rounded-card border-l-4 border-chile bg-white p-6">
