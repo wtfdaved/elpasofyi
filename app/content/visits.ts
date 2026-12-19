@@ -1,0 +1,182 @@
+/**
+ * What the trip planner needs to know about each place: which days it is open,
+ * which part of the day it suits, and which meals a restaurant serves.
+ *
+ * Every entry was read off the place's own site, or its Visit El Paso listing,
+ * on OPEN_DAYS_CHECKED. The planner uses these only to avoid sending people to
+ * a locked door; the site still does not print hours as fact. A place with no
+ * entry here is never scheduled by the planner.
+ *
+ * Days are numbered like JavaScript's Date: 0 is Sunday, 6 is Saturday.
+ */
+
+export const OPEN_DAYS_CHECKED = '2026-12-19';
+
+const ALL = [0, 1, 2, 3, 4, 5, 6];
+const TUE_SAT = [2, 3, 4, 5, 6];
+const TUE_SUN = [0, 2, 3, 4, 5, 6];
+const WED_SUN = [0, 3, 4, 5, 6];
+const MON_SAT = [1, 2, 3, 4, 5, 6];
+/** An open-air place, road or town with no closing day to check. */
+const PUBLIC = 'Open-air place with no closing day';
+
+export type Slot = 'morning' | 'afternoon' | 'any' | 'sunset' | 'allday';
+
+export interface Visit {
+  open: number[];
+  /** The part of the day it suits best. */
+  slot: Slot;
+  /** Roughly how long a visit takes, in hours. */
+  hours: number;
+  kids: boolean;
+  /** Not for kids: 21+ or adults-first. */
+  adults?: boolean;
+  indoor: boolean;
+  source: string;
+  /** A short planning note shown with the stop. */
+  note?: string;
+}
+
+/** Keyed by things-to-do slug. */
+export const VISITS: Record<string, Visit> = {
+  'franklin-mountains-state-park': {
+    open: ALL, slot: 'morning', hours: 3, kids: true, indoor: false,
+    source: 'https://tpwd.texas.gov/state-parks/franklin-mountains',
+    note: 'Start early and carry plenty of water. Day-use fee at the gate.',
+  },
+  'mckelligon-canyon': {
+    open: ALL, slot: 'morning', hours: 1.5, kids: true, indoor: false,
+    source: PUBLIC,
+  },
+  'scenic-drive-overlook': {
+    open: ALL, slot: 'sunset', hours: 0.5, kids: true, indoor: false,
+    source: PUBLIC,
+  },
+  'transmountain-road': {
+    open: ALL, slot: 'any', hours: 0.5, kids: true, indoor: false,
+    source: PUBLIC,
+  },
+  'el-paso-mission-trail': {
+    open: ALL, slot: 'morning', hours: 3, kids: true, indoor: false,
+    source: 'https://www.nps.gov/places/ysleta-mission.htm',
+    note: 'These are working churches, so step quietly during services.',
+  },
+  'rio-bosque-wetlands-park': {
+    open: ALL, slot: 'morning', hours: 1.5, kids: true, indoor: false,
+    source: 'https://www.utep.edu/cerm/rio-bosque/location-and-hours.html',
+    note: 'Open dawn to dusk every day, per UTEP.',
+  },
+  'concordia-cemetery': {
+    open: ALL, slot: 'any', hours: 1, kids: true, indoor: false,
+    source: 'https://concordiacemetery.org/',
+  },
+  'chamizal-national-memorial': {
+    open: TUE_SAT, slot: 'any', hours: 1.5, kids: true, indoor: true,
+    source: 'https://www.visitelpaso.com/places/chamizal-national-memorial',
+  },
+  'lincoln-park': {
+    open: ALL, slot: 'any', hours: 0.75, kids: true, indoor: false,
+    source: PUBLIC,
+  },
+  'el-paso-zoo': {
+    open: WED_SUN, slot: 'morning', hours: 3, kids: true, indoor: false,
+    source: 'https://www.elpasozoo.org/visit/plan-your-visit',
+    note: 'Last admission is an hour before closing.',
+  },
+  'el-paso-museum-of-art': {
+    open: WED_SUN, slot: 'any', hours: 1.5, kids: true, indoor: true,
+    source: 'https://epma.art',
+  },
+  'el-paso-museum-of-history': {
+    open: TUE_SUN, slot: 'any', hours: 1.5, kids: true, indoor: true,
+    source: 'https://history.elpasotexas.gov/visit',
+  },
+  'mexican-american-cultural-center': {
+    open: WED_SUN, slot: 'any', hours: 1, kids: true, indoor: true,
+    source: 'https://www.epmacc.org/plan-your-visit',
+  },
+  'el-paso-holocaust-museum': {
+    open: TUE_SAT, slot: 'afternoon', hours: 1, kids: false, indoor: true,
+    source: 'https://elpasoholocaustmuseum.org/?p=60',
+  },
+  'la-nube': {
+    open: [0, 1, 2, 3, 6], slot: 'morning', hours: 2.5, kids: true, indoor: true,
+    source: 'https://la-nube.org/visit-us/hours-and-location',
+    note: 'Closed Thursday and Friday, and some days close mid-afternoon.',
+  },
+  'san-jacinto-plaza': {
+    open: ALL, slot: 'any', hours: 0.5, kids: true, indoor: false,
+    source: 'https://visitelpaso.com/places/san-jacinto-plaza',
+  },
+  'downtown-art-district': {
+    open: ALL, slot: 'any', hours: 1.5, kids: true, indoor: false,
+    source: PUBLIC,
+  },
+  'centennial-museum': {
+    open: MON_SAT, slot: 'afternoon', hours: 1.5, kids: true, indoor: true,
+    source: 'https://www.utep.edu/centennial-museum',
+    note: 'The museum also closes on UTEP home football game days. The desert gardens outside are open dawn to dusk.',
+  },
+  'utep-miners': {
+    open: ALL, slot: 'any', hours: 1, kids: true, indoor: false,
+    source: 'https://visitelpaso.com/places/sun-bowl-stadium',
+  },
+  'el-paso-museum-of-archaeology': {
+    open: TUE_SAT, slot: 'any', hours: 1, kids: true, indoor: true,
+    source: 'https://epmarch.org',
+  },
+  'national-border-patrol-museum': {
+    open: TUE_SAT, slot: 'any', hours: 1, kids: true, indoor: true,
+    source: 'https://borderpatrolmuseum.com',
+  },
+  'zin-valle-vineyards': {
+    open: WED_SUN, slot: 'afternoon', hours: 1.5, kids: false, adults: true, indoor: false,
+    source: 'https://oldsite.visitelpaso.com/places/zin-valle-vineyards',
+  },
+  'white-sands-national-park': {
+    open: ALL, slot: 'allday', hours: 8, kids: true, indoor: false,
+    source: 'https://www.nps.gov/whsa/planyourvisit/hours.htm',
+    note: 'Missile tests next door can close the park road for up to three hours. The park asks visitors to check its closure page the day before.',
+  },
+  'mesilla-las-cruces': {
+    open: ALL, slot: 'allday', hours: 5, kids: true, indoor: false,
+    source: PUBLIC,
+  },
+  'guadalupe-mountains': {
+    open: ALL, slot: 'allday', hours: 9, kids: false, indoor: false,
+    source: PUBLIC,
+  },
+};
+
+export type Meal = 'breakfast' | 'lunch' | 'dinner' | 'drinks';
+
+export interface Eatery {
+  /** Days each meal is served. */
+  serves: Partial<Record<Meal, number[]>>;
+  adults?: boolean;
+  source: string;
+}
+
+/** Keyed by eat slug. */
+export const EATERIES: Record<string, Eatery> = {
+  'l-and-j-cafe': { serves: { lunch: ALL, dinner: MON_SAT }, source: 'https://www.landjcafe.com' },
+  'kikis-restaurant-bar': { serves: { lunch: [0, 1, 3, 4, 5, 6], dinner: [0, 1, 3, 4, 5, 6] }, source: 'https://kikisrestaurant.com' },
+  'cafe-central': { serves: { lunch: MON_SAT, dinner: MON_SAT }, source: 'https://cafecentral.com' },
+  'anson-11': { serves: { lunch: ALL, dinner: ALL }, source: 'https://anson11.com' },
+  'oak-and-antler': { serves: { dinner: TUE_SAT }, adults: true, source: 'https://oaknantler.com' },
+  'west-texas-chophouse': { serves: { lunch: ALL, dinner: ALL }, source: 'https://westtexaschophouse.com' },
+  'ardovinos-desert-crossing': { serves: { breakfast: [0, 6], dinner: [4, 5, 6] }, source: 'https://ardovinos.com' },
+  'cattlemans-steakhouse': { serves: { lunch: [0, 6], dinner: [0, 2, 3, 4, 5, 6] }, source: 'https://cattlemanssteakhouse.com' },
+  'the-tiki-room': { serves: { drinks: TUE_SUN }, adults: true, source: 'https://www.thetikiroomep.com' },
+  'the-berkeley': { serves: { drinks: ALL }, adults: true, source: 'https://berkeleylounge.com' },
+  'the-hoppy-monk': { serves: { drinks: WED_SUN }, adults: true, source: 'https://thehoppymonk.com/elpaso/' },
+  'mountain-star-brewing': { serves: { drinks: WED_SUN }, adults: true, source: 'https://www.mountainstarbrewingcompany.com' },
+  'savage-goods': { serves: { breakfast: WED_SUN, lunch: WED_SUN }, source: 'https://savagegoods.com' },
+  'salt-and-honey': { serves: { breakfast: ALL, lunch: ALL }, source: 'https://www.saltandhoneyep.com' },
+  'lucys-cafe': { serves: { breakfast: ALL, lunch: ALL, dinner: ALL }, source: 'https://visitelpaso.com/places/lucy-s-restaurant' },
+  'state-line': { serves: { lunch: ALL, dinner: ALL }, source: 'https://countyline.com/state-line-el-paso-tx/' },
+  'cafe-mayapan': { serves: { breakfast: [6], lunch: MON_SAT }, source: 'https://visitelpaso.com/places/cafe-mayapan' },
+  'ripe-eatery': { serves: { breakfast: [0, 6], lunch: [1, 2, 3, 4, 5], dinner: MON_SAT }, source: 'https://visitelpaso.com/places/ripe-eatery' },
+  taconeta: { serves: { lunch: TUE_SUN, dinner: TUE_SAT }, source: 'https://visitelpaso.com/places/taconeta' },
+  'the-tap': { serves: { lunch: ALL, dinner: ALL, drinks: ALL }, source: 'https://visitelpaso.com/places/the-tap' },
+};

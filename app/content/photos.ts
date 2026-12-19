@@ -4,7 +4,7 @@
  * credit line on the page is part of the license.
  *
  * Keys are the page path without the leading slash: `do/<slug>`,
- * `neighborhoods/<slug>` or `guides/<slug>`. A page with no entry shows no photo.
+ * `neighborhoods/<slug>`, `guides/<slug>`, or `stay/<slug>` for a hotel on /stay. A page with no entry shows no photo.
  */
 
 export interface Photo {
@@ -25,6 +25,25 @@ export interface Photo {
 
 /** Checked on Wikimedia Commons, December 19, 2026. */
 export const PHOTOS: Record<string, Photo> = {
+  'stay/hotel-paso-del-norte': {
+    src: "/photos/stay/hotel-paso-del-norte.webp",
+    alt: "The Tiffany stained-glass dome over the bar at Hotel Paso del Norte",
+    width: 1200,
+    height: 801,
+    author: "Carol M. Highsmith",
+    license: "Public domain",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Tiffany_glass_dome_in_the_Dome_Bar_of_the_Hotel_Camino_Real_in_El_Paso,_Texas_LCCN2014630865.tif",
+  },
+  'stay/plaza-hotel-pioneer-park': {
+    src: "/photos/stay/plaza-hotel-pioneer-park.webp",
+    alt: "The brick Plaza Hotel tower at dusk, lit from below",
+    width: 1200,
+    height: 1789,
+    author: "Xnatedawgx",
+    license: "CC BY-SA 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Plaza_Hotel,_El_Paso,_TX_2022-05-29.jpg",
+  },
   'do/franklin-mountains-state-park': {
     src: "/photos/do/franklin-mountains-state-park.webp",
     alt: "A road running toward the Franklin Mountains under a blue sky",
