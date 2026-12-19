@@ -204,7 +204,7 @@ export default function HomePage() {
       <section className="container-custom py-20">
         <SectionHeading
           eyebrow="Follow the route"
-          title="Itineraries you can actually use"
+          title="Itineraries and basics you can actually use"
           href="/guides"
           linkLabel="All guides"
         />

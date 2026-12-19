@@ -5,9 +5,9 @@ import { GUIDES } from '../content/guides';
 import { SITE } from '../content/site';
 
 export const metadata: Metadata = {
-  title: 'El Paso Itineraries & Guides',
+  title: 'El Paso Guides, Itineraries & Basics',
   description:
-    'Step-by-step El Paso itineraries: your first 48 hours, a Tex-Mex crawl, a full day on the Franklin Mountains, and downtown on foot.',
+    'Step-by-step El Paso itineraries, a new resident checklist, how to get around without a car, and free things to do.',
   alternates: { canonical: '/guides' },
 };
 
@@ -15,7 +15,7 @@ export default function GuidesPage() {
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: 'El Paso Itineraries',
+    name: 'El Paso Guides and Itineraries',
     url: `${SITE.url}/guides`,
   };
 
@@ -24,8 +24,8 @@ export default function GuidesPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       <PageHero
         eyebrow="Guides"
-        title="Itineraries you can actually follow"
-        dek="El Paso is 25 miles long. The wrong plan is mostly windshield time. These group by geography so you spend the day in the city instead of on the freeway."
+        title="Itineraries and basics you can actually use"
+        dek="El Paso is 25 miles long. The wrong plan is mostly windshield time. These group by geography so you spend the day in the city instead of on the freeway, and the basics cover what new arrivals need first."
       />
 
       <div className="container-custom py-14">
@@ -34,7 +34,7 @@ export default function GuidesPage() {
             <Link key={guide.slug} href={`/guides/${guide.slug}`} className="card-hover group flex flex-col p-8">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="chip chip-active">{guide.length}</span>
-                <span className="chip">{guide.stops.length} stops</span>
+                {(guide.kind ?? 'itinerary') === 'itinerary' && <span className="chip">{guide.stops.length} stops</span>}
               </div>
               <h2 className="mt-5 text-2xl leading-snug group-hover:text-sun">{guide.title}</h2>
               <p className="mt-3 flex-1 leading-relaxed text-ink-soft">{guide.dek}</p>

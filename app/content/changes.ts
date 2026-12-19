@@ -13,8 +13,8 @@ export type ChangeKind = 'opened' | 'closed' | 'moved' | 'coming';
 export interface Change {
   kind: ChangeKind;
   name: string;
-  /** Display date: "August 2024", "2021", "Fall 2026". */
-  when: string;
+  /** Display date: "August 2024", "2021", "Fall 2026". Leave out when we have not confirmed one. */
+  when?: string;
   /** Sort key, ISO. Approximate is fine — it only orders the list. */
   sortDate: string;
   what: string;
@@ -64,7 +64,6 @@ export const CHANGES: Change[] = [
   {
     kind: 'closed',
     name: 'Tabla',
-    when: 'Closed',
     sortDate: '2024-01-01',
     what:
       'The Union Plaza tapas room at 115 Durango is gone. The Tiki Room now occupies that address, so the block is still worth walking to.',
@@ -73,7 +72,6 @@ export const CHANGES: Change[] = [
   {
     kind: 'closed',
     name: 'Ode Brewing Co.',
-    when: 'Closed',
     sortDate: '2024-06-01',
     what: 'The N Mesa brewery and kitchen, one of the first of the modern El Paso brewery wave, is listed as closed.',
   },

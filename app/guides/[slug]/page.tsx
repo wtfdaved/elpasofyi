@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ExternalLink } from 'lucide-react';
+import Prose from '../../components/Prose';
 import { GUIDES, getGuide } from '../../content/guides';
 import { SITE } from '../../content/site';
 
@@ -29,20 +30,47 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   const guide = getGuide(slug);
   if (!guide) notFound();
 
-  const schema = {
-    '@context': 'https://schema.org',
-    '@type': 'HowTo',
-    name: guide.title,
-    description: guide.dek,
-    totalTime: guide.length,
-    url: `${SITE.url}/guides/${guide.slug}`,
-    step: guide.stops.map((stop, i) => ({
-      '@type': 'HowToStep',
-      position: i + 1,
-      name: stop.title,
-      text: stop.detail,
-    })),
-  };
+  const kind = guide.kind ?? 'itinerary';
+  const url = `${SITE.url}/guides/${guide.slug}`;
+  const schema =
+    kind === 'itinerary'
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'HowTo',
+          name: guide.title,
+          description: guide.dek,
+          totalTime: guide.length,
+          url,
+          step: guide.stops.map((stop, i) => ({
+            '@type': 'HowToStep',
+            position: i + 1,
+            name: stop.title,
+            text: stop.detail,
+          })),
+        }
+      : kind === 'list'
+        ? {
+            '@context': 'https://schema.org',
+            '@type': 'ItemList',
+            name: guide.title,
+            description: guide.dek,
+            url,
+            itemListElement: guide.stops.map((stop, i) => ({
+              '@type': 'ListItem',
+              position: i + 1,
+              name: stop.title,
+              ...(stop.href ? { url: `${SITE.url}${stop.href}` } : {}),
+            })),
+          }
+        : {
+            '@context': 'https://schema.org',
+            '@type': 'Article',
+            headline: guide.title,
+            description: guide.dek,
+            url,
+            ...(guide.checked ? { dateModified: guide.checked } : {}),
+            publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+          };
 
   return (
     <>
@@ -70,8 +98,15 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           ))}
         </div>
 
+        {guide.body && guide.body.length > 0 && (
+          <div className="mt-10">
+            <Prose body={guide.body} />
+          </div>
+        )}
+
+        {guide.stops.length > 0 && (
         <section className="mt-14">
-          <h2 className="text-2xl">The route</h2>
+          <h2 className="text-2xl">{kind === 'list' ? 'The list' : 'The route'}</h2>
           <ol className="mt-6 border-l-2 border-sand-line">
             {guide.stops.map((stop) => (
               <li key={`${stop.time}-${stop.title}`} className="relative pb-9 pl-8 last:pb-0">
@@ -91,6 +126,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             ))}
           </ol>
         </section>
+        )}
 
         {guide.swaps && guide.swaps.length > 0 && (
           <section className="mt-12 max-w-prose rounded-card border-l-4 border-sage bg-white p-6">
@@ -104,6 +140,40 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
               ))}
             </ul>
           </section>
+        )}
+        {(guide.checked || (guide.sources && guide.sources.length > 0)) && (
+          <footer className="mt-14 max-w-prose border-t border-sand-line pt-6">
+            {guide.checked && (
+              <p className="font-mono text-xs uppercase tracking-widest text-ink-faint">
+                Facts checked against their sources on{' '}
+                {new Date(`${guide.checked}T12:00:00Z`).toLocaleDateString('en-US', {
+                  month: 'long',
+                  day: 'numeric',
+                  year: 'numeric',
+                  timeZone: 'UTC',
+                })}
+              </p>
+            )}
+            {guide.sources && guide.sources.length > 0 && (
+              <>
+                <h2 className="mt-5 font-heading text-lg">Sources</h2>
+                <ul className="mt-3 space-y-2">
+                  {guide.sources.map((source) => (
+                    <li key={source.url}>
+                      <a
+                        href={source.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-sm text-sun hover:text-sun-deep"
+                      >
+                        {source.label} <ExternalLink className="h-3 w-3" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </footer>
         )}
       </article>
     </>
