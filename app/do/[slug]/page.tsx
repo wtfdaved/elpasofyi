@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, ExternalLink, Map, MapPin } from 'lucide-react';
 import { DO_LABELS, THINGS, THINGS_VERIFIED, getThing } from '../../content/things-to-do';
 import { SITE } from '../../content/site';
+import PagePhoto from '../../components/PagePhoto';
+import { getPhoto } from '../../content/photos';
 import { longDate, mapsUrl, prettyHost } from '../../lib/links';
 
 export function generateStaticParams() {
@@ -68,6 +70,8 @@ export default async function ThingPage({ params }: { params: Promise<{ slug: st
           </p>
           <p className="mt-6 text-lg leading-relaxed text-ink-soft">{thing.blurb}</p>
         </header>
+
+        <PagePhoto photo={getPhoto(`do/${thing.slug}`)} />
 
         <div className="mt-12 grid gap-10 lg:grid-cols-3">
           <div className="lg:col-span-2">

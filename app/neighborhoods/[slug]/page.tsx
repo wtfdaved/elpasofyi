@@ -6,6 +6,8 @@ import { NEIGHBORHOODS, getNeighborhood } from '../../content/neighborhoods';
 import { PLACES } from '../../content/places';
 import { THINGS } from '../../content/things-to-do';
 import { SITE } from '../../content/site';
+import PagePhoto from '../../components/PagePhoto';
+import { getPhoto } from '../../content/photos';
 
 export function generateStaticParams() {
   return NEIGHBORHOODS.map((n) => ({ slug: n.slug }));
@@ -59,6 +61,8 @@ export default async function NeighborhoodPage({ params }: { params: Promise<{ s
           <h1 className="mt-5 text-4xl sm:text-5xl">{n.name}</h1>
           <p className="mt-4 text-lg leading-relaxed text-ink-soft">{n.oneLiner}</p>
         </header>
+
+        <PagePhoto photo={getPhoto(`neighborhoods/${n.slug}`)} />
 
         <div className="mt-12 grid gap-10 lg:grid-cols-3">
           <div className="lg:col-span-2">
