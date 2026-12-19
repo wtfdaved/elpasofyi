@@ -89,7 +89,7 @@ export default async function NeighborhoodPage({ params }: { params: Promise<{ s
                     <Link key={p.slug} href={`/eat/${p.slug}`} className="card-hover p-5">
                       <div className="flex items-start justify-between gap-3">
                         <h3 className="text-lg leading-snug">{p.name}</h3>
-                        <span className="font-mono text-xs text-ink-faint">{p.price}</span>
+                        <span className="font-bold text-xs text-ink-faint">{p.price}</span>
                       </div>
                       <p className="mt-1 text-xs text-ink-faint">{p.kind} · {p.area}</p>
                       <p className="mt-2 text-sm leading-relaxed text-ink-soft">{p.blurb}</p>
@@ -141,11 +141,11 @@ export default async function NeighborhoodPage({ params }: { params: Promise<{ s
 
           <aside className="space-y-6">
             <div className="rounded-card border-l-4 border-sun bg-white p-6">
-              <p className="font-mono text-[0.7rem] uppercase tracking-[0.22em] text-sun">Go if</p>
+              <p className="font-bold text-[0.7rem] uppercase tracking-[0.22em] text-sun">Go if</p>
               <p className="mt-2 text-[1.0625rem] leading-relaxed text-ink">{n.goIf}</p>
             </div>
             <div className="card p-6">
-              <p className="font-mono text-[0.7rem] uppercase tracking-[0.22em] text-ink-faint">Known for</p>
+              <p className="font-bold text-[0.7rem] uppercase tracking-[0.22em] text-ink-faint">Known for</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {n.knownFor.map((k) => (
                   <span key={k} className="chip">{k}</span>
@@ -160,7 +160,7 @@ export default async function NeighborhoodPage({ params }: { params: Promise<{ s
           <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {others.map((o) => (
               <Link key={o.slug} href={`/neighborhoods/${o.slug}`} className="card-hover p-6">
-                <span className="font-mono text-[0.65rem] uppercase tracking-widest text-sun">{o.side}</span>
+                <span className="font-bold text-[0.65rem] uppercase tracking-widest text-sun">{o.side}</span>
                 <h3 className="mt-2 text-lg leading-snug">{o.name}</h3>
               </Link>
             ))}

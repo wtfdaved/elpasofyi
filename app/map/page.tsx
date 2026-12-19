@@ -5,6 +5,7 @@ import MapView, { type MapPin } from '../components/MapView';
 import { PLACES } from '../content/places';
 import { THINGS } from '../content/things-to-do';
 import { PINS, PINS_CHECKED } from '../content/pins';
+import { allMapPins } from '../lib/mappins';
 import { longDate } from '../lib/links';
 
 export const metadata: Metadata = {
@@ -15,20 +16,7 @@ export const metadata: Metadata = {
 };
 
 export default function MapPage() {
-  const pins: MapPin[] = [
-    ...PLACES.flatMap((p) => {
-      const pin = PINS[`eat/${p.slug}`];
-      return pin
-        ? [{ key: `eat/${p.slug}`, group: 'eat' as const, name: p.name, kind: p.kind, href: `/eat/${p.slug}`, address: pin.matched, lat: pin.lat, lng: pin.lng }]
-        : [];
-    }),
-    ...THINGS.flatMap((t) => {
-      const pin = PINS[`do/${t.slug}`];
-      return pin
-        ? [{ key: `do/${t.slug}`, group: 'do' as const, name: t.name, kind: t.kind, href: `/do/${t.slug}`, address: pin.matched, lat: pin.lat, lng: pin.lng }]
-        : [];
-    }),
-  ];
+  const pins: MapPin[] = allMapPins();
 
   const offMap = [
     ...PLACES.filter((p) => !PINS[`eat/${p.slug}`]).map((p) => ({ name: p.name, href: `/eat/${p.slug}`, area: p.area })),

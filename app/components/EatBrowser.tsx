@@ -103,7 +103,7 @@ export default function EatBrowser({ places }: { places: Place[] }) {
       </div>
 
       <div className="mt-6 flex items-center gap-3">
-        <p className="font-mono text-xs uppercase tracking-widest text-ink-faint">
+        <p className="font-bold text-xs uppercase tracking-widest text-ink-faint">
           {shown.length} {shown.length === 1 ? 'place' : 'places'}
         </p>
         {filtered && (
@@ -126,7 +126,7 @@ export default function EatBrowser({ places }: { places: Place[] }) {
             <Link key={place.slug} href={`/eat/${place.slug}`} className="card-hover flex flex-col p-6">
               <div className="flex items-start justify-between gap-3">
                 <span className="chip">{place.kind}</span>
-                <span className="font-mono text-xs text-ink-faint">{place.price}</span>
+                <span className="font-bold text-xs text-ink-faint">{place.price}</span>
               </div>
               <h3 className="mt-4 text-xl leading-snug">{place.name}</h3>
               <p className="mt-1 flex items-center gap-1.5 text-xs text-ink-faint">

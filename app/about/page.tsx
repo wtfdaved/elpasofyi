@@ -101,7 +101,7 @@ export default function AboutPage() {
             <div className="card p-6">
               <p className="flex items-center gap-2 text-sun">
                 <Mail className="h-4 w-4" />
-                <span className="font-mono text-[0.7rem] uppercase tracking-[0.22em]">Get in touch</span>
+                <span className="font-bold text-[0.7rem] uppercase tracking-[0.22em]">Get in touch</span>
               </p>
               <a
                 href={`mailto:${SITE.email}`}
@@ -115,7 +115,7 @@ export default function AboutPage() {
             </div>
 
             <div className="card p-6">
-              <p className="font-mono text-[0.7rem] uppercase tracking-[0.22em] text-ink-faint">
+              <p className="font-bold text-[0.7rem] uppercase tracking-[0.22em] text-ink-faint">
                 Local newsrooms we read
               </p>
               <ul className="mt-3 space-y-2 text-sm">
@@ -133,7 +133,7 @@ export default function AboutPage() {
             </div>
 
             <div className="card p-6">
-              <p className="font-mono text-[0.7rem] uppercase tracking-[0.22em] text-ink-faint">Last full review</p>
+              <p className="font-bold text-[0.7rem] uppercase tracking-[0.22em] text-ink-faint">Last full review</p>
               <p className="mt-2 text-sm text-ink-soft">
                 Listings were last swept end to end on{' '}
                 {new Date(`${SITE.lastReviewed}T12:00:00Z`).toLocaleDateString('en-US', {

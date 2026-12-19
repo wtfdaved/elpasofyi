@@ -20,7 +20,7 @@ export default function ChangeLog({ limit }: { limit?: number }) {
           <div className="flex shrink-0 items-start gap-3 sm:w-52">
             <span className={`chip ${TONE[change.kind]}`}>{CHANGE_LABELS[change.kind]}</span>
             {change.when && (
-              <span className="font-mono text-xs uppercase tracking-widest text-ink-faint">{change.when}</span>
+              <span className="font-bold text-xs uppercase tracking-widest text-ink-faint">{change.when}</span>
             )}
           </div>
           <div>

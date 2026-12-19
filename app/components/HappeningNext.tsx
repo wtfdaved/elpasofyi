@@ -44,7 +44,7 @@ export default function HappeningNext({ limit = 4, tone = 'light' }: { limit?: n
               {countdown(daysAway, happeningNow)}
             </span>
             <span
-              className={`font-mono text-[0.7rem] uppercase tracking-widest ${dark ? 'text-white/60' : 'text-ink-faint'}`}
+              className={`font-bold text-[0.7rem] uppercase tracking-widest ${dark ? 'text-white/60' : 'text-ink-faint'}`}
             >
               {formatEventDate(date)}
             </span>
@@ -76,7 +76,7 @@ export function HappeningNextHeading({ className = '' }: { className?: string })
   return (
     <p className={`flex items-center gap-2 ${className}`}>
       <CalendarDays className="h-4 w-4 text-sun" />
-      <span className="font-mono text-[0.7rem] uppercase tracking-[0.22em] text-sun">Happening next</span>
+      <span className="font-bold text-[0.7rem] uppercase tracking-[0.22em] text-sun">Happening next</span>
     </p>
   );
 }

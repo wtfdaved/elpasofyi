@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Lora, Outfit } from 'next/font/google';
+import { Plus_Jakarta_Sans } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
 import Script from 'next/script';
 import './globals.css';
@@ -7,17 +7,10 @@ import SiteHeader from './components/SiteHeader';
 import SiteFooter from './components/SiteFooter';
 import { SITE } from './content/site';
 
-const lora = Lora({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-lora',
-  display: 'swap',
-});
-
-const outfit = Outfit({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-outfit',
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-jakarta',
   display: 'swap',
 });
 
@@ -71,6 +64,7 @@ export const metadata: Metadata = {
 
 const GA_ID = SITE.tracking.gaMeasurementId;
 const GTM_ID = SITE.tracking.gtmId;
+const LMA_ID = SITE.stay22.lmaId;
 
 const organizationSchema = {
   '@context': 'https://schema.org',
@@ -89,7 +83,7 @@ const organizationSchema = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${lora.variable} ${outfit.variable}`}>
+    <html lang="en" className={jakarta.variable}>
       <body className="flex min-h-screen flex-col bg-sand font-sans text-ink">
         {GTM_ID && (
           <noscript>
@@ -136,6 +130,19 @@ gtag('js', new Date());
 gtag('config', '${GA_ID}');`}
             </Script>
           </>
+        )}
+        {LMA_ID && (
+          <Script id="stay22-lma" strategy="afterInteractive">
+            {`(function (s, t, a, y, twenty, two) {
+  s.Stay22 = s.Stay22 || {};
+  s.Stay22.params = { lmaID: '${LMA_ID}' };
+  twenty = t.createElement(a);
+  two = t.getElementsByTagName(a)[0];
+  twenty.async = 1;
+  twenty.src = y;
+  two.parentNode.insertBefore(twenty, two);
+})(window, document, 'script', 'https://lma.stay22.com/letmeallez.js');`}
+          </Script>
         )}
       </body>
     </html>
