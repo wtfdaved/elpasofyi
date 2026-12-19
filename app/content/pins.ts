@@ -4,7 +4,7 @@
  * address comes from the source in `addressSource`. A listing without an entry has no pin,
  * usually because it has several locations or no street address the geocoder could match.
  *
- * Keys are the page path without the leading slash: `eat/<slug>` or `do/<slug>`.
+ * Keys are the page path without the leading slash: `eat/<slug>`, `do/<slug>` or `stay/<slug>`.
  */
 
 export interface Pin {
@@ -72,4 +72,11 @@ export const PINS: Record<string, Pin> = {
   'do/zin-valle-vineyards': { lat: 31.926483, lng: -106.628328, matched: '7315 STATE HWY 28, CANUTILLO, TX, 79835', addressSource: 'https://visitelpaso.com/places/zin-valle-vineyards' },
   'do/centennial-museum': { lat: 31.769420, lng: -106.506513, matched: '610 W UNIVERSITY AVE, EL PASO, TX, 79902', addressSource: 'https://www.utep.edu/centennial-museum/About/about.html' },
   'do/mexican-american-cultural-center': { lat: 31.758560, lng: -106.493509, matched: '201 W FRANKLIN AVE, EL PASO, TX, 79901', addressSource: 'https://www.epmacc.org' },
+  'eat/cafe-mayapan': { lat: 31.770968, lng: -106.468199, matched: '2000 TEXAS AVE, EL PASO, TX, 79901', addressSource: 'https://visitelpaso.com/places/cafe-mayapan' },
+  'stay/hotel-paso-del-norte': { lat: 31.758258, lng: -106.489189, matched: '101 S EL PASO ST, EL PASO, TX, 79901', addressSource: 'https://archipediavm.upress.virginia.edu/buildings/TX-02-EP13 (the building’s historic street address; the hotel now uses 10 Henry Trost Ct, which the geocoder could not match)' },
+  'stay/plaza-hotel-pioneer-park': { lat: 31.75871, lng: -106.488854, matched: '106 W MILLS AVE, EL PASO, TX, 79901' },
+  'stay/hotel-indigo-el-paso': { lat: 31.760826, lng: -106.486327, matched: '325 N KANSAS ST, EL PASO, TX, 79901' },
+  'stay/stanton-house': { lat: 31.759445, lng: -106.486463, matched: '209 N STANTON ST, EL PASO, TX, 79901' },
+  'stay/gardner-hotel': { lat: 31.761689, lng: -106.488146, matched: '311 E FRANKLIN AVE, EL PASO, TX, 79901' },
+  'stay/ardovinos-desert-crossing-stay': { lat: 31.79225, lng: -106.557265, matched: '1 ARDOVINOS DR, SUNLAND PARK, NM, 88063' },
 };

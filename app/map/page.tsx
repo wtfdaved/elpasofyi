@@ -1,27 +1,103 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { ExternalLink, Navigation } from 'lucide-react';
 import PageHero from '../components/PageHero';
 import MapView, { type MapPin } from '../components/MapView';
-import { PLACES } from '../content/places';
-import { THINGS } from '../content/things-to-do';
+import { PLACES, type Place } from '../content/places';
+import { THINGS, type Thing } from '../content/things-to-do';
 import { PINS, PINS_CHECKED } from '../content/pins';
 import { allMapPins } from '../lib/mappins';
-import { longDate } from '../lib/links';
+import { longDate, mapsUrl } from '../lib/links';
 
 export const metadata: Metadata = {
   title: 'Map of El Paso: Where to Eat, Drink and Go',
   description:
-    'Every El Paso restaurant, bar, coffee shop and attraction on elpaso.fyi with a street address, on one map. Tap a pin for the full listing.',
+    'Every El Paso restaurant, bar, coffee shop and attraction on elpaso.fyi with a street address, on one map, plus the chains, day trips and big outdoor places that a single pin cannot show.',
   alternates: { canonical: '/map' },
 };
+
+interface OffMapItem {
+  key: string;
+  name: string;
+  kind: string;
+  area: string;
+  blurb: string;
+  href: string;
+  maps: string;
+  mapsLabel: string;
+}
+
+const GROUPS = [
+  {
+    id: 'chains',
+    title: 'Several locations',
+    dek: 'Local chains with more than one spot. Open the map search to find the one closest to you.',
+  },
+  {
+    id: 'daytrips',
+    title: 'Day trips',
+    dek: 'Worth the drive, and too far out to share a map with the city. The drive time is in each card.',
+  },
+  {
+    id: 'outdoors',
+    title: 'Big places, trails and drives',
+    dek: 'Parks, roads and districts that cover too much ground for one pin. The map link takes you to the usual way in.',
+  },
+  {
+    id: 'other',
+    title: 'Not pinned yet',
+    dek: 'We have not matched a street address we trust for these yet, so the map link searches by name instead.',
+  },
+] as const;
+
+type GroupId = (typeof GROUPS)[number]['id'];
+
+function placeGroup(p: Place): GroupId {
+  if (/locations/i.test(p.area)) return 'chains';
+  if (p.zone === 'Out of town') return 'daytrips';
+  return 'other';
+}
+
+/** Districts that are walked rather than visited at one address. */
+const OUTDOOR_AREAS = ['downtown-art-district', 'lincoln-park'];
+
+function thingGroup(t: Thing): GroupId {
+  if (t.category === 'daytrip') return 'daytrips';
+  if (t.category === 'outdoors' || OUTDOOR_AREAS.includes(t.slug)) return 'outdoors';
+  return 'other';
+}
 
 export default function MapPage() {
   const pins: MapPin[] = allMapPins();
 
-  const offMap = [
-    ...PLACES.filter((p) => !PINS[`eat/${p.slug}`]).map((p) => ({ name: p.name, href: `/eat/${p.slug}`, area: p.area })),
-    ...THINGS.filter((t) => !PINS[`do/${t.slug}`]).map((t) => ({ name: t.name, href: `/do/${t.slug}`, area: t.area })),
-  ];
+  const off: Record<GroupId, OffMapItem[]> = { chains: [], daytrips: [], outdoors: [], other: [] };
+  PLACES.filter((p) => !PINS[`eat/${p.slug}`]).forEach((p) => {
+    const g = placeGroup(p);
+    off[g].push({
+      key: `eat/${p.slug}`,
+      name: p.name,
+      kind: p.kind,
+      area: p.area,
+      blurb: p.blurb,
+      href: `/eat/${p.slug}`,
+      maps: g === 'chains' ? mapsUrl(p.name) : mapsUrl(p.name, p.address),
+      mapsLabel: g === 'chains' ? 'Find the closest' : 'Open in Maps',
+    });
+  });
+  THINGS.filter((t) => !PINS[`do/${t.slug}`]).forEach((t) => {
+    const g = thingGroup(t);
+    off[g].push({
+      key: `do/${t.slug}`,
+      name: t.name,
+      kind: t.kind,
+      area: t.area,
+      blurb: t.blurb,
+      href: `/do/${t.slug}`,
+      maps: mapsUrl(t.name),
+      mapsLabel: g === 'daytrips' ? 'Directions' : 'Open in Maps',
+    });
+  });
+  const offCount = Object.values(off).reduce((n, list) => n + list.length, 0);
 
   return (
     <>
@@ -38,23 +114,48 @@ export default function MapPage() {
           {longDate(PINS_CHECKED)}. Pins show the address, not the front door, so check the business before you go.
         </p>
 
-        {offMap.length > 0 && (
-          <section className="mt-12 max-w-3xl">
-            <h2 className="text-2xl">Not on the map</h2>
-            <p className="mt-2 text-ink-soft">
-              These have several locations, cover a wide area, are a day trip away, or have no street address we could
-              match.
+        {offCount > 0 && (
+          <section className="mt-16" aria-labelledby="off-map">
+            <h2 id="off-map" className="text-2xl sm:text-3xl">
+              Off the map, but worth finding
+            </h2>
+            <p className="mt-2 max-w-2xl text-ink-soft">
+              {offCount} places in this guide don&apos;t fit on a pin. Here is what each one is, where it is, and a map link
+              that gets you there.
             </p>
-            <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-              {offMap.map((o) => (
-                <li key={o.href} className="text-[0.95rem]">
-                  <Link href={o.href} className="font-medium text-ink hover:text-sun">
-                    {o.name}
-                  </Link>
-                  <span className="text-ink-faint"> · {o.area}</span>
-                </li>
-              ))}
-            </ul>
+
+            {GROUPS.filter((g) => off[g.id].length > 0).map((g) => (
+              <div key={g.id} className="mt-10">
+                <h3 className="text-xl">{g.title}</h3>
+                <p className="mt-1 max-w-2xl text-sm text-ink-soft">{g.dek}</p>
+                <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {off[g.id].map((o) => (
+                    <li key={o.key} className="card flex flex-col p-5">
+                      <span className="chip self-start">{o.kind}</span>
+                      <Link href={o.href} className="mt-3 text-lg font-extrabold leading-snug text-ink hover:text-sun">
+                        {o.name}
+                      </Link>
+                      <p className="mt-1 text-xs text-ink-faint">{o.area}</p>
+                      <p className="mt-3 line-clamp-3 flex-1 text-sm leading-relaxed text-ink-soft">{o.blurb}</p>
+                      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-bold">
+                        <a
+                          href={o.maps}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-1.5 text-teal hover:text-teal-deep"
+                        >
+                          <Navigation className="h-4 w-4" /> {o.mapsLabel}
+                          <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+                        </a>
+                        <Link href={o.href} className="text-ink-soft hover:text-sun">
+                          Read more →
+                        </Link>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </section>
         )}
       </div>

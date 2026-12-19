@@ -55,3 +55,10 @@ export function stay22CarsUrl(campaign: string): string | undefined {
   });
   return `https://www.stay22.com/allez/booking?${q.toString()}`;
 }
+
+/** Every stay in El Paso on Booking.com, through our Stay22 ID. Checked Dec 19, 2026: lands on Booking.com's El Paso city results. */
+export function stay22CityUrl(campaign: string): string | undefined {
+  if (!SITE.stay22.aid) return undefined;
+  const q = new URLSearchParams({ aid: SITE.stay22.aid, address: 'El Paso, TX', campaign });
+  return `https://www.stay22.com/allez/booking?${q.toString()}`;
+}

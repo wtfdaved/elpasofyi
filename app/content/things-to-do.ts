@@ -180,7 +180,7 @@ export const THINGS: Thing[] = [
       'Territorial-style adobe you can walk through, not just look at.',
       'The guided tour is the shortest route to understanding 19th-century El Paso.',
     ],
-    note: 'Access is by guided tour on a set schedule — check the day you plan to go.',
+    note: 'The house itself is closed through 2027 for restoration work, per the Texas Historical Commission (checked December 2026). The visitor center is open.',
     cost: 'Modest admission',
     tags: ['adobe', 'tour', 'history'],
   },

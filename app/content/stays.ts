@@ -13,11 +13,16 @@ export interface Stay {
   address?: string;
   /** False where Stay22 cannot be trusted to find this exact property. */
   bookable?: boolean;
+  /** Who it suits, in a few words, drawn from the reasons below. */
+  bestFor: string;
+  /** The property's own site, where a visitor can book direct. */
+  website?: string;
 }
 
 export const STAYS: Stay[] = [
   {
     slug: 'hotel-paso-del-norte',
+    bestFor: 'A splurge with history',
     address: '10 Henry Trost Ct, El Paso, TX 79901',
     name: 'Hotel Paso del Norte',
     kind: 'Historic luxury hotel',
@@ -31,6 +36,7 @@ export const STAYS: Stay[] = [
   },
   {
     slug: 'plaza-hotel-pioneer-park',
+    bestFor: 'Rooftop drinks and views',
     address: '106 W Mills Ave, El Paso, TX 79901',
     name: 'Plaza Hotel Pioneer Park',
     kind: 'Art Deco hotel',
@@ -44,6 +50,7 @@ export const STAYS: Stay[] = [
   },
   {
     slug: 'hotel-indigo-el-paso',
+    bestFor: 'A ballgame weekend',
     address: '325 N Kansas St, El Paso, TX 79901',
     name: 'Hotel Indigo El Paso Downtown',
     kind: 'Boutique hotel',
@@ -54,6 +61,7 @@ export const STAYS: Stay[] = [
   },
   {
     slug: 'stanton-house',
+    bestFor: 'Design lovers',
     address: '209 N Stanton St, El Paso, TX 79901',
     name: 'The Stanton House',
     kind: 'Design boutique',
@@ -64,6 +72,7 @@ export const STAYS: Stay[] = [
   },
   {
     slug: 'gardner-hotel',
+    bestFor: 'A budget stay downtown',
     address: '311 E Franklin Ave, El Paso, TX 79901',
     name: 'The Gardner Hotel',
     kind: 'Historic budget hotel & hostel',
@@ -75,14 +84,16 @@ export const STAYS: Stay[] = [
   },
   {
     slug: 'ardovinos-desert-crossing-stay',
+    bestFor: 'Something different',
     address: '1 Ardovino Dr, Sunland Park, NM 88063',
     bookable: false,
     name: "Ardovino's Desert Crossing",
-    kind: 'Desert inn',
+    kind: 'Vintage trailers',
     area: 'Sunland Park, New Mexico',
     price: '$$',
-    blurb: 'A handful of rooms on the desert compound at the state line, with the restaurant and the Saturday market downstairs.',
-    why: ['Wake up to the mountains and walk to breakfast.', 'The quiet, out-of-town option that is still 15 minutes from downtown.'],
-    note: 'It is in New Mexico. Plan for a short drive to anything in El Paso.',
+    website: 'https://ardovinos.com',
+    blurb: 'Ardovino’s Roadside Inn: a few restored vintage travel trailers on the desert compound at the state line, with the restaurant a short walk away.',
+    why: ['Sleep in a refurbished trailer and walk over for weekend brunch.', 'The quiet, out-of-town option that is still 15 minutes from downtown.'],
+    note: 'It is in New Mexico, and the trailers book through Ardovino’s own site. The restaurant serves dinner Thursday to Saturday and brunch on weekends, per its site in December 2026.',
   },
 ];
