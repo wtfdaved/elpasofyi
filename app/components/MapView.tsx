@@ -6,7 +6,7 @@ import type { Map as LeafletMap, LayerGroup } from 'leaflet';
 
 export interface MapPin {
   key: string;
-  group: 'eat' | 'do';
+  group: 'eat' | 'do' | 'stay';
   name: string;
   kind: string;
   href: string;
@@ -15,15 +15,11 @@ export interface MapPin {
   lng: number;
 }
 
-const GROUPS = [
-  { id: 'all', label: 'Everything' },
-  { id: 'eat', label: 'Eat & Drink' },
-  { id: 'do', label: 'Things to Do' },
-] as const;
+const LABELS: Record<MapPin['group'], string> = { eat: 'Eat & Drink', do: 'Things to Do', stay: 'Hotels' };
 
-type GroupId = (typeof GROUPS)[number]['id'];
+type GroupId = 'all' | MapPin['group'];
 
-const COLORS: Record<MapPin['group'], string> = { eat: '#B5462A', do: '#0B6B6A' };
+const COLORS: Record<MapPin['group'], string> = { eat: '#B5462A', do: '#0B6B6A', stay: '#17201F' };
 
 function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -43,6 +39,7 @@ export default function MapView({
   const layer = useRef<LayerGroup | null>(null);
   const [group, setGroup] = useState<GroupId>('all');
 
+  const groups = useMemo(() => (Object.keys(LABELS) as MapPin['group'][]).filter((g) => pins.some((p) => p.group === g)), [pins]);
   const shown = useMemo(() => (group === 'all' ? pins : pins.filter((p) => p.group === group)), [pins, group]);
 
   useEffect(() => {
@@ -62,7 +59,7 @@ export default function MapView({
       lg.clearLayers();
       shown.forEach((p) => {
         L.circleMarker([p.lat, p.lng], {
-          radius: 8,
+          radius: p.group === 'stay' ? 10 : 8,
           color: '#ffffff',
           weight: 2,
           fillColor: COLORS[p.group],
@@ -92,29 +89,31 @@ export default function MapView({
 
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-2">
-        {GROUPS.map((g) => (
-          <button
-            key={g.id}
-            type="button"
-            onClick={() => setGroup(g.id)}
-            className={`pill ${group === g.id ? 'pill-on' : ''}`}
-            aria-pressed={group === g.id}
-          >
-            {g.label}
-          </button>
-        ))}
-        {showLegend && (
-        <span className="ml-auto flex items-center gap-4 text-sm text-ink-faint">
-          <span className="flex items-center gap-1.5">
-            <span aria-hidden className="h-3 w-3 rounded-full" style={{ background: COLORS.eat }} /> Eat & Drink
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span aria-hidden className="h-3 w-3 rounded-full" style={{ background: COLORS.do }} /> Things to Do
-          </span>
-        </span>
-        )}
-      </div>
+      {(groups.length > 1 || showLegend) && (
+        <div className="flex flex-wrap items-center gap-2">
+          {groups.length > 1 &&
+            (['all', ...groups] as GroupId[]).map((g) => (
+              <button
+                key={g}
+                type="button"
+                onClick={() => setGroup(g)}
+                className={`pill ${group === g ? 'pill-on' : ''}`}
+                aria-pressed={group === g}
+              >
+                {g === 'all' ? 'Everything' : LABELS[g]}
+              </button>
+            ))}
+          {showLegend && (
+            <span className="ml-auto flex items-center gap-4 text-sm text-ink-faint">
+              {groups.map((g) => (
+                <span key={g} className="flex items-center gap-1.5">
+                  <span aria-hidden className="h-3 w-3 rounded-full" style={{ background: COLORS[g] }} /> {LABELS[g]}
+                </span>
+              ))}
+            </span>
+          )}
+        </div>
+      )}
       <div
         ref={el}
         role="region"

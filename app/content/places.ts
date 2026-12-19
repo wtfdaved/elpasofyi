@@ -168,6 +168,7 @@ export const PLACES: Place[] = [
     category: 'tex-mex',
     kind: 'Mexican, cooperative',
     area: 'South-Central, Texas Ave',
+    address: '2000 Texas Ave',
     zone: 'Central',
     price: '$',
     blurb:
