@@ -17,7 +17,7 @@ const BODY = [
   '- **Your email address, only if you subscribe** to The Weekend Drop newsletter. It is passed to our newsletter provider and used to send you that newsletter.',
   '- **Anything you choose to email us** — a correction, a tip, a listing request. We keep it long enough to act on it.',
   '- **Aggregate, privacy-friendly analytics** about page visits, through Vercel Analytics. These are counts of page views and referrers, not profiles of individuals.',
-  '- **Google Analytics**, which uses cookies to count visits and see how readers find and move through the site. We use it for traffic reports only, not for advertising. You can block it with your browser\u2019s cookie settings or Google\u2019s opt-out add-on.',
+  '- **Google Analytics, loaded through Google Tag Manager**, which uses cookies to count visits and see how readers find and move through the site. We use it for traffic reports only, not for advertising. You can block it with your browser\u2019s cookie settings or Google\u2019s opt-out add-on.',
   '- **Google Search Console**, which reports how the site shows up in Google search. It does not run in your browser.',
   '## What we do not do',
   '- We do not sell or rent your information.',

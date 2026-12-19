@@ -16,12 +16,16 @@ export const SITE = {
   },
   /**
    * Visitor tracking. Leave a value empty to turn that service off.
-   * gaMeasurementId: the Google Analytics 4 web stream ID, like G-XXXXXXXXXX.
+   * gtmId: the Google Tag Manager container, like GTM-XXXXXXX. Google Analytics runs
+   *   through it when the container has a Google Analytics tag.
+   * gaMeasurementId: a Google Analytics 4 web stream ID, like G-XXXXXXXXXX, if one is
+   *   ever loaded directly instead of through Tag Manager.
    * googleSiteVerification: the content value of Search Console's HTML-tag method.
    */
   tracking: {
+    gtmId: 'GTM-T28XBHWN',
     gaMeasurementId: '',
-    googleSiteVerification: '',
+    googleSiteVerification: 'wCigvL6X9K2tXwysHGCK5V7EeChAH-DMhCGmuPNzEEQ',
   },
   /** Last date the editors swept the listings end to end. */
   lastReviewed: '2026-09-21',
