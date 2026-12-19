@@ -11,9 +11,8 @@ export default function PagePhoto({ photo }: { photo?: Photo }) {
         alt={photo.alt}
         width={photo.width}
         height={photo.height}
-        loading="lazy"
         decoding="async"
-        className="h-auto w-full rounded-2xl object-cover"
+        className="max-h-[32rem] w-full rounded-2xl object-cover"
       />
       <figcaption className="mt-2 text-xs text-ink-faint">
         Photo:{' '}
@@ -28,6 +27,7 @@ export default function PagePhoto({ photo }: { photo?: Photo }) {
         ) : (
           photo.license
         )}
+        {photo.sourceUrl.startsWith('https://commons.wikimedia.org/') && ', via Wikimedia Commons'}
       </figcaption>
     </figure>
   );
