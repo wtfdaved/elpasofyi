@@ -263,7 +263,7 @@ export const GUIDES: Guide[] = [
     length: `${FREE_STOPS.length} places`,
     bestFor: 'Anyone on a budget, families, and new residents',
     season: 'Year-round; outdoor spots are best October through April',
-    checked: '2026-12-18',
+    checked: '2026-12-19',
     tags: ['free', 'budget', 'family', 'overview'],
     intro: [
       'A surprising amount of El Paso costs nothing to see. The city-run art and history museums downtown have free general admission, Chamizal National Memorial charges no entry fee, and the best views in town are from a public road.',
@@ -271,6 +271,8 @@ export const GUIDES: Guide[] = [
     ],
     stops: FREE_STOPS,
     sources: [
+      { label: 'Centennial Museum \u2014 About', url: 'https://www.utep.edu/centennial-museum/About/about.html' },
+      { label: 'El Paso Museum of Archaeology \u2014 Plan your visit', url: 'https://epmarch.org/about/plan-your-visit' },
       { label: 'El Paso Museum of Art \u2014 Visit', url: 'https://epma.art/visit' },
       { label: 'El Paso Museum of History \u2014 Visit', url: 'https://history.elpasotexas.gov/visit' },
       { label: 'NPS \u2014 Chamizal National Memorial fees', url: 'https://www.nps.gov/cham/planyourvisit/fees.htm' },

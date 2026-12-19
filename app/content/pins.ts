@@ -64,4 +64,12 @@ export const PINS: Record<string, Pin> = {
   'do/utep-miners': { lat: 31.772816, lng: -106.509504, matched: '2701 SUN BOWL DR, EL PASO, TX, 79902', addressSource: 'https://visitelpaso.com/places/sun-bowl-stadium' },
   'do/sunland-park-racetrack': { lat: 31.803322, lng: -106.558347, matched: '1200 FUTURITY DR, SUNLAND PARK, NM, 88063', addressSource: 'https://www.gcb.nm.gov/?p=10771' },
   'do/franklin-mountains-state-park': { lat: 31.909681, lng: -106.521196, matched: '2900 TOM MAYS PARK ACCESS RD, EL PASO, TX, 79911', addressSource: 'https://tpwd.texas.gov/state-parks/franklin-mountains' },
+  'eat/aurellias-bottle-shop-brewhouse': { lat: 31.882854, lng: -106.570948, matched: '1620 N RESLER DR, EL PASO, TX, 79912' },
+  'eat/old-sheepdog-brewery': { lat: 31.775402, lng: -106.445575, matched: '3900 ROSA AVE, EL PASO, TX, 79905' },
+  'eat/mountain-star-brewing': { lat: 31.749290, lng: -106.325367, matched: '11135 PELLICANO DR, EL PASO, TX, 79935' },
+  'eat/casa-cafetzin': { lat: 31.791024, lng: -106.507932, matched: '4111 N MESA ST, EL PASO, TX, 79902' },
+  'eat/2ten-coffee-roasters': { lat: 31.835779, lng: -106.575535, matched: '145 E SUNSET RD, EL PASO, TX, 79922' },
+  'do/zin-valle-vineyards': { lat: 31.926483, lng: -106.628328, matched: '7315 STATE HWY 28, CANUTILLO, TX, 79835', addressSource: 'https://visitelpaso.com/places/zin-valle-vineyards' },
+  'do/centennial-museum': { lat: 31.769420, lng: -106.506513, matched: '610 W UNIVERSITY AVE, EL PASO, TX, 79902', addressSource: 'https://www.utep.edu/centennial-museum/About/about.html' },
+  'do/mexican-american-cultural-center': { lat: 31.758560, lng: -106.493509, matched: '201 W FRANKLIN AVE, EL PASO, TX, 79901', addressSource: 'https://www.epmacc.org' },
 };

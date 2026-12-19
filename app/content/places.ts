@@ -12,7 +12,7 @@
  * have closed or moved, it comes off this list and goes into changes.ts.
  */
 
-export const PLACES_VERIFIED = '2026-09-21';
+export const PLACES_VERIFIED = '2026-12-19';
 
 export type PlaceCategory =
   | 'tex-mex'
@@ -703,7 +703,61 @@ export const PLACES: Place[] = [
     address: '11380 Montwood Dr, Ste B-7',
     blurb: 'A small East Side taproom doing its own beer, in a part of town that had nowhere to drink it.',
     why: ['The East Side’s own brewery, which matters when most of the city lives out here.'],
+    note: 'Call ahead. One listing site marks this location closed, and we could not confirm it either way in December 2026.',
     tags: ['brewery', 'east side', 'taproom'],
+  },
+  {
+    slug: 'aurellias-bottle-shop-brewhouse',
+    name: "Aurellia's Bottle Shop & Brewhouse",
+    category: 'brewery',
+    kind: 'Brewery, kitchen & bottle shop',
+    area: 'West Side, Resler Dr',
+    zone: 'West Side',
+    price: '$$',
+    address: '1620 N Resler Dr',
+    website: 'https://aurellias.com',
+    blurb: 'A brewery, scratch kitchen, cocktail bar and bottle shop under one roof on the West Side.',
+    why: [
+      'The beer keeps changing. The brewery says you will rarely drink the same one twice.',
+      'A full food menu, so it works as dinner and not just a drink stop.',
+      'Bottles to take home from the shop on site.',
+    ],
+    tags: ['brewery', 'food', 'bottle shop', 'west side'],
+  },
+  {
+    slug: 'old-sheepdog-brewery',
+    name: 'Old Sheepdog Brewery',
+    category: 'brewery',
+    kind: 'Brewery & taproom',
+    area: 'Central, Rosa Ave',
+    zone: 'Central',
+    price: '$',
+    address: '3900 Rosa Ave',
+    blurb: 'A newer brewery in a 1930s building, next door to where El Paso’s first brewery once stood.',
+    why: [
+      'The old building is half the reason to go.',
+      'Food events alongside the beer, so check what is on before you head over.',
+    ],
+    tags: ['brewery', 'historic building', 'central'],
+  },
+  {
+    slug: 'mountain-star-brewing',
+    name: 'Mountain Star Brewing Company',
+    category: 'brewery',
+    kind: 'Brewery & taproom',
+    area: 'East Side, Pellicano Dr',
+    zone: 'East Side',
+    price: '$',
+    address: '11135 Pellicano Dr',
+    website: 'https://www.mountainstarbrewingcompany.com',
+    blurb: 'An East Side craft brewery with a long tap list and a patio where dogs are welcome.',
+    why: [
+      'A deep, rotating tap list, from IPAs to an Irish red.',
+      'Dogs on a leash can join you on the patio.',
+      'Food trucks and kitchen specials on weekends.',
+    ],
+    note: 'The food lineup changes week to week. The brewery posts it on Facebook and Instagram.',
+    tags: ['brewery', 'dog friendly', 'patio', 'east side'],
   },
 
   // ----------------------------------------------------------- Coffee
@@ -737,6 +791,55 @@ export const PLACES: Place[] = [
       'Walking distance from downtown and from the Sunset Heights architecture walk.',
     ],
     tags: ['coffee', 'pastry', 'sunset heights'],
+  },
+  {
+    slug: 'casa-cafetzin',
+    name: 'Casa Cafetzin Coffee Roasters',
+    category: 'coffee',
+    kind: 'Specialty roaster & café',
+    area: 'West Side, N Mesa St',
+    zone: 'West Side',
+    price: '$',
+    address: '4111 N Mesa St, Ste 1',
+    blurb: 'A specialty roaster founded in 2012 that roasts, in its own words, for the border between Mexico and the US.',
+    why: [
+      'It buys from producers it knows and stays in regular contact with them.',
+      'It sits on the same stretch of N Mesa as Lucy’s, Taquería El Cometa and the Hoppy Monk.',
+    ],
+    tags: ['coffee', 'roaster', 'west side'],
+  },
+  {
+    slug: '2ten-coffee-roasters',
+    name: '2Ten Coffee Roasters',
+    category: 'coffee',
+    kind: 'Roaster & cafés',
+    area: 'Upper Valley, Sunset Rd, plus Montana Ave and Montecillo',
+    zone: 'West Side',
+    price: '$',
+    address: '145 E Sunset Rd (and other locations)',
+    website: 'https://2tencoffeeroasters.com',
+    blurb: 'A local roaster with several cafés, working in seasonal roasts.',
+    why: [
+      'Coffees are picked by cupping, with the aim of clean, complex flavors.',
+      'More than one location, so there is likely one on your side of town.',
+    ],
+    tags: ['coffee', 'roaster', 'multiple locations'],
+  },
+  {
+    slug: 'coffee-box',
+    name: 'Coffee Box',
+    category: 'coffee',
+    kind: 'Coffee bar',
+    area: 'Downtown, across from San Jacinto Plaza',
+    zone: 'Downtown',
+    price: '$',
+    address: '401 N Mesa St',
+    blurb: 'Coffee and pastries served out of two stacked shipping containers, across from San Jacinto Plaza.',
+    why: [
+      'An easy stop on a downtown walk, with the plaza right there.',
+      'Pastries alongside the coffee.',
+    ],
+    tags: ['coffee', 'downtown', 'pastry'],
   },
   {
     slug: 'salt-and-honey',
