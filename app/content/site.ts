@@ -23,8 +23,8 @@ export const SITE = {
    * googleSiteVerification: the content value of Search Console's HTML-tag method.
    */
   tracking: {
-    gtmId: 'GTM-T28XBHWN',
-    gaMeasurementId: '',
+    gtmId: '',
+    gaMeasurementId: 'G-38Y1BJER5R',
     googleSiteVerification: 'wCigvL6X9K2tXwysHGCK5V7EeChAH-DMhCGmuPNzEEQ',
   },
   /** Last date the editors swept the listings end to end. */
