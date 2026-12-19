@@ -545,6 +545,27 @@ export const PLACES: Place[] = [
     tags: ['brisket', 'sells out', 'smoke'],
   },
 
+  {
+    slug: 'kress-market',
+    name: 'Kress Market',
+    category: 'sit-down',
+    kind: 'Food hall',
+    area: 'Downtown, on San Jacinto Plaza',
+    zone: 'Downtown',
+    price: '$$',
+    address: '110 E Mills Ave',
+    website: 'https://kresselpaso.com',
+    blurb: 'A food hall inside the restored 1938 Kress building on San Jacinto Plaza: eight local food counters, a diner, a soda fountain and the Alligator Bar.',
+    why: [
+      'Ramen, ceviche, barbecue, pizza, pastries and ice cream under one roof, so a group can split up and still sit together.',
+      'The building is the other draw: terra-cotta tile, purple and lavender accents and an 80-foot tower from 1938.',
+      'It faces San Jacinto Plaza, so it fits any downtown day without moving the car.',
+    ],
+    order: 'Walk the counters before you commit. The Ceviche Bar works build-your-own, and the bar is named for the alligators that once lived in the plaza.',
+    note: 'Opened November 25, 2026. Each counter keeps its own hours, so check the one you want on the Kress site.',
+    tags: ['food hall', 'new', 'downtown', 'groups', 'kids'],
+  },
+
   // -------------------------------------------------------------- Bars
   {
     slug: 'the-garrison',
