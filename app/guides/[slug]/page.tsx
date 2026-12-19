@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ExternalLink } from 'lucide-react';
-import Prose from '../../components/Prose';
+import Prose, { inline } from '../../components/Prose';
 import { GUIDES, getGuide } from '../../content/guides';
 import { SITE } from '../../content/site';
 
@@ -91,9 +91,9 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         </header>
 
         <div className="mt-10 max-w-prose space-y-5">
-          {guide.intro.map((p) => (
+          {guide.intro.map((p, i) => (
             <p key={p} className="text-[1.0625rem] leading-relaxed text-ink-soft">
-              {p}
+              {inline(p, `intro-${i}`)}
             </p>
           ))}
         </div>
