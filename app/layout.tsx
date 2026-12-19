@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Lora, Outfit } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
+import Script from 'next/script';
 import './globals.css';
 import SiteHeader from './components/SiteHeader';
 import SiteFooter from './components/SiteFooter';
@@ -63,7 +64,12 @@ export const metadata: Metadata = {
     icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }],
   },
   alternates: { canonical: '/' },
+  ...(SITE.tracking.googleSiteVerification
+    ? { verification: { google: SITE.tracking.googleSiteVerification } }
+    : {}),
 };
+
+const GA_ID = SITE.tracking.gaMeasurementId;
 
 const organizationSchema = {
   '@context': 'https://schema.org',
@@ -100,6 +106,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </main>
         <SiteFooter />
         <Analytics />
+        {GA_ID && (
+          <>
+            <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
+            <Script id="ga4" strategy="afterInteractive">
+              {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', '${GA_ID}');`}
+            </Script>
+          </>
+        )}
       </body>
     </html>
   );

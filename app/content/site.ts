@@ -14,6 +14,15 @@ export const SITE = {
     instagram: 'https://www.instagram.com/elpaso.fyi',
     tiktok: 'https://www.tiktok.com/@elpaso.fyi',
   },
+  /**
+   * Visitor tracking. Leave a value empty to turn that service off.
+   * gaMeasurementId: the Google Analytics 4 web stream ID, like G-XXXXXXXXXX.
+   * googleSiteVerification: the content value of Search Console's HTML-tag method.
+   */
+  tracking: {
+    gaMeasurementId: '',
+    googleSiteVerification: '',
+  },
   /** Last date the editors swept the listings end to end. */
   lastReviewed: '2026-09-21',
 } as const;
