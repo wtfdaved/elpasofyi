@@ -40,11 +40,11 @@ export default function GuidesPage() {
               <p className="mt-3 flex-1 leading-relaxed text-ink-soft">{guide.dek}</p>
               <dl className="mt-6 space-y-1 text-xs text-ink-faint">
                 <div className="flex gap-2">
-                  <dt className="font-mono uppercase tracking-wider">Best for</dt>
+                  <dt className="font-bold uppercase tracking-wider">Best for</dt>
                   <dd>{guide.bestFor}</dd>
                 </div>
                 <div className="flex gap-2">
-                  <dt className="font-mono uppercase tracking-wider">Season</dt>
+                  <dt className="font-bold uppercase tracking-wider">Season</dt>
                   <dd>{guide.season}</dd>
                 </div>
               </dl>

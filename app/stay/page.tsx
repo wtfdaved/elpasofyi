@@ -30,10 +30,10 @@ export default function StayPage() {
       <div className="container-custom py-14">
         <div className="grid gap-6 md:grid-cols-2">
           {STAYS.map((stay) => (
-            <article key={stay.slug} className="card flex flex-col p-7">
+            <article key={stay.slug} id={stay.slug} className="card flex scroll-mt-24 flex-col p-7">
               <div className="flex items-start justify-between gap-3">
                 <span className="chip">{stay.kind}</span>
-                <span className="font-mono text-xs text-ink-faint">{stay.price}</span>
+                <span className="font-bold text-xs text-ink-faint">{stay.price}</span>
               </div>
               <h2 className="mt-4 text-2xl leading-snug">{stay.name}</h2>
               <p className="mt-1 text-xs text-ink-faint">{stay.area}</p>

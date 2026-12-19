@@ -55,7 +55,7 @@ export default function EventsPage() {
                 <p className="eyebrow">Confirmed dates</p>
                 <h2 className="mt-2 text-3xl">Coming up next</h2>
               </div>
-              <p className="font-mono text-xs uppercase tracking-widest text-ink-faint">
+              <p className="font-bold text-xs uppercase tracking-widest text-ink-faint">
                 Checked {longDate(EVENTS_VERIFIED)}
               </p>
             </div>
@@ -63,7 +63,7 @@ export default function EventsPage() {
           </section>
         )}
 
-        <p className="font-mono text-xs uppercase tracking-widest text-ink-faint">
+        <p className="font-bold text-xs uppercase tracking-widest text-ink-faint">
           {ANNUAL_EVENTS.length} recurring events, all year
         </p>
 
@@ -79,7 +79,7 @@ export default function EventsPage() {
                 {group.events.map((event) => (
                   <article key={event.slug} className="card flex flex-col p-6">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-[0.65rem] uppercase tracking-widest text-sun">
+                      <span className="font-bold text-[0.65rem] uppercase tracking-widest text-sun">
                         {event.window}
                       </span>
                       {event.marquee && (

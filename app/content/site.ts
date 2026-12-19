@@ -32,8 +32,10 @@ export const SITE = {
 } as const;
 
 export const NAV: { label: string; href: string; blurb: string }[] = [
+  { label: 'Plan a Trip', href: '/plan', blurb: 'A day-by-day plan in a minute' },
   { label: 'Eat & Drink', href: '/eat', blurb: 'Tex-Mex, tacos, bars, breweries, coffee' },
   { label: 'Things to Do', href: '/do', blurb: 'Mountains, missions, museums, ballgames' },
+  { label: 'Where to Stay', href: '/stay', blurb: 'Downtown hotels worth booking' },
   { label: 'Events', href: '/events', blurb: 'The annual calendar, month by month' },
   { label: 'News', href: '/news', blurb: 'Dispatches on what is going on' },
   { label: 'Guides', href: '/guides', blurb: 'Itineraries, plus basics for new arrivals' },
@@ -41,8 +43,11 @@ export const NAV: { label: string; href: string; blurb: string }[] = [
   { label: 'Map', href: '/map', blurb: 'Every listing with an address, pinned' },
 ];
 
+/** The short list in the desktop header; everything in NAV is still in the menu and footer. */
+export const HEADER_NAV = ['/plan', '/eat', '/do', '/stay', '/events', '/map'];
+
 export const SECONDARY_NAV: { label: string; href: string }[] = [
-  { label: 'Where to Stay', href: '/stay' },
+  { label: 'My Trip', href: '/trip' },
   { label: 'About', href: '/about' },
   { label: 'Privacy', href: '/privacy' },
   { label: 'Terms', href: '/terms' },

@@ -97,7 +97,7 @@ export default function DoBrowser({ things }: { things: Thing[] }) {
       </div>
 
       <div className="mt-6 flex items-center gap-3">
-        <p className="font-mono text-xs uppercase tracking-widest text-ink-faint">
+        <p className="font-bold text-xs uppercase tracking-widest text-ink-faint">
           {shown.length} {shown.length === 1 ? 'thing to do' : 'things to do'}
         </p>
         {filtered && (
@@ -127,7 +127,7 @@ export default function DoBrowser({ things }: { things: Thing[] }) {
               <div className="flex items-start justify-between gap-3">
                 <span className="chip">{thing.kind}</span>
                 {thing.cost && (
-                  <span className="font-mono text-[0.65rem] uppercase tracking-wider text-sage">{thing.cost}</span>
+                  <span className="font-bold text-[0.65rem] uppercase tracking-wider text-sage">{thing.cost}</span>
                 )}
               </div>
               <h3 className="mt-4 text-xl leading-snug">{thing.name}</h3>

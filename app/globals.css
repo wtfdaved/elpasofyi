@@ -3,10 +3,10 @@
 @tailwind utilities;
 
 :root {
-  --sand: #f6f1e8;
-  --ink: #1c1714;
-  --sun: #e2571e;
-  --dusk: #25324a;
+  --sand: #fbfaf7;
+  --ink: #17201f;
+  --sun: #b5462a;
+  --dusk: #17201f;
 }
 
 * {
@@ -26,8 +26,8 @@ body {
 }
 
 h1, h2, h3, h4 {
-  @apply font-heading font-bold text-ink;
-  letter-spacing: -0.02em;
+  @apply font-heading font-extrabold text-ink;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
@@ -42,9 +42,9 @@ a {
 }
 
 ::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-track { background: #ede4d6; }
-::-webkit-scrollbar-thumb { background: #c9b79c; border-radius: 6px; }
-::-webkit-scrollbar-thumb:hover { background: #b39c7c; }
+::-webkit-scrollbar-track { background: #f1efea; }
+::-webkit-scrollbar-thumb { background: #c5ccca; border-radius: 6px; }
+::-webkit-scrollbar-thumb:hover { background: #9aa5a3; }
 
 @layer components {
   .container-custom {
@@ -52,7 +52,7 @@ a {
   }
 
   .eyebrow {
-    @apply font-mono text-[0.7rem] uppercase tracking-[0.22em] text-sun;
+    @apply text-xs font-bold uppercase tracking-[0.14em] text-sun;
   }
 
   .btn-base {
@@ -60,11 +60,11 @@ a {
   }
 
   .btn-primary {
-    @apply btn-base bg-sun text-white hover:bg-sun-deep;
+    @apply btn-base rounded-xl bg-sun text-white hover:bg-sun-deep;
   }
 
   .btn-secondary {
-    @apply btn-base border border-ink/20 text-ink hover:border-sun hover:text-sun;
+    @apply btn-base rounded-xl border border-ink/20 text-ink hover:border-teal hover:text-teal;
   }
 
   .btn-ghost-dark {
@@ -84,7 +84,15 @@ a {
   }
 
   .chip-active {
-    @apply border-sun bg-sun text-white;
+    @apply border-ink bg-ink text-white;
+  }
+
+  .pill {
+    @apply inline-flex min-h-[44px] items-center gap-2 rounded-full border border-sand-line bg-white px-4 text-sm font-semibold text-ink transition-colors hover:border-ink;
+  }
+
+  .pill-on {
+    @apply border-ink bg-ink text-white hover:border-ink;
   }
 
   .prose-local p {
@@ -116,7 +124,8 @@ input:focus-visible,
 textarea:focus-visible,
 select:focus-visible,
 button:focus-visible,
-a:focus-visible {
+a:focus-visible,
+label:has(> input.sr-only:focus-visible) {
   outline: 2px solid var(--sun);
   outline-offset: 2px;
 }

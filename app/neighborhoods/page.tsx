@@ -32,7 +32,7 @@ export default function NeighborhoodsPage() {
         <div className="grid gap-6 md:grid-cols-2">
           {NEIGHBORHOODS.map((n) => (
             <Link key={n.slug} href={`/neighborhoods/${n.slug}`} className="card-hover group flex flex-col p-7">
-              <span className="font-mono text-[0.65rem] uppercase tracking-widest text-sun">{n.side}</span>
+              <span className="font-bold text-[0.65rem] uppercase tracking-widest text-sun">{n.side}</span>
               <h2 className="mt-3 text-2xl leading-snug group-hover:text-sun">{n.name}</h2>
               <p className="mt-3 flex-1 leading-relaxed text-ink-soft">{n.oneLiner}</p>
               <div className="mt-5 flex flex-wrap gap-2">

@@ -115,7 +115,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             {guide.stops.map((stop) => (
               <li key={`${stop.time}-${stop.title}`} className="relative pb-9 pl-8 last:pb-0">
                 <span aria-hidden className="absolute -left-[7px] top-1.5 h-3 w-3 rounded-full border-2 border-sand bg-sun" />
-                <p className="font-mono text-[0.7rem] uppercase tracking-[0.18em] text-sun">{stop.time}</p>
+                <p className="font-bold text-[0.7rem] uppercase tracking-[0.18em] text-sun">{stop.time}</p>
                 <h3 className="mt-1.5 text-xl leading-snug">
                   {stop.href ? (
                     <Link href={stop.href} className="hover:text-sun">
@@ -148,7 +148,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         {(guide.checked || (guide.sources && guide.sources.length > 0)) && (
           <footer className="mt-14 max-w-prose border-t border-sand-line pt-6">
             {guide.checked && (
-              <p className="font-mono text-xs uppercase tracking-widest text-ink-faint">
+              <p className="font-bold text-xs uppercase tracking-widest text-ink-faint">
                 Facts checked against their sources on{' '}
                 {new Date(`${guide.checked}T12:00:00Z`).toLocaleDateString('en-US', {
                   month: 'long',

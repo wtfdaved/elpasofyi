@@ -19,6 +19,7 @@ const BODY = [
   '- **Aggregate, privacy-friendly analytics** about page visits, through Vercel Analytics. These are counts of page views and referrers, not profiles of individuals.',
   '- **Google Analytics**, which uses cookies to count visits and see how readers find and move through the site. We use it for traffic reports only, not for advertising. You can block it with your browser\u2019s cookie settings or Google\u2019s opt-out add-on.',
   '- **Google Search Console**, which reports how the site shows up in Google search. It does not run in your browser.',
+  '- **Saved trips.** When you tap the heart to save a place, the list is kept in your own browser\u2019s storage. It is never sent to us, and clearing your browser data removes it.',
   '## What we do not do',
   '- We do not sell or rent your information.',
   '- We do not run advertising trackers or third-party ad networks on this site.',

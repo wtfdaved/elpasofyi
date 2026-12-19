@@ -32,7 +32,7 @@ export default function SiteFooter() {
           </div>
 
           <div>
-            <h2 className="font-mono text-[0.7rem] uppercase tracking-[0.22em] text-sun">Explore</h2>
+            <h2 className="font-bold text-[0.7rem] uppercase tracking-[0.22em] text-sun">Explore</h2>
             <ul className="mt-4 space-y-2.5 text-sm">
               {NAV.map((item) => (
                 <li key={item.href}>
@@ -45,7 +45,7 @@ export default function SiteFooter() {
           </div>
 
           <div>
-            <h2 className="font-mono text-[0.7rem] uppercase tracking-[0.22em] text-sun">More</h2>
+            <h2 className="font-bold text-[0.7rem] uppercase tracking-[0.22em] text-sun">More</h2>
             <ul className="mt-4 space-y-2.5 text-sm">
               {SECONDARY_NAV.map((item) => (
                 <li key={item.href}>

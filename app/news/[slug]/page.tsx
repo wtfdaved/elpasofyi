@@ -58,7 +58,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
         <header className="mt-8 max-w-prose">
           <div className="flex flex-wrap items-center gap-3 text-xs">
             <span className="chip chip-active">{post.category}</span>
-            <span className="font-mono uppercase tracking-wider text-ink-faint">
+            <span className="font-bold uppercase tracking-wider text-ink-faint">
               {formatDate(post.date)} · {post.readMinutes} min read
             </span>
           </div>
@@ -72,7 +72,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
 
         {post.sources && post.sources.length > 0 && (
           <section className="mt-10 max-w-prose rounded-card border-l-4 border-sage bg-white p-6">
-            <h2 className="font-mono text-[0.7rem] uppercase tracking-[0.22em] text-ink-faint">Sources</h2>
+            <h2 className="font-bold text-[0.7rem] uppercase tracking-[0.22em] text-ink-faint">Sources</h2>
             <ul className="mt-3 space-y-2">
               {post.sources.map((source) => (
                 <li key={source.url}>
@@ -103,7 +103,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
           <div className="mt-6 grid gap-5 sm:grid-cols-3">
             {more.map((p) => (
               <Link key={p.slug} href={`/news/${p.slug}`} className="card-hover p-6">
-                <span className="font-mono text-[0.65rem] uppercase tracking-widest text-sun">
+                <span className="font-bold text-[0.65rem] uppercase tracking-widest text-sun">
                   {formatDate(p.date)}
                 </span>
                 <h3 className="mt-2 text-lg leading-snug">{p.title}</h3>

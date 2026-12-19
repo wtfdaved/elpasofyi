@@ -23,13 +23,21 @@ const GROUPS = [
 
 type GroupId = (typeof GROUPS)[number]['id'];
 
-const COLORS: Record<MapPin['group'], string> = { eat: '#e4572e', do: '#1d6f8b' };
+const COLORS: Record<MapPin['group'], string> = { eat: '#B5462A', do: '#0B6B6A' };
 
 function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 }
 
-export default function MapView({ pins }: { pins: MapPin[] }) {
+export default function MapView({
+  pins,
+  heightClass = 'h-[32rem] sm:h-[38rem]',
+  showLegend = true,
+}: {
+  pins: MapPin[];
+  heightClass?: string;
+  showLegend?: boolean;
+}) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<LeafletMap | null>(null);
   const layer = useRef<LayerGroup | null>(null);
@@ -90,12 +98,13 @@ export default function MapView({ pins }: { pins: MapPin[] }) {
             key={g.id}
             type="button"
             onClick={() => setGroup(g.id)}
-            className={`chip ${group === g.id ? 'chip-active' : ''}`}
+            className={`pill ${group === g.id ? 'pill-on' : ''}`}
             aria-pressed={group === g.id}
           >
             {g.label}
           </button>
         ))}
+        {showLegend && (
         <span className="ml-auto flex items-center gap-4 text-sm text-ink-faint">
           <span className="flex items-center gap-1.5">
             <span aria-hidden className="h-3 w-3 rounded-full" style={{ background: COLORS.eat }} /> Eat & Drink
@@ -104,12 +113,13 @@ export default function MapView({ pins }: { pins: MapPin[] }) {
             <span aria-hidden className="h-3 w-3 rounded-full" style={{ background: COLORS.do }} /> Things to Do
           </span>
         </span>
+        )}
       </div>
       <div
         ref={el}
         role="region"
         aria-label="Map of El Paso places and things to do"
-        className="relative z-0 mt-5 h-[32rem] w-full overflow-hidden rounded-2xl border border-sand-line sm:h-[38rem]"
+        className={`relative z-0 mt-5 w-full overflow-hidden rounded-2xl border border-sand-line ${heightClass}`}
       />
     </div>
   );

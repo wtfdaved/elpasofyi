@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import SaveButton from '../../components/SaveButton';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ExternalLink, Map, MapPin } from 'lucide-react';
@@ -73,6 +74,9 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
             {place.address ? `${place.address} · ${place.area}` : place.area}
           </p>
           <p className="mt-6 text-lg leading-relaxed text-ink-soft">{place.blurb}</p>
+          <div className="mt-6">
+            <SaveButton id={`eat/${place.slug}`} name={place.name} />
+          </div>
         </header>
 
         <div className="mt-12 grid gap-10 lg:grid-cols-3">
@@ -89,7 +93,7 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
 
             {place.order && (
               <div className="mt-10 rounded-card border-l-4 border-sun bg-white p-6">
-                <p className="font-mono text-[0.7rem] uppercase tracking-[0.22em] text-sun">What to order</p>
+                <p className="font-bold text-[0.7rem] uppercase tracking-[0.22em] text-sun">What to order</p>
                 <p className="mt-2 text-[1.0625rem] leading-relaxed text-ink">{place.order}</p>
               </div>
             )}
@@ -97,7 +101,7 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
 
           <aside className="space-y-6">
             <div className="card p-6">
-              <p className="font-mono text-[0.7rem] uppercase tracking-[0.22em] text-ink-faint">Find it</p>
+              <p className="font-bold text-[0.7rem] uppercase tracking-[0.22em] text-ink-faint">Find it</p>
               <p className="mt-2 text-sm leading-relaxed text-ink">
                 {place.address ?? place.area}
                 {place.address && <span className="block text-ink-faint">{place.area}</span>}
@@ -126,12 +130,12 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
 
             {place.note && (
               <div className="card p-6">
-                <p className="font-mono text-[0.7rem] uppercase tracking-[0.22em] text-ink-faint">Good to know</p>
+                <p className="font-bold text-[0.7rem] uppercase tracking-[0.22em] text-ink-faint">Good to know</p>
                 <p className="mt-2 text-sm leading-relaxed text-ink-soft">{place.note}</p>
               </div>
             )}
             <div className="card p-6">
-              <p className="font-mono text-[0.7rem] uppercase tracking-[0.22em] text-ink-faint">Tags</p>
+              <p className="font-bold text-[0.7rem] uppercase tracking-[0.22em] text-ink-faint">Tags</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {place.tags.map((tag) => (
                   <span key={tag} className="chip">{tag}</span>
@@ -139,7 +143,7 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
               </div>
             </div>
             <div className="card p-6">
-              <p className="font-mono text-[0.7rem] uppercase tracking-[0.22em] text-ink-faint">Before you go</p>
+              <p className="font-bold text-[0.7rem] uppercase tracking-[0.22em] text-ink-faint">Before you go</p>
               <p className="mt-2 text-sm leading-relaxed text-ink-soft">
                 Checked {longDate(PLACES_VERIFIED)}. We do not publish hours or prices — they change,
                 and a wrong hour wastes your drive. Something here out of date?{' '}

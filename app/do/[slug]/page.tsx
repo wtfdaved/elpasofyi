@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import SaveButton from '../../components/SaveButton';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ExternalLink, Map, MapPin } from 'lucide-react';
@@ -69,6 +70,9 @@ export default async function ThingPage({ params }: { params: Promise<{ slug: st
             <MapPin className="h-4 w-4" /> {thing.area}
           </p>
           <p className="mt-6 text-lg leading-relaxed text-ink-soft">{thing.blurb}</p>
+          <div className="mt-6">
+            <SaveButton id={`do/${thing.slug}`} name={thing.name} />
+          </div>
         </header>
 
         <PagePhoto photo={getPhoto(`do/${thing.slug}`)} />
@@ -102,7 +106,7 @@ export default async function ThingPage({ params }: { params: Promise<{ slug: st
 
           <aside className="space-y-6">
             <div className="card p-6">
-              <p className="font-mono text-[0.7rem] uppercase tracking-[0.22em] text-ink-faint">Find it</p>
+              <p className="font-bold text-[0.7rem] uppercase tracking-[0.22em] text-ink-faint">Find it</p>
               <p className="mt-2 text-sm leading-relaxed text-ink">{thing.area}</p>
               <div className="mt-4 flex flex-col gap-2">
                 <a
@@ -128,12 +132,12 @@ export default async function ThingPage({ params }: { params: Promise<{ slug: st
 
             {thing.note && (
               <div className="rounded-card border-l-4 border-chile bg-white p-6">
-                <p className="font-mono text-[0.7rem] uppercase tracking-[0.22em] text-chile">Heads up</p>
+                <p className="font-bold text-[0.7rem] uppercase tracking-[0.22em] text-chile">Heads up</p>
                 <p className="mt-2 text-sm leading-relaxed text-ink-soft">{thing.note}</p>
               </div>
             )}
             <div className="card p-6">
-              <p className="font-mono text-[0.7rem] uppercase tracking-[0.22em] text-ink-faint">Tags</p>
+              <p className="font-bold text-[0.7rem] uppercase tracking-[0.22em] text-ink-faint">Tags</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {thing.tags.map((tag) => (
                   <span key={tag} className="chip">{tag}</span>
@@ -141,7 +145,7 @@ export default async function ThingPage({ params }: { params: Promise<{ slug: st
               </div>
             </div>
             <div className="card p-6">
-              <p className="font-mono text-[0.7rem] uppercase tracking-[0.22em] text-ink-faint">Before you go</p>
+              <p className="font-bold text-[0.7rem] uppercase tracking-[0.22em] text-ink-faint">Before you go</p>
               <p className="mt-2 text-sm leading-relaxed text-ink-soft">
                 Checked {longDate(THINGS_VERIFIED)}. Seasons, fees and hours change — confirm with the
                 park, museum or venue.{' '}

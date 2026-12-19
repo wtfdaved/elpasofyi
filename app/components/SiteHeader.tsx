@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
-import { NAV } from '../content/site';
+import { HEADER_NAV, NAV } from '../content/site';
+import TripLink from './TripLink';
 
 export default function SiteHeader() {
   const [open, setOpen] = useState(false);
@@ -20,17 +21,18 @@ export default function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 border-b border-sand-line bg-sand/95 backdrop-blur">
       <div className="container-custom flex h-16 items-center justify-between gap-6">
-        <Link href="/" className="font-heading text-xl font-bold tracking-tight text-ink">
-          elpaso<span className="text-sun">.</span>fyi
+        <Link href="/" className="flex items-center gap-2 text-xl font-extrabold tracking-tight text-ink">
+          <span aria-hidden className="inline-block h-7 w-7 rounded-lg bg-sun" />
+          elpaso.fyi
         </Link>
 
-        <nav className="hidden items-center gap-6 lg:flex" aria-label="Primary">
-          {NAV.map((item) => (
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
+          {NAV.filter((item) => HEADER_NAV.includes(item.href)).map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className={`text-sm font-medium transition-colors ${
-                isActive(item.href) ? 'text-sun' : 'text-ink-soft hover:text-sun'
+              className={`rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${
+                isActive(item.href) ? 'bg-sand-deep text-ink' : 'text-ink-soft hover:text-ink'
               }`}
             >
               {item.label}
@@ -38,40 +40,38 @@ export default function SiteHeader() {
           ))}
         </nav>
 
-        <div className="hidden lg:block">
-          <Link href="/#newsletter" className="btn-primary px-5 py-2 text-xs">
-            The Weekend Drop
-          </Link>
-        </div>
+        <div className="flex items-center gap-2">
+          <TripLink />
 
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className="rounded-full border border-sand-line p-2 text-ink lg:hidden"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-sand-line text-ink hover:border-ink"
           aria-expanded={open}
           aria-controls="mobile-nav"
           aria-label={open ? 'Close menu' : 'Open menu'}
         >
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
+        </div>
       </div>
 
       {open && (
-        <div id="mobile-nav" className="border-t border-sand-line bg-sand lg:hidden">
-          <nav className="container-custom flex flex-col py-3" aria-label="Mobile">
+        <div id="mobile-nav" className="border-t border-sand-line bg-sand">
+          <nav className="container-custom grid py-3 sm:grid-cols-2 lg:grid-cols-3 sm:gap-x-8" aria-label="All sections">
             {NAV.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="flex flex-col gap-0.5 border-b border-sand-line/60 py-3 last:border-0"
+                className="flex flex-col gap-0.5 border-b border-sand-line/60 py-3"
               >
-                <span className={`font-heading text-base font-semibold ${isActive(item.href) ? 'text-sun' : 'text-ink'}`}>
+                <span className={`text-base font-bold ${isActive(item.href) ? 'text-sun' : 'text-ink'}`}>
                   {item.label}
                 </span>
                 <span className="text-xs text-ink-faint">{item.blurb}</span>
               </Link>
             ))}
-            <Link href="/#newsletter" className="btn-primary mt-4 self-start px-5 py-2 text-xs">
+            <Link href="/#newsletter" className="btn-primary mt-4 self-start">
               The Weekend Drop
             </Link>
           </nav>

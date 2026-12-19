@@ -45,7 +45,7 @@ export default function NewsPage() {
             <Link href={`/news/${lead.slug}`} className="card-hover group block p-8">
               <div className="flex flex-wrap items-center gap-3 text-xs">
                 <span className="chip chip-active">{lead.category}</span>
-                <span className="font-mono uppercase tracking-wider text-ink-faint">
+                <span className="font-bold uppercase tracking-wider text-ink-faint">
                   {formatDate(lead.date)} · {lead.readMinutes} min read
                 </span>
               </div>
@@ -72,7 +72,7 @@ export default function NewsPage() {
                   <Link href={`/news/${post.slug}`} className="group block py-7">
                     <div className="flex flex-wrap items-center gap-3 text-[0.7rem]">
                       <span className="chip">{post.category}</span>
-                      <span className="font-mono uppercase tracking-wider text-ink-faint">
+                      <span className="font-bold uppercase tracking-wider text-ink-faint">
                         {formatDate(post.date)} · {post.readMinutes} min read
                       </span>
                     </div>
