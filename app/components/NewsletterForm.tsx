@@ -8,10 +8,12 @@ export default function NewsletterForm() {
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [message, setMessage] = useState('');
+  const [fallbackUrl, setFallbackUrl] = useState<string | undefined>();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setStatus('loading');
+    setFallbackUrl(undefined);
 
     try {
       const formData = new FormData();
@@ -32,12 +34,16 @@ export default function NewsletterForm() {
       } else {
         setStatus('error');
         setMessage(result.message);
+        setFallbackUrl(result.fallbackUrl);
 
-        // Reset after 5 seconds
-        setTimeout(() => {
-          setStatus('idle');
-          setMessage('');
-        }, 5000);
+        // A plain error clears after 5 seconds. When there is a backup signup link,
+        // keep it on screen so the visitor has time to use it.
+        if (!result.fallbackUrl) {
+          setTimeout(() => {
+            setStatus('idle');
+            setMessage('');
+          }, 5000);
+        }
       }
     } catch {
       setStatus('error');
@@ -82,6 +88,19 @@ export default function NewsletterForm() {
       {status === 'error' && (
         <div className="mt-3 animate-fadeIn text-sm font-medium text-chile">
           ✗ {message}
+          {fallbackUrl && (
+            <>
+              {' '}
+              <a
+                href={fallbackUrl}
+                target="_blank"
+                rel="noopener"
+                className="text-teal underline underline-offset-4"
+              >
+                Join The Weekend Drop
+              </a>
+            </>
+          )}
         </div>
       )}
     </form>

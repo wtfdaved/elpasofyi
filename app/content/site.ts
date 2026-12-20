@@ -10,6 +10,12 @@ export const SITE = {
   description:
     'An independent guide to El Paso, Texas — where to eat and drink, what to do, what is going on around town, and how the neighborhoods actually fit together.',
   email: 'hello@elpaso.fyi',
+  /**
+   * The Weekend Drop's own signup page on beehiiv. The form on the homepage sends
+   * signups through the beehiiv API; if that ever fails, visitors get this link instead
+   * so a signup is never lost.
+   */
+  newsletterSignupUrl: 'https://elpasofyi.beehiiv.com/subscribe',
   social: {
     instagram: 'https://www.instagram.com/elpaso.fyi',
     tiktok: 'https://www.tiktok.com/@elpaso.fyi',
