@@ -28,6 +28,35 @@ export interface NewsPost {
 
 const POSTS: NewsPost[] = [
   {
+    slug: 'el-paso-county-holiday-closures-2026',
+    title: 'El Paso County offices close for the holidays, but the parks and Lights on the Lake stay open',
+    dek: 'County offices, courts and tax offices are closed from December 21 through January 1 and reopen January 4. County parks stay open, and Lights on the Lake runs nightly at Ascarate Park.',
+    date: '2026-12-20',
+    category: 'Events',
+    readMinutes: 2,
+    tags: ['holidays', 'christmas', 'county', 'ascarate', 'lights', 'free', 'family'],
+    sources: [
+      { label: 'El Paso County \u2014 County Holidays', url: 'https://www.epcounty.com/166/County-Holidays' },
+      { label: 'KVIA \u2014 County offices close for winter holidays', url: 'https://kvia.com/news/el-paso/2026/12/17/el-paso-county-administration-offices-to-close-for-winter-holidays-until-next-year/' },
+      { label: 'KFOX14 \u2014 Lights on the Lake returns to Ascarate Park', url: 'https://kfoxtv.com/news/local/lights-on-the-lake-returns-to-ascarate-park-dec-5-with-free-nightly-holiday-displays' },
+    ],
+    body: [
+      'If you have county business left this year, it has to wait until January. El Paso County lists Monday, December 21 through Friday, January 1 as county holidays, and KVIA reports that regular hours return on Monday, January 4.',
+      '## What is closed',
+      'KVIA lists these as closed for the whole break:',
+      '- County administrative offices',
+      '- The Enrique Moreno County Courthouse and Commissioners Court',
+      '- The County Clerk and District Clerk offices, including the jury duty division',
+      '- All county tax offices',
+      'Commissioners Court meets again on Thursday, January 7. City of El Paso offices are a separate government and keep their own holiday schedule.',
+      '## What stays open',
+      'County parks stay open every day from 6 a.m. to 10 p.m. through January 2, KVIA reports. Ascarate Golf Course is open 6:30 a.m. to 6 p.m., except on December 24, December 25, December 31 and January 1, when it is closed.',
+      '## Lights on the Lake at Ascarate Park',
+      'The county\u2019s holiday light displays at [Ascarate Park](/do/ascarate-park), 6900 Delta Drive, are on nightly from 6 to 10 p.m., weather permitting. KVIA lists them through at least January 2, and KFOX14 reports that admission is free.',
+      'For everything else happening this week, see our [holiday week events post](/news/el-paso-holiday-week-events-2026).',
+    ],
+  },
+  {
     slug: 'el-paso-holiday-week-events-2026',
     title: 'Holiday week in El Paso: shows, lights and a free UTEP game',
     dek: 'From tonight\u2019s mariachi Christmas at the Plaza to Meta\u2019s free seats for UTEP and New Mexico on January 2, here is what is on in El Paso between Christmas and the new year, checked with each organizer.',
@@ -59,6 +88,7 @@ const POSTS: NewsPost[] = [
       '- **Fred Loya Christmas Lights, 6, 7 and 8 p.m.:** see the next item.',
       '## Fred Loya Christmas Lights: two nights left',
       'The free synchronized light show at 12001 Paseo de Oro Lane in far east El Paso is in its 21st year, with more than 450,000 lights. KVIA reports it runs Fridays, Saturdays and Sundays through Christmas Day, with shows on the hour at 6, 7 and 8 p.m. That leaves tonight and Christmas night, Friday, December 25. Organizers ask visitors to park at Montwood High School and follow traffic directions along Paseo de Oro.',
+      'Lights on the Lake also runs nightly from 6 to 10 p.m. at Ascarate Park, with free admission. Our [county holiday closures post](/news/el-paso-county-holiday-closures-2026) has the details.',
       '## The week of Christmas',
       '- **Tuesday, December 22, 7 p.m.:** Lindsey Stirling brings The Snow Waltz Tour to the Abraham Chavez Theatre. Doors open at 6.',
       '- **Wednesday, December 23, 3 and 7 p.m., and Thursday, December 24, noon:** Nutcracker! Magical Christmas Ballet at the Plaza Theatre. The Christmas Eve noon show is the one that still leaves the evening free.',
