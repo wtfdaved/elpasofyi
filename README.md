@@ -19,7 +19,12 @@ Optional environment variables (newsletter signup is a no-op without them):
 | Variable | Purpose |
 | --- | --- |
 | `BEEHIIV_API_KEY` | Beehiiv API key for The Weekend Drop signups |
-| `BEEHIIV_PUBLICATION_ID` | Beehiiv publication the signups land in |
+| `BEEHIIV_PUBLICATION_ID` | Beehiiv publication the signups land in (starts with `pub_`) |
+
+Set both in Vercel for Production on the project that serves elpaso.fyi, then redeploy.
+`/api/newsletter/status` shows whether they are set and whether beehiiv accepts them,
+without signing anyone up. If the API call fails, the form shows a link to the
+beehiiv signup page instead (`SITE.newsletterSignupUrl`).
 
 ## Pages
 
