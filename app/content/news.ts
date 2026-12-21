@@ -18,6 +18,8 @@ export interface NewsPost {
   dek: string;
   /** ISO date, YYYY-MM-DD. */
   date: string;
+  /** ISO date of the last real update, if any. Shown on the post and used as dateModified. */
+  updated?: string;
   category: NewsCategory;
   readMinutes: number;
   body: string[];
@@ -236,11 +238,12 @@ const POSTS: NewsPost[] = [
   {
     slug: 'new-years-eve-el-paso-2026',
     title: 'New Year\u2019s Eve in El Paso: where to go this year',
-    dek: 'A bowl game at noon, a free tailgate before it, and one downtown hotel hosting four New Year\u2019s Eve events. Here is what is confirmed for December 31, and what is still up in the air.',
+    dek: 'A bowl game at noon, a free tailgate before it, a noon countdown for kids, and one downtown hotel hosting four New Year\u2019s Eve events. Here is what is confirmed for December 31 and New Year\u2019s Day, and what is still up in the air.',
     date: '2026-12-18',
+    updated: '2026-12-21',
     category: 'Events',
-    readMinutes: 4,
-    tags: ['new year', 'sun bowl', 'downtown', 'nightlife', 'winterfest'],
+    readMinutes: 5,
+    tags: ['new year', 'new years eve', 'sun bowl', 'downtown', 'nightlife', 'winterfest', 'family', 'first day hikes'],
     sources: [
       { label: 'Sun Bowl Association \u2014 Fan Fiesta', url: 'https://sunbowl.org/events/old-el-paso-sun-bowl-fan-fiesta-presented-by-el-paso-live' },
       { label: 'Sun Bowl Association \u2014 Pregame Fan Party', url: 'https://sunbowl.org/events/sun-bowl-pregame-fan-party-presented-by-visit-el-paso' },
@@ -252,8 +255,12 @@ const POSTS: NewsPost[] = [
       { label: 'City of El Paso \u2014 2025 Star Drop release', url: 'https://www.elpasotexas.gov/assets/Press-Releases/2025.12.08-NEWS-RELEASE_New-Years-Eve-El-Paso-Star-Drop.pdf' },
       { label: 'City of El Paso \u2014 fireworks remain illegal in city limits', url: 'https://www.elpasotexas.gov/assets/Press-Releases/2026.06.26-NEWS-RELEASE_Fireworks-Remain-Illegal-Within-City-Limits.pdf' },
       { label: 'El Paso Live \u2014 The Rink at WinterFest', url: 'https://elpasolive.com/events/the-rink-at-winterfest' },
+      { label: 'La Nube \u2014 Noon Time New Year', url: 'https://la-nube.org/plan-your-day/calendar/noon-time-new-year-la-nube-2026-12-31' },
+      { label: 'Texas Parks and Wildlife \u2014 First Day Hike, Mundy\u2019s Gap', url: 'https://tpwd.texas.gov/calendar/franklin-mountains/first-day-hike-mundys-gap' },
+      { label: 'Texas Parks and Wildlife \u2014 First Day Hike, Upper Sunset and Tom Mays', url: 'https://tpwd.texas.gov/calendar/franklin-mountains/first-day-hike-upper-sunset-tom-mays-trails' },
     ],
     body: [
+      '**Updated December 21:** we added a noon countdown for kids at La Nube and two guided First Day Hikes on January 1. The city still has not announced a 2026 Star Drop.',
       'New Year\u2019s Eve lands on a Thursday this year, and in El Paso it starts at breakfast. The Sun Bowl kicks off at noon, which means the city gets a full day of plans before anyone counts down to 2027.',
       'Here is what organizers have confirmed so far, in the order the day runs. We have left out prices on purpose: check the organizer\u2019s page before you buy.',
       '## The night before: Fan Fiesta',
@@ -261,7 +268,9 @@ const POSTS: NewsPost[] = [
       '## The afternoon: the Sun Bowl',
       '- **8:30 to 11:30 a.m.:** the free Pregame Fan Party at Sun Bowl Stadium, with music, games, giveaways, food and drinks, and both university bands.',
       '- **Noon:** SMU and UCLA in the 93rd Old El Paso Sun Bowl, on CBS, with Khalid at halftime. The El Paso Times reports that parking lots open at 6 a.m. and game-day ticket windows open at 8 a.m. at the stadium\u2019s north and south entrances.',
-      'Our earlier Sun Bowl post has the rest of the game-week story, from the Meta sponsorship to the Plaza movie nights.',
+      'Our earlier [Sun Bowl post](/news/sun-bowl-week-smu-ucla-khalid) has the rest of the game-week story, from the Meta sponsorship to the Plaza movie nights.',
+      '## Also at noon: a countdown for kids',
+      '- **Noon:** Noon Time New Year at [La Nube](/do/la-nube), 201 W. Main Dr., counts down to 2027 with a balloon drop, STEAM activities, crafts and noisemakers, for kids who won\u2019t make it to midnight. La Nube has not listed a separate price, so expect regular admission and check its tickets page before you go.',
       '## The night: downtown',
       'Hotel Paso Del Norte has the busiest calendar we found, with four separate New Year\u2019s Eve events under one roof at 10 Henry Trost Court. All four are 21 and up.',
       '- **The Barrel Room, 5 to 10 p.m.:** a walk-in pregame with a tequila or mezcal pour and music. No reservation needed, and no food served.',
@@ -269,12 +278,17 @@ const POSTS: NewsPost[] = [
       '- **Banda & Besos, 8 p.m. to 2 a.m.:** the main party, with Grupo Kronos, La Suprema and Grupo Panthera after midnight, plus dinner stations, tacos and pozole.',
       '- **El Mirador rooftop, 9 p.m. to 2 a.m.:** DJ DroppDeadd, then Niikko & Swae from 11 to 1, on the hotel\u2019s 10th floor.',
       '## The city\u2019s Star Drop: not announced yet',
-      'For the last two New Year\u2019s Eves the City of El Paso has run a free Star Drop at San Jacinto Plaza, from 8 p.m. to midnight with live music, DJs, food trucks and, last year, a new 30-foot star. As of December 18 we have not seen the city announce a 2026 edition. We will update this post if it does; epwinterfest.com is the place to watch.',
+      'For the last two New Year\u2019s Eves the City of El Paso has run a free Star Drop at San Jacinto Plaza, from 8 p.m. to midnight with live music, DJs, food trucks and, last year, a new 30-foot star. As of December 21 we have not seen the city announce a 2026 edition. We will update this post if it does; epwinterfest.com is the place to watch.',
       'WinterFest itself runs through January 3, so the lights at San Jacinto Plaza are up either way, and El Paso Live lists ice rink sessions at the Convention Center on New Year\u2019s Day.',
       '## Leave the fireworks at home',
       'The city says the sale, possession and use of fireworks are prohibited inside El Paso city limits, and violators can face a Class C misdemeanor and a fine of up to $500. If you want a big moment at midnight without the citation, the Dome Bar\u2019s balloon drop is the legal version.',
       '## Getting home',
       'Downtown is the center of gravity this year, and most of these events end at 1 or 2 a.m. Pick your ride home before you leave the house, not at last call.',
+      '## New Year\u2019s Day: start 2027 on a trail',
+      'Rangers at [Franklin Mountains State Park](/do/franklin-mountains-state-park) lead two guided First Day Hikes on Friday, January 1. Both need a reservation by phone at (915) 444-9121, and the $5 entry fee applies to ages 13 and up.',
+      '- **Mundy\u2019s Gap, 9 a.m. to 12:30 p.m.:** meet at the West Cottonwood Springs trailhead in the Tom Mays Unit.',
+      '- **Upper Sunset and Tom Mays trails, 10 a.m. to 12:30 p.m.:** check in at the Tom Mays visitor center, then park at the southern Lower Sunset trailhead.',
+      'More holiday plans through January 1 are in our [latest events round-up](/news/el-paso-events-dec-21-jan-1-2026).',
     ],
   },
   {

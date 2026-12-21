@@ -22,7 +22,13 @@ export async function generateMetadata({
     title: post.title,
     description: post.dek,
     alternates: { canonical: `/news/${post.slug}` },
-    openGraph: { title: post.title, description: post.dek, type: 'article', publishedTime: post.date },
+    openGraph: {
+      title: post.title,
+      description: post.dek,
+      type: 'article',
+      publishedTime: post.date,
+      ...(post.updated ? { modifiedTime: post.updated } : {}),
+    },
   };
 }
 
@@ -39,7 +45,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
     headline: post.title,
     description: post.dek,
     datePublished: post.date,
-    dateModified: post.date,
+    dateModified: post.updated ?? post.date,
     url: `${SITE.url}/news/${post.slug}`,
     author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
     publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
@@ -59,7 +65,8 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
           <div className="flex flex-wrap items-center gap-3 text-xs">
             <span className="chip chip-active">{post.category}</span>
             <span className="font-bold uppercase tracking-wider text-ink-faint">
-              {formatDate(post.date)} · {post.readMinutes} min read
+              {formatDate(post.date)}
+              {post.updated && post.updated !== post.date ? ` · Updated ${formatDate(post.updated)}` : ''} · {post.readMinutes} min read
             </span>
           </div>
           <h1 className="mt-5 text-4xl leading-tight sm:text-5xl">{post.title}</h1>
