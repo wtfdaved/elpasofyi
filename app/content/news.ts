@@ -84,7 +84,8 @@ const POSTS: NewsPost[] = [
   {
     slug: 'el-paso-events-dec-23-26-2026',
     title: 'Free jazz downtown, a vineyard afternoon and a neighborhood history show',
-    dek: 'Three free things to do in El Paso this week: a jazz night at The Garrison on December 23, live music and wine tasting at Zin Valle on December 26, and the Austin Terrace exhibit at the Museum of History.',
+    dek: 'Free things to do in El Paso this week: a jazz night at The Garrison on December 23, live music and wine tasting at Zin Valle on December 26, and two free exhibits, Austin Terrace at the Museum of History and Tejidos del Entorno at UTEP\u2019s Rubin Center.',
+    updated: '2026-12-21',
     date: '2026-12-21',
     category: 'Events',
     readMinutes: 2,
@@ -94,6 +95,8 @@ const POSTS: NewsPost[] = [
       { label: 'Visit El Paso \u2014 Live music with the Retroz and free wine tasting', url: 'https://visitelpaso.com/events/live-music-with-the-retroz-free-wine-tasting' },
       { label: 'Visit El Paso \u2014 Neighborhoods and Shared Memories: Austin Terrace', url: 'https://visitelpaso.com/events/neighborhoods-and-shared-memories-austin-terrace-2026-12-23' },
       { label: 'City of El Paso \u2014 Austin Terrace exhibition release', url: 'https://www.elpasotexas.gov/assets/Press-Releases/2026.04.29-NEWS-RELEASE_EPMH-Neighborhoods-and-Shared-Memories-Austin-Terrace.pdf' },
+      { label: 'UTEP Rubin Center \u2014 Nortejiendo: Tejidos del Entorno', url: 'https://www.utep.edu/rubin/exhibitions/current/nortejiendo.html' },
+      { label: 'Visit El Paso \u2014 Rubin Center exhibition: Nortejiendo', url: 'https://visitelpaso.com/events/rubin-center-exhibition-nortejiendo-tejidos-del-entorno' },
     ],
     body: [
       'Three more free plans for the week between the holidays, each checked with its listing on December 21. They join our [events round-up through January 1](/news/el-paso-events-dec-21-jan-1-2026).',
@@ -103,6 +106,8 @@ const POSTS: NewsPost[] = [
       '[Zin Valle Vineyards](/do/zin-valle-vineyards), 7315 Canutillo-La Union Road in the Upper Valley, has the Retroz playing from 1 to 4 p.m. Admission and the music are free, and so are three tastings in the tasting room. After that, wine is sold by the glass, flight or bottle. No reservations are needed and seats go first come, first served. The Z Bistro food truck is on site, and the winery is open from noon to 5 p.m.',
       '## Now through March 14: Austin Terrace at the Museum of History',
       'The [El Paso Museum of History](/do/el-paso-museum-of-history), 510 N. Santa Fe St., has its exhibit on Austin Terrace, which the city calls El Paso\u2019s first metropolitan suburb, up through March 14, 2027. It traces the neighborhood from the 1920s to the 1970s, with architecture by Mabel Welch, Henry Trost and Otto Thorman, and objects lent by local families and by Loretto Academy and Radford School. Visit El Paso lists admission as free. Holiday hours were not posted when we checked, so look at the museum\u2019s site before you go.',
+      '## Now through January 16: Tejidos del Entorno at the Rubin Center',
+      'UTEP\u2019s Rubin Center for the Visual Arts, 500 W. University Ave., has Tejidos del Entorno by Nortejiendo, a collective from Chihuahua, on view through Saturday, January 16. The installation follows the Chuv\u00edscar River through five sites changed by urban growth, using water samples, sound recordings and photography. Its centerpiece is a series of textile masks made from fabric soaked with water, plants and objects from each site, then crocheted, felted and collaged. Visit El Paso lists it as free and open to the public. Winter break hours were not posted when we checked, so call the Rubin Center at (915) 747-6151 before you go.',
     ],
   },
   {
