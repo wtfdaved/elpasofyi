@@ -1,5 +1,5 @@
-import { Car, ExternalLink, Ticket } from 'lucide-react';
-import { stay22CarsUrl, stay22ToursUrl } from '../lib/links';
+import { BedDouble, Car, ExternalLink, Ticket } from 'lucide-react';
+import { stay22CarsUrl, stay22CityUrl, stay22ToursUrl } from '../lib/links';
 
 const COPY = {
   tours: {
@@ -14,21 +14,35 @@ const COPY = {
     body: 'El Paso is a driving city. Compare rental cars for pickup at El Paso International Airport.',
     cta: 'Compare rental cars',
   },
+  hotels: {
+    Icon: BedDouble,
+    title: 'Need a place to stay?',
+    body: 'Compare hotels in El Paso for your dates.',
+    cta: 'Compare hotels and prices',
+  },
 } as const;
 
-/** A small booking card for tours or rental cars, through our Stay22 links, with the commission note. */
+const URLS = { tours: stay22ToursUrl, cars: stay22CarsUrl, hotels: stay22CityUrl };
+
+/** A small booking card for tours, rental cars or hotels, through our Stay22 links, with the commission note. */
 export default function BookingBox({
   kind,
   campaign,
   className = '',
+  title: titleOverride,
+  body: bodyOverride,
 }: {
-  kind: 'tours' | 'cars';
+  kind: 'tours' | 'cars' | 'hotels';
   campaign: string;
   className?: string;
+  title?: string;
+  body?: string;
 }) {
-  const href = kind === 'tours' ? stay22ToursUrl(campaign) : stay22CarsUrl(campaign);
+  const href = URLS[kind](campaign);
   if (!href) return null;
-  const { Icon, title, body, cta } = COPY[kind];
+  const { Icon, cta } = COPY[kind];
+  const title = titleOverride ?? COPY[kind].title;
+  const body = bodyOverride ?? COPY[kind].body;
   return (
     <div className={`rounded-xl2 border border-sand-line bg-teal-soft p-6 ${className}`}>
       <p className="flex items-center gap-2 font-extrabold text-ink">

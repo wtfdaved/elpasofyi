@@ -20,6 +20,8 @@ export interface NewsPost {
   date: string;
   /** ISO date of the last real update, if any. Shown on the post and used as dateModified. */
   updated?: string;
+  /** A "where to stay" hotel box under the post, for events that bring people in from out of town. */
+  stayBox?: { title: string; body: string };
   category: NewsCategory;
   readMinutes: number;
   body: string[];
@@ -241,6 +243,10 @@ const POSTS: NewsPost[] = [
     dek: 'A bowl game at noon, a free tailgate before it, a noon countdown for kids, and one downtown hotel hosting four New Year\u2019s Eve events. Here is what is confirmed for December 31 and New Year\u2019s Day, and what is still up in the air.',
     date: '2026-12-18',
     updated: '2026-12-21',
+    stayBox: {
+      title: 'Staying in El Paso for New Year\u2019s?',
+      body: 'Downtown puts you a short walk from the Dome Bar, San Jacinto Plaza and WinterFest, and close to Sun Bowl Stadium. Compare hotels for your dates.',
+    },
     category: 'Events',
     readMinutes: 5,
     tags: ['new year', 'new years eve', 'sun bowl', 'downtown', 'nightlife', 'winterfest', 'family', 'first day hikes'],
@@ -293,6 +299,10 @@ const POSTS: NewsPost[] = [
   },
   {
     slug: 'sun-bowl-week-smu-ucla-khalid',
+    stayBox: {
+      title: 'Coming in for the Sun Bowl?',
+      body: 'The game is December 31, the same day as New Year\u2019s Eve, so rooms go fast. Compare hotels for your dates.',
+    },
     title: 'Sun Bowl season is here: SMU, UCLA, and Khalid at halftime',
     dek: 'The 93rd Old El Paso Sun Bowl has its teams and its halftime act. Here is what is set, why Meta\u2019s name is on it, and what fills the two weeks before kickoff.',
     date: '2026-12-18',
