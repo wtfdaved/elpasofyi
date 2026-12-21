@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ExternalLink } from 'lucide-react';
 import Prose from '../../components/Prose';
+import BookingBox from '../../components/BookingBox';
 import { NEWS, formatDate, getPost } from '../../content/news';
 import { SITE } from '../../content/site';
 
@@ -76,6 +77,24 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
         <div className="mt-10">
           <Prose body={post.body} />
         </div>
+
+        {post.stayBox && (
+          <div className="mt-10 max-w-prose">
+            <BookingBox
+              kind="hotels"
+              campaign={`news_${post.slug.replace(/-/g, '_')}`}
+              title={post.stayBox.title}
+              body={post.stayBox.body}
+            />
+            <p className="mt-3 text-sm text-ink-soft">
+              Want our picks first?{' '}
+              <Link href="/stay" className="font-semibold text-sun underline underline-offset-4">
+                See where to stay in El Paso
+              </Link>
+              .
+            </p>
+          </div>
+        )}
 
         {post.sources && post.sources.length > 0 && (
           <section className="mt-10 max-w-prose rounded-card border-l-4 border-sage bg-white p-6">
