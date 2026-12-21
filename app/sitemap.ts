@@ -42,7 +42,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...detail('/guides', GUIDES.map((g) => g.slug), 0.7),
     ...NEWS.map((post) => ({
       url: `${base}/news/${post.slug}`,
-      lastModified: new Date(`${post.date}T12:00:00Z`),
+      lastModified: new Date(`${post.updated ?? post.date}T12:00:00Z`),
       changeFrequency: 'monthly' as const,
       priority: 0.7,
     })),
