@@ -158,7 +158,10 @@ export default function StayPage() {
         </section>
 
         {/* The hotels */}
-        <div className="mt-14 space-y-8">
+        <p className="mt-14 max-w-prose text-xs leading-relaxed text-ink-faint">
+          The &ldquo;Check prices and dates&rdquo; buttons below are affiliate links. {AFFILIATE_NOTE}
+        </p>
+        <div className="mt-4 space-y-8">
           {STAYS.map((stay) => {
             const photo = getPhoto(`stay/${stay.slug}`);
             const w = walks(stay);
