@@ -159,7 +159,7 @@ const POSTS: NewsPost[] = [
     body: [
       'The 93rd Old El Paso Sun Bowl is Thursday, December 31, at noon Mountain time, with SMU against UCLA at Sun Bowl Stadium on the UTEP campus. If you are new to the stadium, or coming in from out of town, this is what to sort out before game day. For the story behind the matchup and the halftime show, see our [Sun Bowl season post](/news/sun-bowl-week-smu-ucla-khalid).',
       '## Buy your parking pass by December 30',
-      'The Sun Bowl Association says **no parking passes are sold on game day**. Passes have to be bought by 5 p.m. on Wednesday, December 30, online through Ticketmaster or at the association\u2019s office at 4150 Pinnacle St., Suite 100. There are no refunds.',
+      'The Sun Bowl Association says **no parking passes are sold on game day**. Passes have to be bought by Wednesday, December 30, the day before the game, online through Ticketmaster or at the association\u2019s office at 4150 Pinnacle St., Suite 100. The association\u2019s fan guide says the office sells them until 5 p.m. that day. There are no refunds.',
       '- **Reserved lots:** $40 or $25, depending on the lot. Lots open at 6 a.m. on game day.',
       '- **Parking garage:** $40, at the south end of the stadium off Sun Bowl Drive. Clearance is 8 feet 2 inches, and no tailgating is allowed inside.',
       '- **RVs:** $100 in Lot SC-1 off Schuster Ave., bought in advance. RVs can park overnight from 6 a.m. the day before the game. There are no hookups.',
