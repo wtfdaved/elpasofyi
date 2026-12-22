@@ -64,6 +64,7 @@ export const HEADER_NAV = ['/plan', '/eat', '/do', '/stay', '/events', '/map'];
 export const SECONDARY_NAV: { label: string; href: string }[] = [
   { label: 'My Trip', href: '/trip' },
   { label: 'About', href: '/about' },
+  { label: 'Get a featured spot', href: '/featured' },
   { label: 'Privacy', href: '/privacy' },
   { label: 'Terms', href: '/terms' },
 ];
