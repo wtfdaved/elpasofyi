@@ -42,6 +42,15 @@ export const SITE = {
     aid: 'elpasofyi',
     lmaId: '6b26dabe3af9d25955849963',
   },
+  /**
+   * Viator Partner Program. pid and mcid tag our tour links so a booking is
+   * credited to us. Taken from the account's own short link on Dec 22, 2026.
+   * Leave pid empty to turn the links off.
+   */
+  viator: {
+    pid: 'P00339796',
+    mcid: '42383',
+  },
   /** Last date the editors swept the listings end to end. */
   lastReviewed: '2026-09-21',
 } as const;

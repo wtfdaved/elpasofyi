@@ -62,3 +62,18 @@ export function stay22CityUrl(campaign: string): string | undefined {
   const q = new URLSearchParams({ aid: SITE.stay22.aid, address: 'El Paso, TX', campaign });
   return `https://www.stay22.com/allez/booking?${q.toString()}`;
 }
+
+/**
+ * A Viator page with our partner ID, so a booking credits elpaso.fyi.
+ * `path` is a viator.com path such as "/El-Paso/d50135-ttd" or a "/tours/..." product path.
+ */
+export function viatorUrl(path: string, campaign: string): string | undefined {
+  if (!SITE.viator.pid) return undefined;
+  const q = new URLSearchParams({ pid: SITE.viator.pid, mcid: SITE.viator.mcid, medium: 'link', campaign });
+  return `https://www.viator.com${path}?${q.toString()}`;
+}
+
+/** Every tour and experience in El Paso on Viator. Checked Dec 22, 2026: lands on the El Paso list (21 results). */
+export function viatorToursUrl(campaign: string): string | undefined {
+  return viatorUrl('/El-Paso/d50135-ttd', campaign);
+}
