@@ -52,7 +52,7 @@ export default function GuidesPage() {
             </Link>
           ))}
         </div>
-        <VisitorGuideCard className="mt-10 max-w-2xl" />
+        <VisitorGuideCard className="mt-10 max-w-2xl" placement="guides-index" />
       </div>
     </>
   );
