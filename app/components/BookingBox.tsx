@@ -1,5 +1,5 @@
 import { BedDouble, Car, ExternalLink, Ticket } from 'lucide-react';
-import { stay22CarsUrl, stay22CityUrl, stay22ToursUrl } from '../lib/links';
+import { stay22CarsUrl, stay22CityUrl, viatorToursUrl } from '../lib/links';
 
 const COPY = {
   tours: {
@@ -7,24 +7,27 @@ const COPY = {
     title: 'Tours and experiences in El Paso',
     body: 'Ghost tours, walking tours and day trips you can book ahead.',
     cta: 'See tours and prices',
+    opens: 'Viator',
   },
   cars: {
     Icon: Car,
     title: 'Renting a car?',
     body: 'El Paso is a driving city. Compare rental cars for pickup at El Paso International Airport.',
     cta: 'Compare rental cars',
+    opens: 'Booking.com',
   },
   hotels: {
     Icon: BedDouble,
     title: 'Need a place to stay?',
     body: 'Compare hotels in El Paso for your dates.',
     cta: 'Compare hotels and prices',
+    opens: 'Booking.com',
   },
 } as const;
 
-const URLS = { tours: stay22ToursUrl, cars: stay22CarsUrl, hotels: stay22CityUrl };
+const URLS = { tours: viatorToursUrl, cars: stay22CarsUrl, hotels: stay22CityUrl };
 
-/** A small booking card for tours, rental cars or hotels, through our Stay22 links, with the commission note. */
+/** A small booking card for tours, rental cars or hotels, through our Viator (tours) and Stay22 (cars, hotels) links, with the commission note. */
 export default function BookingBox({
   kind,
   campaign,
@@ -40,7 +43,7 @@ export default function BookingBox({
 }) {
   const href = URLS[kind](campaign);
   if (!href) return null;
-  const { Icon, cta } = COPY[kind];
+  const { Icon, cta, opens } = COPY[kind];
   const title = titleOverride ?? COPY[kind].title;
   const body = bodyOverride ?? COPY[kind].body;
   return (
@@ -57,7 +60,7 @@ export default function BookingBox({
       >
         {cta} <ExternalLink className="h-4 w-4" />
       </a>
-      <p className="mt-3 text-xs text-ink-faint">Opens Booking.com. We may earn a commission at no cost to you.</p>
+      <p className="mt-3 text-xs text-ink-faint">Opens {opens}. We may earn a commission at no cost to you.</p>
     </div>
   );
 }

@@ -7,6 +7,7 @@ import { GUIDES, getGuide } from '../../content/guides';
 import { SITE } from '../../content/site';
 import PagePhoto from '../../components/PagePhoto';
 import BookingBox from '../../components/BookingBox';
+import TourPicks from '../../components/TourPicks';
 import { getPhoto } from '../../content/photos';
 
 /** Guides where a rental car is the next thing a reader needs. */
@@ -148,6 +149,14 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
               ))}
             </ul>
           </section>
+        )}
+        {guide.tours && guide.tours.length > 0 && (
+          <TourPicks
+            picks={guide.tours}
+            campaign={`guide_${guide.slug.replace(/-/g, '_')}`}
+            title={guide.slug === 'el-paso-with-kids' ? 'Book ahead with kids' : 'Add a tour'}
+            className="mt-12 max-w-prose"
+          />
         )}
         {CAR_GUIDES.includes(guide.slug) && (
           <BookingBox kind="cars" campaign={`guide_${guide.slug.replace(/-/g, '_')}`} className="mt-12 max-w-prose" />

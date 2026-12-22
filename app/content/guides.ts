@@ -1,4 +1,5 @@
 import { THINGS, DO_LABELS } from './things-to-do';
+import type { TourPick } from '../components/TourPicks';
 
 /**
  * Guides come in three kinds:
@@ -39,6 +40,8 @@ export interface Guide {
   checked?: string;
   /** Where the facts came from. Shown at the bottom of the page. */
   sources?: { label: string; url: string }[];
+  /** Bookable tours that fit this guide, shown with our Viator partner links. */
+  tours?: TourPick[];
 }
 
 /** Everything on /do tagged for kids or families, rebuilt from the listings. */
@@ -146,6 +149,20 @@ export const GUIDES: Guide[] = [
     bestFor: 'Anyone without a car, or with one they want to leave parked',
     season: 'Year-round; mornings in summer',
     tags: ['walking', 'downtown', 'museums'],
+    tours: [
+      {
+        title: 'Self-guided podcast walk: life in El Paso\u2019s barrios',
+        length: 'About 2.5 hours',
+        detail: 'An app-guided walk with seven stops through Chihuahuita and Segundo Barrio, picking up where the murals stop leaves off.',
+        path: '/tours/El-Paso/Podcast-Tour-El-Paso-Rhythm-on-the-River/d50135-5686150P985',
+      },
+      {
+        title: 'Wraiths of the West Texas Wind: El Paso ghost tour',
+        length: '1 hour',
+        detail: 'A guided evening walk through downtown history and the stories that did not make the textbooks.',
+        path: '/tours/El-Paso/Sun-City-Ghosts-Haunted-Cowboys-and-Outlaws-Tour/d50135-374890P1',
+      },
+    ],
     intro: [
       'Downtown El Paso is the only part of the city built before the car, and it still works that way. A mile of walking covers the plaza, three free museums, a 1930 movie palace, a Triple-A ballpark and a bar district.',
     ],
@@ -383,6 +400,20 @@ export const GUIDES: Guide[] = [
     bestFor: 'Parents, grandparents and anyone with a school holiday to fill',
     season: 'Year-round; mornings in summer',
     tags: ['kids', 'family', 'overview'],
+    tours: [
+      {
+        title: 'El Paso Crystal Mine Museum pass',
+        length: '1 to 2 hours',
+        detail: 'Minerals, fossils and giant geodes, with hands-on exhibits for all ages. Book ahead and skip the line.',
+        path: '/tours/El-Paso/Museum-Pass/d50135-5566903P1',
+      },
+      {
+        title: 'Gem panning at the Crystal Gallery',
+        length: '20 minutes',
+        detail: 'Kids pan a bag of rough through a water sluice and match each find to an identification chart.',
+        path: '/tours/El-Paso/Gem-Panning-Adventure-at-the-Crystal-Mine-Museum/d50135-5566903P2',
+      },
+    ],
     intro: [
       'El Paso is an easy city to do with kids if you plan around the sun: indoors or shade in the middle of a summer day, outdoors in the morning and evening. Everything below is on our things-to-do list, with the planning tip that matters most.',
       'Several of these charge admission. We do not print prices, so check each place\u2019s own page before you go, and see [free things to do](/guides/free-things-to-do-in-el-paso) for the rest.',
