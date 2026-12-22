@@ -69,6 +69,13 @@ export default function FeaturedPage() {
               ))}
             </ul>
 
+            <h2 className="mt-12 text-2xl">Add the Weekend Drop</h2>
+            <p className="mt-4 leading-relaxed text-ink-soft">
+              The Weekend Drop is our free email of things to do in El Paso each weekend. A featured
+              business can add a short mention in it during its featured month. Ask about it in the same
+              email and we will quote the two together.
+            </p>
+
             <h2 className="mt-12 text-2xl">How to ask</h2>
             <p className="mt-4 leading-relaxed text-ink-soft">
               A featured spot is <strong>$49 a month</strong>. Email us with your business name, address,
