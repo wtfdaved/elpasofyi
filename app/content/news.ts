@@ -36,6 +36,10 @@ const POSTS: NewsPost[] = [
   {
     slug: 'things-to-do-el-paso-january-2027',
     title: 'Things to do in El Paso in January 2027',
+    stayBox: {
+      title: 'Coming in for a January show or game?',
+      body: 'Gabriel Iglesias plays the Plaza Theatre downtown for four nights, so a downtown room keeps you a short walk from the show. Compare hotels for your dates.',
+    },
     dek: 'Gabriel Iglesias at the Plaza for four nights, The Bodyguard musical, the symphony\u2019s Bolero, five UTEP home basketball games, a strenuous peak hike, Blue October, and free exhibits closing this month.',
     updated: '2026-12-22',
     date: '2026-12-21',
