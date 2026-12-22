@@ -26,6 +26,8 @@ export interface NewsPost {
   readMinutes: number;
   body: string[];
   tags: string[];
+  /** Hand-picked guide slugs for the "Related guides" box. When set, these replace the tag-based picks. */
+  related?: string[];
   /** Where the facts in this post came from. Shown at the bottom of the page. */
   sources?: { label: string; url: string }[];
 }
@@ -143,6 +145,7 @@ const POSTS: NewsPost[] = [
     category: 'Events',
     readMinutes: 5,
     tags: ['sun bowl', 'football', 'parking', 'tickets', 'game day', 'utep', 'new years eve'],
+    related: ['getting-around-el-paso', 'first-48-hours-in-el-paso', 'weather-and-when-to-visit'],
     stayBox: {
       title: 'Coming in for the Sun Bowl?',
       body: 'The game is December 31, the same day as New Year\u2019s Eve, so rooms go fast. Compare hotels for your dates.',
@@ -503,6 +506,7 @@ const POSTS: NewsPost[] = [
     category: 'Events',
     readMinutes: 4,
     tags: ['sun bowl', 'football', 'winterfest', 'downtown'],
+    related: ['getting-around-el-paso', 'downtown-on-foot', 'first-48-hours-in-el-paso'],
     sources: [
       { label: 'Sun Bowl Association — Meta partnership and halftime', url: 'https://sunbowl.org/news-and-media/news/sun-bowl-association-announces-partnership-with-meta-khalid-to-headline-halftime' },
       { label: 'Sun Bowl Association — Don Haskins Invitational teams', url: 'https://sunbowl.org/news-and-media/news/teams-announced-for-2026-weststar-don-haskins-sun-bowl-invitational' },
@@ -538,6 +542,7 @@ const POSTS: NewsPost[] = [
     category: 'Events',
     readMinutes: 3,
     tags: ['sun bowl', 'football', 'downtown'],
+    related: ['first-48-hours-in-el-paso', 'getting-around-el-paso', 'downtown-on-foot'],
     sources: [
       { label: 'Sun Bowl Association', url: 'https://sunbowl.org/news-and-media/news/old-el-paso-named-title-sponsor-of-sun-bowl' },
       { label: 'KVIA', url: 'https://kvia.com/sports/2026/09/17/honestly-its-different-el-paso-sports-bars-react-to-sun-bowl-title-sponsor-change/' },
@@ -592,6 +597,7 @@ const POSTS: NewsPost[] = [
     category: 'Dispatch',
     readMinutes: 4,
     tags: ['downtown', 'museums', 'la nube', 'macc'],
+    related: ['downtown-on-foot', 'free-things-to-do-in-el-paso', 'el-paso-with-kids'],
     sources: [
       { label: 'La Nube', url: 'https://la-nube.org' },
       { label: 'El Paso MACC', url: 'https://www.epmacc.org' },
@@ -713,6 +719,7 @@ const POSTS: NewsPost[] = [
     category: 'Outdoors',
     readMinutes: 4,
     tags: ['weather', 'safety', 'seasonal'],
+    related: ['weather-and-when-to-visit', 'parks-and-trails', 'mountain-day'],
     body: [
       'El Paso averages somewhere around eight or nine inches of rain in a year, which is not much. The surprise is the timing: a large share of it falls between roughly early July and mid-September, and it tends to arrive in the afternoon as fast, heavy, localized storms.',
       '## What it actually looks like',
@@ -733,6 +740,7 @@ const POSTS: NewsPost[] = [
     category: 'Outdoors',
     readMinutes: 3,
     tags: ['summer', 'heat', 'planning'],
+    related: ['weather-and-when-to-visit', 'parks-and-trails', 'el-paso-with-kids'],
     body: [
       'June is the hard month. The monsoon has not started, the humidity is near zero, and the afternoon sun is a physical presence. Visitors schedule a midday hike and learn something. Locals just shift the day.',
       '## The daily shape',
@@ -751,6 +759,7 @@ const POSTS: NewsPost[] = [
     category: 'Events',
     readMinutes: 3,
     tags: ['baseball', 'downtown', 'itinerary'],
+    related: ['downtown-on-foot', 'getting-around-el-paso', 'el-paso-with-kids'],
     body: [
       'Triple-A baseball is the most underrated thing about living here. Southwest University Park sits right in downtown, the seats are cheap, and the mountains sit above the outfield wall while the sun goes down behind them.',
       '## The sequence',

@@ -58,6 +58,12 @@ const TAG_HINTS: Record<string, string[]> = {
 
 /** Up to three guides that share the most tags with the post, filled from evergreen picks. */
 function relatedGuides(post: NewsPost): Guide[] {
+  if (post.related?.length) {
+    const picked = post.related
+      .map((slug) => GUIDES.find((g) => g.slug === slug))
+      .filter((g): g is Guide => Boolean(g));
+    if (picked.length) return picked.slice(0, 3);
+  }
   const wanted = new Set<string>();
   for (const t of [...post.tags, post.category.toLowerCase()]) {
     for (const w of TAG_HINTS[t.toLowerCase()] ?? []) wanted.add(w);
