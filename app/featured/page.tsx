@@ -9,7 +9,7 @@ import { THINGS } from '../content/things-to-do';
 export const metadata: Metadata = {
   title: 'Get a featured spot on elpaso.fyi',
   description:
-    'El Paso restaurants, shops and attractions can put a clearly labeled Featured card at the top of the Eat or Do section of elpaso.fyi. Here is what it includes and how to ask.',
+    'El Paso restaurants, shops and attractions can put a clearly labeled Featured card at the top of the Eat or Do section of elpaso.fyi. It is $49 a month. Here is what it includes and how to ask.',
   alternates: { canonical: '/featured' },
 };
 
@@ -69,11 +69,18 @@ export default function FeaturedPage() {
               ))}
             </ul>
 
+            <h2 className="mt-12 text-2xl">Add the Weekend Drop</h2>
+            <p className="mt-4 leading-relaxed text-ink-soft">
+              The Weekend Drop is our free email of things to do in El Paso each weekend. A featured
+              business can add a short mention in it during its featured month. Ask about it in the same
+              email and we will quote the two together.
+            </p>
+
             <h2 className="mt-12 text-2xl">How to ask</h2>
             <p className="mt-4 leading-relaxed text-ink-soft">
-              Email us with your business name, address, the section you want and the month you want
-              to start. We will reply with the price, the open months and what we need from you. Nothing
-              is charged until you say yes.
+              A featured spot is <strong>$49 a month</strong>. Email us with your business name, address,
+              the section you want and the month you want to start. We will reply with the open months
+              and what we need from you. Nothing is charged until you say yes.
             </p>
             <a
               href={`mailto:${SITE.email}?subject=${SUBJECT}&body=${BODY}`}
@@ -92,6 +99,11 @@ export default function FeaturedPage() {
           </div>
 
           <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
+            <div className="card p-6">
+              <p className="font-bold text-[0.7rem] uppercase tracking-[0.22em] text-ink-faint">Price</p>
+              <p className="mt-2 font-heading text-3xl text-ink">$49<span className="text-base text-ink-soft"> / month</span></p>
+              <p className="mt-2 text-sm leading-relaxed text-ink-soft">One business per section at a time, for a full calendar month.</p>
+            </div>
             <div className="card p-6">
               <p className="font-bold text-[0.7rem] uppercase tracking-[0.22em] text-ink-faint">Where it shows</p>
               <ul className="mt-3 space-y-2 text-sm">
