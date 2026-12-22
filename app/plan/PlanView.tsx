@@ -164,7 +164,7 @@ export default function PlanView() {
         <div className="mt-6 space-y-4">
           <BookingBox kind="cars" campaign="plan_page" />
           <BookingBox kind="tours" campaign="plan_page" />
-          <VisitorGuideCard />
+          <VisitorGuideCard placement="plan-sidebar" />
         </div>
       </aside>
     </div>

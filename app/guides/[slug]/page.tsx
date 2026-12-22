@@ -159,7 +159,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             className="mt-12 max-w-prose"
           />
         )}
-        {VISITOR_GUIDE_SLUGS.includes(guide.slug) && <VisitorGuideCard className="mt-12 max-w-prose" />}
+        {VISITOR_GUIDE_SLUGS.includes(guide.slug) && <VisitorGuideCard className="mt-12 max-w-prose" placement="guide-page" />}
         {CAR_GUIDES.includes(guide.slug) && (
           <BookingBox kind="cars" campaign={`guide_${guide.slug.replace(/-/g, '_')}`} className="mt-12 max-w-prose" />
         )}
