@@ -3,6 +3,7 @@ import Link from 'next/link';
 import PageHero from '../components/PageHero';
 import { GUIDES } from '../content/guides';
 import { SITE } from '../content/site';
+import VisitorGuideCard from '../components/VisitorGuideCard';
 
 export const metadata: Metadata = {
   title: 'El Paso Guides, Itineraries & Basics',
@@ -51,6 +52,7 @@ export default function GuidesPage() {
             </Link>
           ))}
         </div>
+        <VisitorGuideCard className="mt-10 max-w-2xl" />
       </div>
     </>
   );

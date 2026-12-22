@@ -10,6 +10,7 @@ import { buildPlan, parsePlan, LENGTHS, WHO } from '../lib/planner';
 import { CATALOG, idFromHref } from '../lib/catalog';
 import { STAYS } from '../content/stays';
 import BookStay, { AFFILIATE_NOTE } from '../components/BookStay';
+import VisitorGuideCard from '../components/VisitorGuideCard';
 import BookingBox from '../components/BookingBox';
 
 export default function PlanView() {
@@ -163,6 +164,7 @@ export default function PlanView() {
         <div className="mt-6 space-y-4">
           <BookingBox kind="cars" campaign="plan_page" />
           <BookingBox kind="tours" campaign="plan_page" />
+          <VisitorGuideCard />
         </div>
       </aside>
     </div>
