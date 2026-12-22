@@ -51,6 +51,8 @@ export const SITE = {
     pid: 'P00339796',
     mcid: '42383',
   },
+  /** The printable El Paso Visitor Guide on Gumroad ($5). Checked Dec 22, 2026. */
+  visitorGuideUrl: 'https://webdeskster.gumroad.com/l/qmvein',
   /** Last date the editors swept the listings end to end. */
   lastReviewed: '2026-09-21',
 } as const;

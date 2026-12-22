@@ -8,6 +8,7 @@ import { SITE } from '../../content/site';
 import PagePhoto from '../../components/PagePhoto';
 import BookingBox from '../../components/BookingBox';
 import TourPicks from '../../components/TourPicks';
+import VisitorGuideCard, { VISITOR_GUIDE_SLUGS } from '../../components/VisitorGuideCard';
 import { getPhoto } from '../../content/photos';
 
 /** Guides where a rental car is the next thing a reader needs. */
@@ -158,6 +159,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             className="mt-12 max-w-prose"
           />
         )}
+        {VISITOR_GUIDE_SLUGS.includes(guide.slug) && <VisitorGuideCard className="mt-12 max-w-prose" />}
         {CAR_GUIDES.includes(guide.slug) && (
           <BookingBox kind="cars" campaign={`guide_${guide.slug.replace(/-/g, '_')}`} className="mt-12 max-w-prose" />
         )}
