@@ -4,7 +4,8 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, ExternalLink } from 'lucide-react';
 import Prose from '../../components/Prose';
 import BookingBox from '../../components/BookingBox';
-import { NEWS, formatDate, getPost } from '../../content/news';
+import { NEWS, formatDate, getPost, type NewsPost } from '../../content/news';
+import { GUIDES, type Guide } from '../../content/guides';
 import { SITE } from '../../content/site';
 
 export function generateStaticParams() {
@@ -31,6 +32,46 @@ export async function generateMetadata({
       ...(post.updated ? { modifiedTime: post.updated } : {}),
     },
   };
+}
+
+/** Words in a post's tags or category that point to a guide's tags. */
+const TAG_HINTS: Record<string, string[]> = {
+  hiking: ['hiking', 'outdoors'],
+  'franklin mountains': ['hiking', 'outdoors'],
+  outdoors: ['outdoors', 'hiking'],
+  parks: ['parks', 'outdoors'],
+  free: ['free', 'budget'],
+  family: ['family', 'kids'],
+  kids: ['kids', 'family'],
+  museum: ['museums'],
+  history: ['museums'],
+  downtown: ['downtown', 'walking'],
+  food: ['food', 'tacos'],
+  restaurant: ['food'],
+  tacos: ['tacos', 'food'],
+  border: ['border'],
+  juarez: ['juarez', 'border'],
+  weather: ['weather'],
+  holidays: ['free', 'family'],
+  events: ['free'],
+};
+
+/** Up to three guides that share the most tags with the post, filled from evergreen picks. */
+function relatedGuides(post: NewsPost): Guide[] {
+  const wanted = new Set<string>();
+  for (const t of [...post.tags, post.category.toLowerCase()]) {
+    for (const w of TAG_HINTS[t.toLowerCase()] ?? []) wanted.add(w);
+  }
+  const scored = GUIDES.map((g, i) => ({ g, i, score: g.tags.filter((t) => wanted.has(t)).length }))
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score || a.i - b.i)
+    .map((x) => x.g);
+  const fallback = ['first-48-hours-in-el-paso', 'free-things-to-do-in-el-paso', 'weather-and-when-to-visit'];
+  for (const slug of fallback) {
+    const g = GUIDES.find((x) => x.slug === slug);
+    if (g && !scored.includes(g)) scored.push(g);
+  }
+  return scored.slice(0, 3);
 }
 
 export default async function PostPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -123,6 +164,19 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
           </a>
           . Corrections get published, labeled as corrections.
         </div>
+
+        <section className="mt-16 border-t border-sand-line pt-10">
+          <h2 className="text-2xl">Related guides</h2>
+          <div className="mt-6 grid gap-5 sm:grid-cols-3">
+            {relatedGuides(post).map((g) => (
+              <Link key={g.slug} href={`/guides/${g.slug}`} className="card-hover p-6">
+                <span className="font-bold text-[0.65rem] uppercase tracking-widest text-sun">Guide</span>
+                <h3 className="mt-2 text-lg leading-snug">{g.title}</h3>
+                <p className="mt-2 text-sm text-ink-soft">{g.dek}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
 
         <section className="mt-16 border-t border-sand-line pt-10">
           <h2 className="text-2xl">More from The Dispatch</h2>
