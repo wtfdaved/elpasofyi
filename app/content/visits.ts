@@ -120,6 +120,8 @@ export const VISITS: Record<string, Visit> = {
   'el-paso-holocaust-museum': {
     open: TUE_SAT, slot: 'afternoon', hours: 1, kids: false, indoor: true,
     source: 'https://elpasoholocaustmuseum.org/?p=60',
+    // Its holiday list includes Christmas Eve, Christmas Day, New Year's Eve and New Year's Day.
+    closed: ['12-24', XMAS, '12-31', NEW_YEAR],
   },
   'la-nube': {
     open: [0, 1, 2, 3, 6], slot: 'morning', hours: 2.5, kids: true, indoor: true,
