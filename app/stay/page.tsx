@@ -412,7 +412,7 @@ export default function StayPage() {
                   <a href={`#${a.id}`} className="group flex h-full flex-col rounded-xl2 border border-sand-line bg-white p-4 hover:border-teal">
                     <span className="flex items-baseline justify-between gap-2">
                       <span className="font-extrabold text-ink group-hover:text-teal">{a.name}</span>
-                      <span className="text-xs font-bold text-ink-faint">{countFor(a)} places</span>
+                      <span className="text-xs font-bold text-ink-faint">{countFor(a)} {countFor(a) === 1 ? 'place' : 'places'}</span>
                     </span>
                     <span className="mt-1 text-sm text-ink-soft">
                       <span className="font-bold text-ink">Best for:</span> {a.bestFor}
@@ -437,7 +437,7 @@ export default function StayPage() {
           const count = featured.length + hotels.length + houses.length;
           return (
             <section key={area.id} id={area.id} className="mt-12 scroll-mt-24 border-t border-sand-line pt-10" aria-labelledby={`${area.id}-h`}>
-              <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
                 <div>
                   <p className="eyebrow">
                     Part {n + 1} of {STAY_AREAS.length} · {count} {count === 1 ? 'place' : 'places'}
