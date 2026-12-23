@@ -341,7 +341,7 @@ export default function StayFinder({
               </>
             ) : (
               <>
-                Try taking off a must-have.{' '}
+                Try changing a filter.{' '}
                 <button type="button" onClick={reset} className="font-bold text-teal underline underline-offset-4">
                   Start over
                 </button>
