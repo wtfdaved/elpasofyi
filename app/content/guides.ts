@@ -109,7 +109,7 @@ export const GUIDES: Guide[] = [
       { time: '11 a.m.', title: 'Tacos and the salsa bar', detail: 'Arrachera at Taco Tote, then a full lap of the salsa bar — that is the real menu.', href: '/eat/taco-tote' },
       { time: '1:30 p.m.', title: 'The main event: L&J Cafe', detail: 'Red chile cheese enchiladas. Order the queso to share. This is the plate the city is built on.', href: '/eat/l-and-j-cafe' },
       { time: '4 p.m.', title: "Chico's Tacos", detail: 'Rolled tacos in tomato broth under shredded cheese. There is nothing like it anywhere else. Judge it on its own terms.', href: '/eat/chicos-tacos' },
-      { time: '6 p.m.', title: 'Reset with a beer', detail: 'The Hoppy Monk for the list, DeadBeach downtown if you want to stay central.', href: '/eat/the-hoppy-monk' },
+      { time: '6 p.m.', title: 'Reset with a beer', detail: 'The Hoppy Monk for the list, or DeadBeach on Durazno Ave if you want to stay central.', href: '/eat/the-hoppy-monk' },
       { time: '8 p.m.', title: 'Finish at Elemi', detail: 'House-nixtamalized heirloom masa. The highest expression of what this border does with corn.', href: '/eat/elemi' },
     ],
     swaps: [

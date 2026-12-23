@@ -12,6 +12,15 @@ import VisitorGuideCard, { VISITOR_GUIDE_SLUGS } from '../../components/VisitorG
 import { getPhoto } from '../../content/photos';
 import { STAY_FOR_GUIDE } from '../../content/stay-guide';
 
+/** Guides where "where do we eat?" is the next question, and the picker setting that answers it. */
+const EAT_FOR_GUIDE: Record<string, { href: string; line: string }> = {
+  'tex-mex-crawl': { href: '/eat?want=mexican#picker', line: 'Swap a stop, or let us pick another Tex-Mex kitchen at random.' },
+  'first-48-hours-in-el-paso': { href: '/eat#picker', line: 'Tell us what you feel like and we will choose a place for the meal you have free.' },
+  'downtown-on-foot': { href: '/eat?area=downtown#picker', line: 'Every place to eat downtown, and a picker that chooses one for you.' },
+  'el-paso-with-kids': { href: '/eat?x=kids#picker', line: 'Places with a kids’ menu or high chairs, picked for you at random.' },
+  'new-to-el-paso': { href: '/eat#must-try', line: 'The ten dishes to try first, and where to get each one.' },
+};
+
 /** Guides where a rental car is the next thing a reader needs. */
 const CAR_GUIDES = ['first-48-hours-in-el-paso', 'getting-around-el-paso', 'mountain-day'];
 
@@ -159,6 +168,14 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             title={guide.slug === 'el-paso-with-kids' ? 'Book ahead with kids' : 'Add a tour'}
             className="mt-12 max-w-prose"
           />
+        )}
+        {EAT_FOR_GUIDE[guide.slug] && (
+          <Link href={EAT_FOR_GUIDE[guide.slug].href} className="card-hover mt-12 block max-w-prose p-6">
+            <p className="font-bold text-[0.7rem] uppercase tracking-[0.22em] text-ink-faint">Hungry?</p>
+            <p className="mt-2 font-heading text-lg leading-snug text-ink">What should I eat in El Paso?</p>
+            <p className="mt-1 text-sm leading-relaxed text-ink-soft">{EAT_FOR_GUIDE[guide.slug].line}</p>
+            <p className="mt-2 text-sm font-semibold text-sun">Pick a place for me →</p>
+          </Link>
         )}
         {STAY_FOR_GUIDE[guide.slug] && (
           <Link href={STAY_FOR_GUIDE[guide.slug].href} className="card-hover mt-12 block max-w-prose p-6">
