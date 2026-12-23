@@ -170,7 +170,7 @@ export const GUIDES: Guide[] = [
       { time: '9 a.m.', title: 'Coffee, then San Jacinto Plaza', detail: 'Start at the alligators. Luis Jiménez’s sculpture stands where live ones lived until 1965.', href: '/do/san-jacinto-plaza' },
       { time: '10 a.m.', title: 'El Paso Museum of Art', detail: 'Free admission, strong Mexican colonial holdings, cold air.', href: '/do/el-paso-museum-of-art' },
       { time: '11:30 a.m.', title: 'Museum of History and the Digital Wall', detail: 'Pull apart a century of El Paso photographs with your hands.', href: '/do/el-paso-museum-of-history' },
-      { time: '12:30 p.m.', title: 'Lunch in Union Plaza', detail: 'A brewery lunch at DeadBeach on Texas Ave.', href: '/eat/deadbeach-brewery' },
+      { time: '12:30 p.m.', title: 'Lunch at Kress Market', detail: 'The food hall in the restored 1938 Kress building on San Jacinto Plaza has eight local counters, so everyone eats what they want. For a sit-down plate instead, Lamezze is a short walk east on Stanton St.', href: '/eat/kress-market' },
       { time: '2 p.m.', title: 'The Plaza Theatre', detail: 'Even if there is nothing playing, look at the building. In August, the Classic Film Festival takes it over completely.', href: '/do/plaza-theatre' },
       { time: '3 p.m.', title: 'Murals toward Segundo Barrio', detail: 'Walk south. The walls get better the farther you go.', href: '/do/downtown-art-district' },
       { time: 'Evening', title: 'Ballgame or a bar', detail: 'Chihuahuas in season, otherwise The Tap or Craft & Social.', href: '/do/southwest-university-park' },
