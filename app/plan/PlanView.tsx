@@ -150,9 +150,14 @@ export default function PlanView() {
                 </li>
               ))}
           </ul>
-          <Link href="/stay" className="mt-6 inline-flex items-center gap-2 font-bold text-white underline underline-offset-4">
-            Compare all places to stay <ArrowRight className="h-4 w-4" />
-          </Link>
+          <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
+            <Link href="/stay" className="inline-flex items-center gap-2 font-bold text-white underline underline-offset-4">
+              Compare all places to stay <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link href="/stay#live-map" className="inline-flex items-center gap-2 font-bold text-white underline underline-offset-4">
+              See live prices on a map <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
           <p className="mt-4 text-xs text-white/70">{AFFILIATE_NOTE}</p>
         </section>
 

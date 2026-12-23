@@ -140,6 +140,10 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
               <Link href="/stay" className="font-semibold text-sun underline underline-offset-4">
                 See where to stay in El Paso
               </Link>
+              , or{' '}
+              <Link href="/stay#live-map" className="font-semibold text-sun underline underline-offset-4">
+                compare live prices on our map
+              </Link>
               .
             </p>
           </div>

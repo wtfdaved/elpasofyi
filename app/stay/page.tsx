@@ -20,6 +20,7 @@ import { AFFILIATE_NOTE } from '../components/BookStay';
 import BookingBox from '../components/BookingBox';
 import { inline } from '../components/Prose';
 import StayFinder, { type FinderStay } from '../components/StayFinder';
+import Stay22Map from '../components/Stay22Map';
 import { EXPEDIA_FOR_STAY, PARTNER_STAYS, partnerStay, type PartnerStay } from '../content/partner-stays';
 import { QUICK_PICKS, STAY_AREAS, stayFaqs, type StayArea } from '../content/stay-guide';
 import { AREA_SPOTS, FEATURES, FEATURE_LABEL, MAP_LANDMARKS } from '../content/stay-finder';
@@ -380,6 +381,9 @@ export default function StayPage() {
           <a href="#rentals" className="pill shrink-0 whitespace-nowrap bg-white/80 hover:border-teal hover:text-teal">
             Houses for groups
           </a>
+          <a href="#live-map" className="pill shrink-0 whitespace-nowrap bg-white/80 hover:border-teal hover:text-teal">
+            Live price map
+          </a>
           <a href="#questions" className="pill shrink-0 whitespace-nowrap bg-white/80 hover:border-teal hover:text-teal">
             Questions
           </a>
@@ -388,6 +392,9 @@ export default function StayPage() {
 
       <div className="container-custom py-12 sm:py-14">
         <StayFinder stays={finderStays} areas={finderAreas} spots={spots} landmarks={landmarks} note={BOOKING_NOTE} />
+
+        {/* Live prices for every stay in town, from our Stay22 account */}
+        <Stay22Map className="mt-16 border-t border-sand-line pt-12" />
 
         {/* The short answer, and the areas side by side */}
         <section className="mt-16 grid gap-8 border-t border-sand-line pt-12 lg:grid-cols-2" aria-labelledby="picks">

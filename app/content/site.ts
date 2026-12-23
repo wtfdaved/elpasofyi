@@ -41,6 +41,8 @@ export const SITE = {
   stay22: {
     aid: 'elpasofyi',
     lmaId: '6b26dabe3af9d25955849963',
+    /** The live price map David made in his Stay22 account (Dec 23, 2026). Empty turns it off. */
+    mapId: '6b2c2b8232ce246bbb193820',
   },
   /**
    * Viator Partner Program. pid and mcid tag our tour links so a booking is
