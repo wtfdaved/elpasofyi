@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, ExternalLink } from 'lucide-react';
 import Prose from '../../components/Prose';
 import BookingBox from '../../components/BookingBox';
+import { PartnerStayPicks } from '../../components/PartnerStays';
 import { NEWS, formatDate, getPost, type NewsPost } from '../../content/news';
 import { GUIDES, type Guide } from '../../content/guides';
 import { SITE } from '../../content/site';
@@ -133,6 +134,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
               title={post.stayBox.title}
               body={post.stayBox.body}
             />
+            {post.stayBox.picks && <PartnerStayPicks ids={post.stayBox.picks} />}
             <p className="mt-3 text-sm text-ink-soft">
               Want our picks first?{' '}
               <Link href="/stay" className="font-semibold text-sun underline underline-offset-4">

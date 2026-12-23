@@ -4,6 +4,8 @@ import PageHero from '../components/PageHero';
 import MapView, { type MapPin } from '../components/MapView';
 import BookStay, { AFFILIATE_NOTE } from '../components/BookStay';
 import BookingBox from '../components/BookingBox';
+import { PartnerStayCard, PARTNER_NOTE } from '../components/PartnerStays';
+import { EXPEDIA_FOR_STAY, PARTNER_AREAS, PARTNER_STAYS, partnerStay } from '../content/partner-stays';
 import { STAYS, type Stay } from '../content/stays';
 import { SITE } from '../content/site';
 import { PINS } from '../content/pins';
@@ -15,7 +17,7 @@ import { walkLabel, walkMinutes } from '../lib/geo';
 export const metadata: Metadata = {
   title: 'Where to Stay in El Paso: The Best Downtown Hotels',
   description:
-    'The downtown El Paso hotels worth booking, compared: the restored 1912 landmark, the Art Deco rooftop, the ballpark pick, the design boutique and the budget classic, with walking times and live prices.',
+    'The downtown El Paso hotels worth booking, compared, plus hotels by part of town and vacation rentals for groups, with walking times and live prices.',
   alternates: { canonical: '/stay' },
 };
 
@@ -26,6 +28,12 @@ const LANDMARK_LABEL: Record<(typeof LANDMARKS)[number], string> = {
   'el-paso-museum-of-history': 'Museum of History',
   'mexican-american-cultural-center': 'the Cultural Center',
 };
+
+/** The Expedia creator link for a STAYS card, where we have one. */
+function expediaFor(stay: Stay) {
+  const id = Object.keys(EXPEDIA_FOR_STAY).find((k) => EXPEDIA_FOR_STAY[k] === stay.slug);
+  return id ? partnerStay(id)?.url : undefined;
+}
 
 function pinFor(stay: Stay) {
   return PINS[`stay/${stay.slug}`];
@@ -235,6 +243,16 @@ export default function StayPage() {
                     ) : (
                       <BookStay stay={stay} campaign="stay_page" className="px-6 py-3.5 text-base" />
                     )}
+                    {expediaFor(stay) && (
+                      <a
+                        href={expediaFor(stay)}
+                        target="_blank"
+                        rel="sponsored noopener noreferrer"
+                        className="flex items-center gap-1.5 text-sm font-bold text-ink-soft hover:text-teal"
+                      >
+                        <ExternalLink className="h-4 w-4" /> Or see it on Expedia
+                      </a>
+                    )}
                     <a
                       href={mapsUrl(stay.name, stay.address)}
                       target="_blank"
@@ -266,6 +284,53 @@ export default function StayPage() {
           </p>
           <div className="mt-5">
             <MapView pins={mapPins} heightClass="h-[24rem] sm:h-[30rem]" showLegend />
+          </div>
+        </section>
+
+        {/* Beyond downtown: Expedia hotels and Vrbo rentals by area */}
+        <section className="mt-16" aria-labelledby="by-area">
+          <h2 id="by-area" className="text-2xl sm:text-3xl">
+            More hotels, by part of town
+          </h2>
+          <p className="mt-2 max-w-2xl text-ink-soft">
+            Not staying downtown? These are well-placed hotels in the rest of El Paso, grouped by where you will spend your time.
+            Each one opens its own page on Expedia with live prices.
+          </p>
+          <p className="mt-3 max-w-prose text-xs leading-relaxed text-ink-faint">{PARTNER_NOTE}</p>
+          <div className="mt-6 space-y-10">
+            {PARTNER_AREAS.map((area) => {
+              const hotels = PARTNER_STAYS.filter((s) => s.kind === 'hotel' && s.area === area.key && !EXPEDIA_FOR_STAY[s.id]);
+              if (!hotels.length) return null;
+              return (
+                <div key={area.key} id={`area-${area.key}`} className="scroll-mt-24">
+                  <h3 className="text-xl font-extrabold">{area.label}</h3>
+                  <p className="mt-1 text-sm text-ink-soft">{area.note}</p>
+                  <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {hotels.map((s) => (
+                      <PartnerStayCard key={s.id} stay={s} />
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="mt-16" aria-labelledby="rentals">
+          <h2 id="rentals" className="text-2xl sm:text-3xl">
+            Houses for groups and longer stays
+          </h2>
+          <p className="mt-2 max-w-2xl text-ink-soft">
+            Coming with family, a team or a crowd for the Sun Bowl? A whole house can cost less per person than several hotel
+            rooms, and you get a kitchen. Biggest first. Check the listing for fees, pet rules and house rules before you book.
+          </p>
+          <p className="mt-3 max-w-prose text-xs leading-relaxed text-ink-faint">{PARTNER_NOTE}</p>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {PARTNER_STAYS.filter((s) => s.kind === 'rental')
+              .sort((a, b) => (b.sleeps ?? 0) - (a.sleeps ?? 0))
+              .map((s) => (
+                <PartnerStayCard key={s.id} stay={s} />
+              ))}
           </div>
         </section>
 

@@ -21,7 +21,8 @@ export interface NewsPost {
   /** ISO date of the last real update, if any. Shown on the post and used as dateModified. */
   updated?: string;
   /** A "where to stay" hotel box under the post, for events that bring people in from out of town. */
-  stayBox?: { title: string; body: string };
+  /** picks: ids from partner-stays.ts shown as cards under the box. */
+  stayBox?: { title: string; body: string; picks?: string[] };
   category: NewsCategory;
   readMinutes: number;
   body: string[];
@@ -108,6 +109,7 @@ const POSTS: NewsPost[] = [
     stayBox: {
       title: 'Coming in for a January show or game?',
       body: 'Gabriel Iglesias plays the Plaza Theatre downtown for four nights, so a downtown room keeps you a short walk from the show. Compare hotels for your dates.',
+      picks: ['courtyard-downtown', 'aloft-downtown', 'hilton-garden-inn-university'],
     },
     dek: 'Gabriel Iglesias at the Plaza for four nights, The Bodyguard musical, the symphony\u2019s Bolero, five UTEP home basketball games, a strenuous peak hike, Blue October, and free exhibits closing this month.',
     updated: '2026-12-22',
@@ -222,6 +224,7 @@ const POSTS: NewsPost[] = [
     stayBox: {
       title: 'Coming in for the Sun Bowl?',
       body: 'The game is December 31, the same day as New Year\u2019s Eve, so rooms go fast. Compare hotels for your dates.',
+      picks: ['hilton-garden-inn-university', 'kern-beach', 'sunset-heights-home'],
     },
     sources: [
       { label: 'Sun Bowl Association \u2014 2026 Fan Guide (PDF)', url: 'https://sun-bowl-association-production.s3.amazonaws.com/documents/files/000/000/092/original/FINAL_web_version_Fan_guide_2026.pdf' },
@@ -515,6 +518,7 @@ const POSTS: NewsPost[] = [
     stayBox: {
       title: 'Staying in El Paso for New Year\u2019s?',
       body: 'Downtown puts you a short walk from the Dome Bar, San Jacinto Plaza and WinterFest, and close to Sun Bowl Stadium. Compare hotels for your dates.',
+      picks: ['aloft-downtown', 'courtyard-downtown', 'doubletree-downtown'],
     },
     category: 'Events',
     readMinutes: 5,
@@ -572,6 +576,7 @@ const POSTS: NewsPost[] = [
     stayBox: {
       title: 'Coming in for the Sun Bowl?',
       body: 'The game is December 31, the same day as New Year\u2019s Eve, so rooms go fast. Compare hotels for your dates.',
+      picks: ['hilton-garden-inn-university', 'kern-beach', 'sunset-heights-home'],
     },
     title: 'Sun Bowl season is here: SMU, UCLA, and Khalid at halftime',
     dek: 'The 93rd Old El Paso Sun Bowl has its teams and its halftime act. Here is what is set, why Meta\u2019s name is on it, and what fills the two weeks before kickoff.',
