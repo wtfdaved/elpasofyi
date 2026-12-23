@@ -131,7 +131,7 @@ export default async function WeatherPage() {
                     {d.high === null && <span className="text-sm text-ink-faint">low tonight</span>}
                   </p>
                   <p className="mt-2 text-sm font-semibold text-ink">{d.text}</p>
-                  {d.rainChance ? (
+                  {d.rainChance && d.rainChance >= 10 ? (
                     <p className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-teal">
                       <Droplets className="h-3.5 w-3.5" /> {d.rainChance}% chance of rain
                     </p>
