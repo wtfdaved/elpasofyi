@@ -187,7 +187,7 @@ export default function StayFinder({
   const fits = useMemo(
     () =>
       stays.filter((s) => {
-        if (kind === 'hotel' && s.kind === 'house') return false;
+        if (kind === 'hotel' && s.kind !== 'hotel') return false;
         if (kind === 'house' && s.kind !== 'house') return false;
         if (who === 'group' && !(s.kind === 'house' && (s.sleeps ?? 0) >= 8)) return false;
         if (who === 'family' && !(s.kind === 'house' || s.features.includes('pool') || s.features.includes('suites'))) return false;
