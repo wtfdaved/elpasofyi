@@ -54,6 +54,8 @@ export const metadata: Metadata = {
 const BOOKING_NOTE =
   'The booking buttons below are affiliate links to Booking.com (through Stay22), Expedia and Vrbo. If you book, we may earn a commission at no cost to you. It never changes which places we list.';
 const SHORT_NOTE = 'Booking buttons are affiliate links: if you book, we may earn a commission at no cost to you.';
+/** One muted line above a card's booking buttons, for readers who jump straight to one card. */
+const CARD_NOTE = 'We may earn a commission if you book.';
 
 /** The downtown spots each hotel's walking times are measured to. All three are pinned in pins.ts. */
 const LANDMARKS = ['san-jacinto-plaza', 'el-paso-museum-of-history', 'mexican-american-cultural-center'] as const;
@@ -201,31 +203,36 @@ function StayFeature({ stay }: { stay: Stay }) {
           {stay.note && <p className="mt-2 text-xs leading-relaxed text-ink-faint">{stay.note}</p>}
         </details>
 
-        <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-4">
-          {stay.bookable === false && stay.website ? (
-            <a href={stay.website} target="_blank" rel="noopener noreferrer" className="btn-base rounded-xl bg-teal px-4 py-2.5 text-white hover:bg-teal-deep">
-              See the trailers on Ardovino’s site <ExternalLink className="h-4 w-4" />
-            </a>
-          ) : (
-            stay22 && (
-              <a href={stay22} target="_blank" rel="sponsored noopener noreferrer" className="btn-base rounded-xl bg-teal px-4 py-2.5 text-white hover:bg-teal-deep">
-                Check prices and dates <ExternalLink className="h-4 w-4" />
+        <div className="mt-auto pt-4">
+          {stay.bookable !== false && (stay22 || expedia) && (
+            <p className="mb-2 text-[0.7rem] leading-snug text-ink-faint">{CARD_NOTE}</p>
+          )}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            {stay.bookable === false && stay.website ? (
+              <a href={stay.website} target="_blank" rel="noopener noreferrer" className="btn-base rounded-xl bg-teal px-4 py-2.5 text-white hover:bg-teal-deep">
+                See the trailers on Ardovino’s site <ExternalLink className="h-4 w-4" />
               </a>
-            )
-          )}
-          {expedia && (
-            <a href={expedia} target="_blank" rel="sponsored noopener noreferrer" className="text-sm font-bold text-ink-soft hover:text-teal">
-              Or on Expedia
+            ) : (
+              stay22 && (
+                <a href={stay22} target="_blank" rel="sponsored noopener noreferrer" className="btn-base rounded-xl bg-teal px-4 py-2.5 text-white hover:bg-teal-deep">
+                  Check prices and dates <ExternalLink className="h-4 w-4" />
+                </a>
+              )
+            )}
+            {expedia && (
+              <a href={expedia} target="_blank" rel="sponsored noopener noreferrer" className="text-sm font-bold text-ink-soft hover:text-teal">
+                Or on Expedia
+              </a>
+            )}
+            <a
+              href={mapsUrl(stay.name, stay.address)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1 text-sm font-bold text-ink-soft hover:text-teal"
+            >
+              <Navigation className="h-3.5 w-3.5" /> Directions
             </a>
-          )}
-          <a
-            href={mapsUrl(stay.name, stay.address)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-1 text-sm font-bold text-ink-soft hover:text-teal"
-          >
-            <Navigation className="h-3.5 w-3.5" /> Directions
-          </a>
+          </div>
         </div>
       </div>
     </article>
@@ -248,6 +255,7 @@ function PartnerCard({ stay }: { stay: PartnerStay }) {
         {stay.blurb && <p className="mt-2 text-sm leading-relaxed text-ink-soft">{stay.blurb}</p>}
         <Features id={stay.id} sleeps={stay.sleeps} house={house} />
         <div className="mt-auto pt-4">
+          <p className="mb-2 text-[0.7rem] leading-snug text-ink-faint">{CARD_NOTE}</p>
           <a href={stay.url} target="_blank" rel="sponsored noopener noreferrer" className="btn-base rounded-xl bg-teal px-4 py-2.5 text-white hover:bg-teal-deep">
             {house ? 'See it on Vrbo' : 'See it on Expedia'} <ExternalLink className="h-4 w-4" />
           </a>
