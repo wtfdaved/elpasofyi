@@ -34,6 +34,32 @@ export interface NewsPost {
 
 const POSTS: NewsPost[] = [
   {
+    slug: 'el-paso-events-dec-26-jan-3-2026',
+    title: 'Free live music, a holiday model train and a 2-step class: El Paso picks through January 3',
+    dek: 'Free Extremo Tropical at Franklin\u2019s Lounge on December 26, a mariachi trio there on December 27, the free holiday model train downtown on weekdays through December 31, and a free beginner country 2-step class on January 3.',
+    date: '2026-12-22',
+    category: 'Events',
+    readMinutes: 2,
+    tags: ['holidays', 'free', 'music', 'live music', 'sunland park', 'downtown', 'family', 'kids', 'dance', 'new year'],
+    sources: [
+      { label: 'Visit El Paso \u2014 Extremo Tropical, December 26', url: 'https://visitelpaso.com/events/extremo-tropical-2026-12-26' },
+      { label: 'Visit El Paso \u2014 Mariachi Trio Mexico De Noche, December 27', url: 'https://visitelpaso.com/events/mariachi-trio-mexico-de-noche-2026-12-27' },
+      { label: 'Sunflower Bank \u2014 Holiday train display', url: 'https://www.sunflowerbank.com/holiday-train-display' },
+      { label: 'Visit El Paso \u2014 Free Country 2 Step class, January 3', url: 'https://visitelpaso.com/events/free-country-2-step-class-2027-01-03' },
+    ],
+    body: [
+      'Four more picks for the days after Christmas, each checked with its own listing on December 22. For more, see our [plans through January 2](/news/el-paso-events-dec-22-jan-2-2026) and our [free things to do this winter](/news/free-things-to-do-in-el-paso-this-winter).',
+      '## Weekdays through Thursday, December 31: the holiday model train downtown',
+      'Sunflower Bank runs its holiday model train display at its downtown branch, 201 E. Main, Suite 200, Monday through Friday from 11:30 a.m. to 2:30 p.m. It\u2019s free and open to the public. It\u2019s closed on December 25, and the bank says its locations close at noon on December 24, so call the branch at (915) 881-6702 before you go that day.',
+      '## Saturday, December 26: Extremo Tropical at Franklin\u2019s Lounge',
+      'Extremo Tropical plays Franklin\u2019s Lounge, 1200 Futurity Drive in Sunland Park, New Mexico, from 8:30 p.m. to midnight. The listing says admission is free.',
+      '## Sunday, December 27: Mariachi Trio Mexico De Noche at Franklin\u2019s Lounge',
+      'Mariachi Trio Mexico De Noche plays the same lounge from 5 to 6:30 p.m. The listing doesn\u2019t give a price, so call (575) 874-5213 before you go.',
+      '## Sunday, January 3: a free beginner country 2-step class',
+      'El Paso Ballroom Dance Academy, 7220 N. Mesa St., teaches a free beginner country 2-step class from 4 to 5 p.m. The listing calls it a free class for beginners.',
+    ],
+  },
+  {
     slug: 'free-things-to-do-in-el-paso-this-winter',
     title: 'Free things to do in El Paso this winter',
     dek: 'WinterFest lights every night, the free Sun Bowl Fan Fiesta on December 30, a board game afternoon at the library, free pet adoptions downtown, and the museums and open spaces that never charge.',
