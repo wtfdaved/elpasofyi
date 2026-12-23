@@ -10,6 +10,7 @@ import BookingBox from '../../components/BookingBox';
 import TourPicks from '../../components/TourPicks';
 import VisitorGuideCard, { VISITOR_GUIDE_SLUGS } from '../../components/VisitorGuideCard';
 import { getPhoto } from '../../content/photos';
+import { STAY_FOR_GUIDE } from '../../content/stay-guide';
 
 /** Guides where a rental car is the next thing a reader needs. */
 const CAR_GUIDES = ['first-48-hours-in-el-paso', 'getting-around-el-paso', 'mountain-day'];
@@ -158,6 +159,14 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             title={guide.slug === 'el-paso-with-kids' ? 'Book ahead with kids' : 'Add a tour'}
             className="mt-12 max-w-prose"
           />
+        )}
+        {STAY_FOR_GUIDE[guide.slug] && (
+          <Link href={STAY_FOR_GUIDE[guide.slug].href} className="card-hover mt-12 block max-w-prose p-6">
+            <p className="font-bold text-[0.7rem] uppercase tracking-[0.22em] text-ink-faint">Staying over?</p>
+            <p className="mt-2 font-heading text-lg leading-snug text-ink">Where to stay in El Paso for this trip</p>
+            <p className="mt-1 text-sm leading-relaxed text-ink-soft">{STAY_FOR_GUIDE[guide.slug].line}</p>
+            <p className="mt-2 text-sm font-semibold text-sun">See the hotels and houses →</p>
+          </Link>
         )}
         {VISITOR_GUIDE_SLUGS.includes(guide.slug) && <VisitorGuideCard className="mt-12 max-w-prose" placement="guide-page" />}
         {CAR_GUIDES.includes(guide.slug) && (
