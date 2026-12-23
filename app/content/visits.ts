@@ -12,6 +12,16 @@
 
 export const OPEN_DAYS_CHECKED = '2026-12-19';
 
+/**
+ * When the holiday closures in `closed` and `dateNotes` were last read off
+ * each place's own page.
+ */
+export const CLOSED_DATES_CHECKED = '2026-12-23';
+
+/** Christmas Day and New Year's Day, as month-day keys. */
+const XMAS = '12-25';
+const NEW_YEAR = '01-01';
+
 const ALL = [0, 1, 2, 3, 4, 5, 6];
 const TUE_SAT = [2, 3, 4, 5, 6];
 const TUE_SUN = [0, 2, 3, 4, 5, 6];
@@ -35,6 +45,10 @@ export interface Visit {
   source: string;
   /** A short planning note shown with the stop. */
   note?: string;
+  /** Month-day dates ("12-25") it is closed every year, whatever the weekday. */
+  closed?: string[];
+  /** A note for one month-day date, shown in place of `note` that day. */
+  dateNotes?: Record<string, string>;
 }
 
 /** Keyed by things-to-do slug. */
@@ -73,6 +87,8 @@ export const VISITS: Record<string, Visit> = {
   'chamizal-national-memorial': {
     open: TUE_SAT, slot: 'any', hours: 1.5, kids: true, indoor: true,
     source: 'https://www.visitelpaso.com/places/chamizal-national-memorial',
+    // NPS compendium: the entire memorial is closed on Thanksgiving, Christmas and New Year's Day.
+    closed: [XMAS, NEW_YEAR],
   },
   'lincoln-park': {
     open: ALL, slot: 'any', hours: 0.75, kids: true, indoor: false,
@@ -82,14 +98,20 @@ export const VISITS: Record<string, Visit> = {
     open: WED_SUN, slot: 'morning', hours: 3, kids: true, indoor: false,
     source: 'https://www.elpasozoo.org/visit/plan-your-visit',
     note: 'Last admission is an hour before closing.',
+    // Closed Thanksgiving Day, Christmas Day and New Year's Day, per the zoo.
+    closed: [XMAS, NEW_YEAR],
   },
   'el-paso-museum-of-art': {
     open: WED_SUN, slot: 'any', hours: 1.5, kids: true, indoor: true,
-    source: 'https://epma.art',
+    source: 'https://epma.art/visit',
+    // Closed on all major holidays, per epma.art/visit.
+    closed: [XMAS, NEW_YEAR],
   },
   'el-paso-museum-of-history': {
     open: TUE_SUN, slot: 'any', hours: 1.5, kids: true, indoor: true,
     source: 'https://history.elpasotexas.gov/visit',
+    // Closed on City holidays; the city closes on Dec 25 and Jan 1.
+    closed: [XMAS, NEW_YEAR],
   },
   'mexican-american-cultural-center': {
     open: WED_SUN, slot: 'any', hours: 1, kids: true, indoor: true,
@@ -123,7 +145,9 @@ export const VISITS: Record<string, Visit> = {
   },
   'el-paso-museum-of-archaeology': {
     open: TUE_SAT, slot: 'any', hours: 1, kids: true, indoor: true,
-    source: 'https://epmarch.org',
+    source: 'https://epmarch.org/about/plan-your-visit',
+    // Closed on City holidays; the city closes on Dec 25 and Jan 1.
+    closed: [XMAS, NEW_YEAR],
   },
   'national-border-patrol-museum': {
     open: TUE_SAT, slot: 'any', hours: 1, kids: true, indoor: true,
@@ -137,6 +161,8 @@ export const VISITS: Record<string, Visit> = {
     open: ALL, slot: 'allday', hours: 8, kids: true, indoor: false,
     source: 'https://www.nps.gov/whsa/planyourvisit/hours.htm',
     note: 'Missile tests next door can close the park road for up to three hours. The park asks visitors to check its closure page the day before.',
+    // Open daily except Thanksgiving and Christmas Day, per nps.gov.
+    closed: [XMAS],
   },
   'mesilla-las-cruces': {
     open: ALL, slot: 'allday', hours: 5, kids: true, indoor: false,
@@ -145,6 +171,12 @@ export const VISITS: Record<string, Visit> = {
   'guadalupe-mountains': {
     open: ALL, slot: 'allday', hours: 9, kids: false, indoor: false,
     source: PUBLIC,
+    // NPS compendium: the park is open every day, but Pine Springs Visitor Center
+    // closes on Thanksgiving, Christmas Day and New Year's Day.
+    dateNotes: {
+      [XMAS]: 'The park and its trails are open today, but Pine Springs Visitor Center is closed, so bring everything you need.',
+      [NEW_YEAR]: 'The park and its trails are open today, but Pine Springs Visitor Center is closed, so bring everything you need.',
+    },
   },
 };
 
