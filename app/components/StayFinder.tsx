@@ -237,7 +237,7 @@ export default function StayFinder({
   const shownArea = areaOf(area);
 
   return (
-    <section id="finder" className="scroll-mt-24" aria-labelledby="finder-h">
+    <section id="finder" className="scroll-mt-32" aria-labelledby="finder-h">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="eyebrow">Stay finder</p>

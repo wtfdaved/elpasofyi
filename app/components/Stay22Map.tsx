@@ -14,7 +14,7 @@ export const STAY22_MAP_URL = MAP_ID ? `https://www.stay22.com/embed/${MAP_ID}` 
 export default function Stay22Map({ id = 'live-map', className = '' }: { id?: string; className?: string }) {
   if (!STAY22_MAP_URL) return null;
   return (
-    <section id={id} className={`scroll-mt-24 ${className}`} aria-labelledby={`${id}-h`}>
+    <section id={id} className={`scroll-mt-32 ${className}`} aria-labelledby={`${id}-h`}>
       <p className="eyebrow flex items-center gap-2">
         <MapIcon aria-hidden className="h-4 w-4" /> Live prices
       </p>

@@ -9,6 +9,7 @@ import {
   ExternalLink,
   Footprints,
   Home,
+  Map as MapIcon,
   MapPin as MapPinIcon,
   Navigation,
   Search,
@@ -21,6 +22,8 @@ import BookingBox from '../components/BookingBox';
 import { inline } from '../components/Prose';
 import StayFinder, { type FinderStay } from '../components/StayFinder';
 import Stay22Map from '../components/Stay22Map';
+import StayNav from '../components/StayNav';
+import AreaTabs, { AreaPanel } from '../components/AreaTabs';
 import { EXPEDIA_FOR_STAY, PARTNER_STAYS, partnerStay, type PartnerStay } from '../content/partner-stays';
 import { QUICK_PICKS, STAY_AREAS, stayFaqs, type StayArea } from '../content/stay-guide';
 import { AREA_SPOTS, FEATURES, FEATURE_LABEL, MAP_LANDMARKS } from '../content/stay-finder';
@@ -141,7 +144,7 @@ function StayFeature({ stay }: { stay: Stay }) {
   const stay22 = stay22For(stay);
   const Icon = stay.bookable === false ? Tent : BedDouble;
   return (
-    <article id={stay.slug} className={`stay-card ${SLIDE} flex scroll-mt-24 flex-col overflow-hidden rounded-xl2 border border-sand-line bg-white`}>
+    <article id={stay.slug} className={`stay-card ${SLIDE} flex scroll-mt-32 flex-col overflow-hidden rounded-xl2 border border-sand-line bg-white`}>
       {photo ? (
         <figure className="relative h-40 bg-sand-deep">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -245,7 +248,7 @@ function PartnerCard({ stay }: { stay: PartnerStay }) {
   const house = stay.kind === 'rental';
   const Icon = house ? Home : BedDouble;
   return (
-    <article id={stay.id} className={`stay-card ${SLIDE} flex scroll-mt-24 flex-col overflow-hidden rounded-xl2 border border-sand-line bg-white`}>
+    <article id={stay.id} className={`stay-card ${SLIDE} flex scroll-mt-32 flex-col overflow-hidden rounded-xl2 border border-sand-line bg-white`}>
       <div aria-hidden className={`flex h-14 items-center gap-2 px-5 ${house ? 'bg-teal-soft text-teal-deep' : 'bg-sand-deep text-ink-soft'}`}>
         <Icon className="h-5 w-5" />
         <span className="text-xs font-bold uppercase tracking-widest">{house ? 'Whole house' : 'Hotel'}</span>
@@ -366,84 +369,81 @@ export default function StayPage() {
       <PageHero
         eyebrow="Where to Stay"
         title="Where to stay in El Paso"
-        dek="El Paso is about 25 miles end to end, so where you sleep decides how much you drive. For a first visit, stay downtown: it is the one part of town you can see on foot. Tell us about your trip and we will show you the right part of town and the places we would book there."
+        dek="El Paso is about 25 miles end to end, so where you sleep decides how much you drive. For a first visit, stay downtown: it is the one part of town you can see on foot. Pick how you want to choose:"
       >
-        <a href="#finder" className="btn-primary px-6 py-3.5 text-base">
-          <Search className="h-4 w-4" /> Find my stay
-        </a>
-        <p className="mt-6 text-sm font-bold text-ink-soft">Or jump to a part of town:</p>
-        <nav aria-label="Parts of town" className="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
-          {STAY_AREAS.map((a) => (
-            <a key={a.id} href={`#${a.id}`} className="pill shrink-0 whitespace-nowrap bg-white/80 hover:border-teal hover:text-teal">
-              {a.name}
-            </a>
+        <ul className="grid gap-3 sm:grid-cols-3">
+          {[
+            { href: '#finder', Icon: Search, t: 'Find my stay', d: 'Answer a few quick questions and we match the part of town and the places.' },
+            { href: '#live-map', Icon: MapIcon, t: 'See live prices', d: 'Every place in town on one map, with prices for your dates.' },
+            { href: '#areas', Icon: MapPinIcon, t: 'Browse by part of town', d: 'Six areas compared, with every place we would book in each.' },
+          ].map(({ href, Icon, t, d }) => (
+            <li key={href}>
+              <a href={href} className="group flex h-full gap-3 rounded-xl2 border border-sand-line bg-white/90 p-4 hover:border-teal">
+                <Icon aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-sun" />
+                <span>
+                  <span className="flex items-center gap-1 font-extrabold text-ink group-hover:text-teal">
+                    {t} <ArrowRight aria-hidden className="h-4 w-4" />
+                  </span>
+                  <span className="mt-0.5 block text-sm leading-snug text-ink-soft">{d}</span>
+                </span>
+              </a>
+            </li>
           ))}
-          <a href="#rentals" className="pill shrink-0 whitespace-nowrap bg-white/80 hover:border-teal hover:text-teal">
-            Houses for groups
-          </a>
-          <a href="#live-map" className="pill shrink-0 whitespace-nowrap bg-white/80 hover:border-teal hover:text-teal">
-            Live price map
-          </a>
-          <a href="#questions" className="pill shrink-0 whitespace-nowrap bg-white/80 hover:border-teal hover:text-teal">
-            Questions
-          </a>
-        </nav>
+        </ul>
       </PageHero>
 
+      <StayNav
+        items={[
+          { id: 'picks', label: 'Our picks' },
+          { id: 'finder', label: 'Find my stay' },
+          { id: 'live-map', label: 'Live prices' },
+          { id: 'areas', label: 'Parts of town' },
+          { id: 'rentals', label: 'Houses for groups' },
+          { id: 'questions', label: 'Questions' },
+        ]}
+      />
+
       <div className="container-custom py-12 sm:py-14">
-        <StayFinder stays={finderStays} areas={finderAreas} spots={spots} landmarks={landmarks} note={BOOKING_NOTE} />
+        {/* The short answer first, for readers in a hurry */}
+        <section id="picks" className="scroll-mt-32" aria-labelledby="picks-h">
+          <p className="eyebrow">In a hurry?</p>
+          <h2 id="picks-h" className="mt-2 text-2xl sm:text-3xl">
+            The short answer: our pick for every kind of trip
+          </h2>
+          <ul className="-mx-5 mt-5 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3">
+            {QUICK_PICKS.map((p) => (
+              <li key={p.label} className="w-[78%] shrink-0 snap-start sm:w-auto">
+                <a href={p.href} className="group flex h-full items-center gap-3 rounded-xl2 border border-sand-line bg-white px-4 py-3.5 hover:border-teal">
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[0.7rem] font-bold uppercase tracking-widest text-sun">{p.label}</span>
+                    <span className="block font-extrabold text-ink group-hover:text-teal">{p.name}</span>
+                    <span className="block text-sm leading-snug text-ink-soft">{p.line}</span>
+                  </span>
+                  <ArrowRight aria-hidden className="h-4 w-4 shrink-0 text-ink-faint group-hover:text-teal" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <div className="mt-16 border-t border-sand-line pt-12">
+          <StayFinder stays={finderStays} areas={finderAreas} spots={spots} landmarks={landmarks} note={BOOKING_NOTE} />
+        </div>
 
         {/* Live prices for every stay in town, from our Stay22 account */}
         <Stay22Map className="mt-16 border-t border-sand-line pt-12" />
 
-        {/* The short answer, and the areas side by side */}
-        <section className="mt-16 grid gap-8 border-t border-sand-line pt-12 lg:grid-cols-2" aria-labelledby="picks">
-          <div>
-            <h2 id="picks" className="text-2xl sm:text-3xl">
-              The short answer: our pick for every kind of trip
-            </h2>
-            <ul className="mt-5 divide-y divide-sand-line rounded-xl2 border border-sand-line bg-white">
-              {QUICK_PICKS.map((p) => (
-                <li key={p.label}>
-                  <a href={p.href} className="group flex items-center gap-4 px-5 py-3.5 hover:bg-sand">
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[0.7rem] font-bold uppercase tracking-widest text-sun">{p.label}</span>
-                      <span className="block font-extrabold text-ink group-hover:text-teal">{p.name}</span>
-                      <span className="block text-sm leading-snug text-ink-soft">{p.line}</span>
-                    </span>
-                    <ArrowRight aria-hidden className="h-4 w-4 shrink-0 text-ink-faint group-hover:text-teal" />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <h2 id="areas" className="text-2xl sm:text-3xl">
-              The best areas to stay in El Paso, compared
-            </h2>
-            <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-              {STAY_AREAS.map((a) => (
-                <li key={a.id}>
-                  <a href={`#${a.id}`} className="group flex h-full flex-col rounded-xl2 border border-sand-line bg-white p-4 hover:border-teal">
-                    <span className="flex items-baseline justify-between gap-2">
-                      <span className="font-extrabold text-ink group-hover:text-teal">{a.name}</span>
-                      <span className="text-xs font-bold text-ink-faint">{countFor(a)} {countFor(a) === 1 ? 'place' : 'places'}</span>
-                    </span>
-                    <span className="mt-1 text-sm text-ink-soft">
-                      <span className="font-bold text-ink">Best for:</span> {a.bestFor}
-                    </span>
-                    <span className="mt-0.5 text-sm text-ink-soft">
-                      <span className="font-bold text-ink">Getting around:</span> {a.around}
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <p className="mt-16 max-w-prose text-xs leading-relaxed text-ink-faint">{BOOKING_NOTE}</p>
-
+        {/* The parts of town, compared, then one at a time */}
+        <section id="areas" className="mt-16 scroll-mt-32 border-t border-sand-line pt-12" aria-labelledby="areas-h">
+          <p className="eyebrow">Browse by part of town</p>
+          <h2 id="areas-h" className="mt-2 text-2xl sm:text-3xl">
+            The best areas to stay in El Paso, compared
+          </h2>
+          <p className="mt-2 max-w-2xl text-ink-soft">Pick a part of town to see what it is like and every place we would book there.</p>
+          <p className="mt-3 max-w-prose text-xs leading-relaxed text-ink-faint">{BOOKING_NOTE}</p>
+          <AreaTabs
+            areas={STAY_AREAS.map((a) => ({ id: a.id, name: a.name, count: countFor(a), bestFor: a.bestFor, around: a.around }))}
+          >
         {/* One section per part of town, with its stays in a swipeable row */}
         {STAY_AREAS.map((area, n) => {
           const featured = featuredFor(area);
@@ -451,7 +451,7 @@ export default function StayPage() {
           const houses = partnersFor(area, 'rental');
           const count = featured.length + hotels.length + houses.length;
           return (
-            <section key={area.id} id={area.id} className="mt-12 scroll-mt-24 border-t border-sand-line pt-10" aria-labelledby={`${area.id}-h`}>
+            <AreaPanel key={area.id} id={area.id} className="mt-6 rounded-xl2 border border-sand-line bg-white/50 p-5 sm:p-8">
               <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
                 <div>
                   <p className="eyebrow">
@@ -521,12 +521,14 @@ export default function StayPage() {
                   cheapest of our downtown picks, $$$ the most.
                 </p>
               )}
-            </section>
+            </AreaPanel>
           );
         })}
+          </AreaTabs>
+        </section>
 
         {/* Houses compared */}
-        <section id="rentals" className="mt-16 scroll-mt-24 border-t border-sand-line pt-12" aria-labelledby="rentals-h">
+        <section id="rentals" className="mt-16 scroll-mt-32 border-t border-sand-line pt-12" aria-labelledby="rentals-h">
           <h2 id="rentals-h" className="text-2xl sm:text-3xl">
             Vacation rentals in El Paso for families and groups
           </h2>
@@ -577,7 +579,7 @@ export default function StayPage() {
         </section>
 
         {/* FAQ */}
-        <section id="questions" className="mt-16 scroll-mt-24" aria-labelledby="questions-h">
+        <section id="questions" className="mt-16 scroll-mt-32" aria-labelledby="questions-h">
           <h2 id="questions-h" className="text-2xl sm:text-3xl">
             Questions about where to stay in El Paso
           </h2>
