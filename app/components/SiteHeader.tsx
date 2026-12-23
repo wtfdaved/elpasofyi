@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
 import { HEADER_NAV, NAV } from '../content/site';
 import TripLink from './TripLink';
+import WeatherChip from './WeatherChip';
 
 export default function SiteHeader() {
   const [open, setOpen] = useState(false);
@@ -20,8 +21,8 @@ export default function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-sand-line bg-sand/95 backdrop-blur">
-      <div className="container-custom flex h-16 items-center justify-between gap-6">
-        <Link href="/" className="flex items-center gap-2 text-xl font-extrabold tracking-tight text-ink">
+      <div className="container-custom flex h-16 items-center justify-between gap-3 sm:gap-6">
+        <Link href="/" className="flex items-center gap-2 text-lg font-extrabold tracking-tight text-ink sm:text-xl">
           <span aria-hidden className="inline-block h-7 w-7 rounded-lg bg-sun" />
           elpaso.fyi
         </Link>
@@ -41,6 +42,7 @@ export default function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <WeatherChip />
           <TripLink />
 
         <button

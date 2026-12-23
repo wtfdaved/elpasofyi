@@ -69,6 +69,7 @@ export const NAV: { label: string; href: string; blurb: string }[] = [
   { label: 'Guides', href: '/guides', blurb: 'Itineraries, plus basics for new arrivals' },
   { label: 'Neighborhoods', href: '/neighborhoods', blurb: 'Block by block' },
   { label: 'Map', href: '/map', blurb: 'Every listing with an address, pinned' },
+  { label: 'Weather', href: '/weather', blurb: 'This week, and the best time to visit' },
 ];
 
 /** The short list in the desktop header; everything in NAV is still in the menu and footer. */
