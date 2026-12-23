@@ -135,7 +135,9 @@ gtag('config', '${GA_ID}');`}
           <Script id="stay22-lma" strategy="afterInteractive">
             {`(function (s, t, a, y, twenty, two) {
   s.Stay22 = s.Stay22 || {};
-  s.Stay22.params = { lmaID: '${LMA_ID}' };
+  // Leave our own Expedia and Vrbo creator links alone: LMA re-wrapped them,
+  // which broke every Vrbo link (404) and swapped out our affiliate tracking.
+  s.Stay22.params = { lmaID: '${LMA_ID}', excludes: ['expedia', 'vrbo'] };
   twenty = t.createElement(a);
   two = t.getElementsByTagName(a)[0];
   twenty.async = 1;
