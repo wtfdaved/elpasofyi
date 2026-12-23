@@ -3,7 +3,7 @@ import SaveButton from '../../components/SaveButton';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ExternalLink, Map, MapPin } from 'lucide-react';
-import { CATEGORY_LABELS, PLACES, PLACES_VERIFIED, getPlace } from '../../content/places';
+import { CATEGORY_LABELS, MEAL_LABELS, PERK_LABELS, PLACES, checkedOn, getPlace } from '../../content/places';
 import { SITE } from '../../content/site';
 import { longDate, mapsUrl, prettyHost } from '../../lib/links';
 
@@ -46,8 +46,8 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
     address: {
       '@type': 'PostalAddress',
       streetAddress: place.address,
-      addressLocality: 'El Paso',
-      addressRegion: 'TX',
+      addressLocality: place.city ?? 'El Paso',
+      addressRegion: place.zone === 'New Mexico' ? 'NM' : 'TX',
       addressCountry: 'US',
     },
   };
@@ -108,7 +108,7 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
               </p>
               <div className="mt-4 flex flex-col gap-2">
                 <a
-                  href={mapsUrl(place.name, place.address)}
+                  href={mapsUrl(place.name, place.address, place.city)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 text-sm font-semibold text-sun hover:text-sun-deep"
@@ -134,6 +134,22 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
                 <p className="mt-2 text-sm leading-relaxed text-ink-soft">{place.note}</p>
               </div>
             )}
+            {(place.meals.length > 0 || (place.perks?.length ?? 0) > 0) && (
+              <div className="card p-6">
+                <p className="font-bold text-[0.7rem] uppercase tracking-[0.22em] text-ink-faint">Good for</p>
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {place.meals.map((m) => (
+                    <li key={m} className="chip">{MEAL_LABELS[m]}</li>
+                  ))}
+                  {place.perks?.map((x) => (
+                    <li key={x} className="chip">{PERK_LABELS[x]}</li>
+                  ))}
+                </ul>
+                <Link href="/eat#picker" className="mt-4 inline-block text-sm font-semibold text-sun hover:text-sun-deep">
+                  Can’t decide? Let us pick for you →
+                </Link>
+              </div>
+            )}
             <div className="card p-6">
               <p className="font-bold text-[0.7rem] uppercase tracking-[0.22em] text-ink-faint">Tags</p>
               <div className="mt-3 flex flex-wrap gap-2">
@@ -145,7 +161,7 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
             <div className="card p-6">
               <p className="font-bold text-[0.7rem] uppercase tracking-[0.22em] text-ink-faint">Before you go</p>
               <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-                Checked {longDate(PLACES_VERIFIED)}. We do not publish hours or prices — they change,
+                Checked {longDate(checkedOn(place))}. We do not publish hours or prices — they change,
                 and a wrong hour wastes your drive. Something here out of date?{' '}
                 <a href={`mailto:${SITE.email}`} className="text-sun underline underline-offset-4">
                   Tell us

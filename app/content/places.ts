@@ -12,17 +12,41 @@
  * have closed or moved, it comes off this list and goes into changes.ts.
  */
 
+import { LOCAL_PLACES, LOCAL_PLACES_VERIFIED } from './places-local';
+
 export const PLACES_VERIFIED = '2026-12-19';
 
 export type PlaceCategory =
   | 'tex-mex'
   | 'tacos'
+  | 'seafood'
   | 'sit-down'
+  | 'bbq'
+  | 'breakfast'
+  | 'pizza'
+  | 'asian'
+  | 'world'
+  | 'burgers'
   | 'bar'
   | 'brewery'
   | 'coffee'
   | 'bakery'
-  | 'bbq';
+  | 'sweets';
+
+/**
+ * When a place serves food, read off its own hours on the date it was checked.
+ * `late` means it is open until midnight or later on at least some nights.
+ * These only steer the "what should I eat?" picker. The site still never
+ * prints hours as fact.
+ */
+export type Meal = 'breakfast' | 'lunch' | 'dinner' | 'late';
+
+/**
+ * What a place's own listing shows: `veg` a real choice of vegetarian dishes,
+ * `kids` a kids' menu or high chairs, `patio` outdoor seating,
+ * `cash` cash only, `takeout` no seats to eat in.
+ */
+export type Perk = 'veg' | 'kids' | 'patio' | 'cash' | 'takeout';
 
 export type Zone =
   | 'Downtown'
@@ -47,6 +71,13 @@ export interface Place {
   zone: Zone;
   price: '$' | '$$' | '$$$';
   address?: string;
+  /** The town, when the address is not in the city of El Paso. */
+  city?: string;
+  /** When it serves food. Empty for a bar with no kitchen of its own. */
+  meals: Meal[];
+  perks?: Perk[];
+  /** A bar or brewery with no kitchen of its own: listed, but never picked for a meal. */
+  drinksOnly?: boolean;
   website?: string;
   /** One line, the elevator pitch. */
   blurb: string;
@@ -62,15 +93,22 @@ export interface Place {
 export const CATEGORY_LABELS: Record<PlaceCategory, string> = {
   'tex-mex': 'Tex-Mex & Mexican',
   tacos: 'Tacos',
+  seafood: 'Mariscos & Seafood',
   'sit-down': 'Sit-Down',
+  bbq: 'Barbecue & Steak',
+  breakfast: 'Breakfast & Brunch',
+  pizza: 'Pizza & Italian',
+  asian: 'Asian',
+  world: 'Mediterranean & World',
+  burgers: 'Burgers & Sandwiches',
   bar: 'Bars',
   brewery: 'Breweries',
   coffee: 'Coffee',
   bakery: 'Bakeries',
-  bbq: 'Barbecue & Steak',
+  sweets: 'Sweets & Paletas',
 };
 
-export const PLACES: Place[] = [
+const CORE_PLACES: Place[] = [
   // ---------------------------------------------------------- Tex-Mex
   {
     slug: 'l-and-j-cafe',
@@ -80,6 +118,8 @@ export const PLACES: Place[] = [
     area: 'Central, next to Concordia Cemetery',
     zone: 'Central',
     price: '$$',
+    meals: ['breakfast', 'lunch', 'dinner'],
+    perks: ['veg', 'kids'],
     address: '3622 E Missouri Ave',
     website: 'https://www.landjcafe.com',
     blurb:
@@ -102,6 +142,7 @@ export const PLACES: Place[] = [
     area: 'Central, Piedras St',
     zone: 'Central',
     price: '$$',
+    meals: ['lunch', 'dinner'],
     address: '2719 N Piedras St',
     website: 'https://kikisrestaurant.com',
     blurb:
@@ -122,6 +163,8 @@ export const PLACES: Place[] = [
     area: 'Multiple locations — Zaragoza, Gateway West, N Mesa',
     zone: 'Citywide',
     price: '$$',
+    meals: ['breakfast', 'lunch', 'dinner'],
+    perks: ['kids', 'patio'],
     address: '1451 N Zaragoza Rd (and other locations)',
     blurb:
       'Carnitas by the pound since 1986, from a family operation that grew into several rooms across the city without losing the plot.',
@@ -140,6 +183,8 @@ export const PLACES: Place[] = [
     area: 'East Side, Gateway Blvd',
     zone: 'East Side',
     price: '$$',
+    meals: ['breakfast', 'lunch', 'dinner'],
+    perks: ['kids'],
     address: '8050 Gateway Blvd E',
     blurb: 'A long-running border Mexican kitchen with Juárez lineage and a menu that does not chase trends.',
     why: ['Decades-deep recipes, served in a room built for big tables.', 'Fair prices for the size of the plates.'],
@@ -153,6 +198,8 @@ export const PLACES: Place[] = [
     area: 'West Side, N Mesa St',
     zone: 'West Side',
     price: '$',
+    meals: ['breakfast', 'lunch', 'dinner'],
+    perks: ['kids'],
     address: '4119 N Mesa St',
     blurb: 'Breakfast burritos, machaca, and huevos rancheros for the West Side before-work crowd.',
     why: [
@@ -171,6 +218,8 @@ export const PLACES: Place[] = [
     address: '2000 Texas Ave',
     zone: 'Central',
     price: '$',
+    meals: ['breakfast', 'lunch'],
+    perks: ['veg', 'kids'],
     blurb:
       'A restaurant run as part of a women workers’ organization in south-central El Paso, serving interior Mexican cooking with on-the-job training attached.',
     why: [
@@ -190,6 +239,8 @@ export const PLACES: Place[] = [
     area: 'Multiple locations across the city',
     zone: 'Citywide',
     price: '$',
+    meals: ['lunch', 'dinner'],
+    perks: ['kids', 'cash'],
     blurb:
       'Rolled tacos swimming in thin tomato broth under a snowdrift of shredded cheese. There is nothing else like it anywhere.',
     why: [
@@ -210,6 +261,8 @@ export const PLACES: Place[] = [
     area: 'Horizon City, Eastlake Blvd',
     zone: 'East Side',
     price: '$$$',
+    meals: ['dinner'],
+    perks: ['veg'],
     address: '13500 Eastlake Blvd',
     website: 'https://www.elemirestaurant.com',
     blurb:
@@ -233,6 +286,8 @@ export const PLACES: Place[] = [
     area: 'Far West Side, Paseo del Norte',
     zone: 'West Side',
     price: '$$',
+    meals: ['lunch', 'dinner'],
+    perks: ['patio'],
     address: '7729 Paseo del Norte',
     blurb: 'The Marentes family’s West Side taquería — the same obsessive house masa, in a faster, cheaper format.',
     why: [
@@ -249,6 +304,8 @@ export const PLACES: Place[] = [
     area: 'Central, Montana Ave',
     zone: 'Central',
     price: '$',
+    meals: ['lunch', 'dinner'],
+    perks: ['veg', 'patio'],
     address: '311 Montana Ave',
     blurb:
       'A contemporary taquería that lands on statewide best-of lists — Texas Monthly put it at No. 6 among the 50 best taco restaurants in Texas.',
@@ -266,6 +323,8 @@ export const PLACES: Place[] = [
     area: 'Far East, Radiance Rd',
     zone: 'East Side',
     price: '$$',
+    meals: ['lunch'],
+    perks: ['kids'],
     address: '12150 Radiance Rd',
     website: 'https://www.elbotaneromariscos.com',
     blurb: 'Ceviche tacos and border-style seafood that earned an honorable mention on Texas Monthly’s statewide taco list.',
@@ -284,6 +343,7 @@ export const PLACES: Place[] = [
     area: 'West Side, N Mesa St',
     zone: 'West Side',
     price: '$',
+    meals: ['lunch', 'dinner', 'late'],
     address: '4131 N Mesa St',
     blurb: 'A straightforward Mesa Street taquería that the neighborhood keeps to itself.',
     why: ['Cheap, quick, and right in the middle of the West Side’s restaurant strip.'],
@@ -297,6 +357,8 @@ export const PLACES: Place[] = [
     area: 'Multiple locations',
     zone: 'Citywide',
     price: '$',
+    meals: ['lunch', 'dinner'],
+    perks: ['kids'],
     blurb: 'Grilled meat by the taco, then the salsa bar does the rest — a Juárez import that El Paso adopted whole.',
     why: [
       'The salsa bar is the real menu: guacamole, charro beans, grilled onions, half a dozen salsas.',
@@ -315,6 +377,8 @@ export const PLACES: Place[] = [
     area: 'Downtown',
     zone: 'Downtown',
     price: '$$$',
+    meals: ['lunch', 'dinner', 'late'],
+    perks: ['patio'],
     address: '109 N Oregon St',
     website: 'https://cafecentral.com',
     blurb:
@@ -335,6 +399,8 @@ export const PLACES: Place[] = [
     area: 'Downtown, in the historic Mills Building',
     zone: 'Downtown',
     price: '$$$',
+    meals: ['lunch', 'dinner'],
+    perks: ['veg', 'kids', 'patio'],
     address: '303 N Oregon St',
     website: 'https://anson11.com',
     blurb:
@@ -353,6 +419,7 @@ export const PLACES: Place[] = [
     area: 'Downtown',
     zone: 'Downtown',
     price: '$$',
+    meals: ['dinner'],
     website: 'https://oaknantler.com',
     blurb: 'An American tavern rooted in Southern cooking — comfort food, rustic technique, and a real cocktail list.',
     why: [
@@ -369,6 +436,8 @@ export const PLACES: Place[] = [
     area: 'Downtown, Stanton St',
     zone: 'Downtown',
     price: '$$',
+    meals: ['breakfast', 'lunch', 'dinner'],
+    perks: ['veg'],
     address: '210 N Stanton St',
     blurb: 'Mezze plates and steak bowls downtown, with a brunch that fills the room on weekends.',
     why: [
@@ -385,6 +454,8 @@ export const PLACES: Place[] = [
     area: 'Downtown, Hunt Plaza at WestStar Tower',
     zone: 'Downtown',
     price: '$$$',
+    meals: ['lunch', 'dinner'],
+    perks: ['veg', 'patio'],
     address: '601 N Mesa St, Ste 120',
     blurb: 'Sushi, teppan and a chef’s table at the base of the tallest building in the city.',
     why: [
@@ -398,9 +469,12 @@ export const PLACES: Place[] = [
     name: 'Amar',
     category: 'sit-down',
     kind: 'Peruvian',
-    area: 'El Paso',
-    zone: 'Citywide',
+    area: 'Kern Place, N Mesa St',
+    zone: 'West Side',
     price: '$$',
+    address: '3100 N Mesa St',
+    meals: ['breakfast', 'lunch', 'dinner'],
+    perks: ['veg', 'patio'],
     blurb: 'Peruvian cooking — lomo saltado, ceviche, aji — in a city that does not have much of it.',
     why: [
       'Consistently near the top of local best-restaurant lists.',
@@ -417,6 +491,8 @@ export const PLACES: Place[] = [
     area: 'Airway Blvd, near the airport',
     zone: 'East Side',
     price: '$$$',
+    meals: ['lunch', 'dinner'],
+    perks: ['kids'],
     address: '1135 Airway Blvd, Ste 7B',
     website: 'https://westtexaschophouse.com',
     blurb: 'Dry- and wet-aged steaks butchered in house, plus burgers and desserts made on site.',
@@ -434,6 +510,8 @@ export const PLACES: Place[] = [
     area: 'West Side, Resler Dr',
     zone: 'West Side',
     price: '$$',
+    meals: ['breakfast', 'lunch', 'dinner'],
+    perks: ['kids', 'patio'],
     address: '631 N Resler Dr, Bldg B',
     blurb: 'A West Side scratch kitchen with a cocktail bar attached and a patio people camp out on.',
     why: ['Reliable for a group that cannot agree.', 'Far enough west to be a neighborhood spot, good enough to drive to.'],
@@ -447,6 +525,8 @@ export const PLACES: Place[] = [
     area: 'West Side, Redd Rd',
     zone: 'West Side',
     price: '$$',
+    meals: ['breakfast', 'lunch', 'dinner'],
+    perks: ['veg', 'patio'],
     address: '910 E Redd Rd',
     blurb: 'The West Side brunch standby — scratch kitchen, bright room, long Sunday lines.',
     why: [
@@ -464,6 +544,8 @@ export const PLACES: Place[] = [
     area: 'Kern Place and other locations',
     zone: 'West Side',
     price: '$$',
+    meals: ['breakfast', 'lunch', 'dinner'],
+    perks: ['kids', 'patio'],
     blurb: 'Pancakes the size of a hubcap, burgers, and the Cincinnati-district patio that started it all.',
     why: [
       'The default answer when a group cannot decide.',
@@ -480,6 +562,8 @@ export const PLACES: Place[] = [
     area: 'Sunland Park, New Mexico',
     zone: 'New Mexico',
     price: '$$',
+    meals: ['breakfast', 'dinner'],
+    perks: ['veg', 'patio'],
     address: '1 Ardovino Dr, Sunland Park, NM',
     website: 'https://ardovinos.com',
     blurb: 'A desert compound just over the New Mexico line: restaurant, patio, and the Saturday farmers market.',
@@ -502,6 +586,8 @@ export const PLACES: Place[] = [
     area: 'Fabens, about 30 miles east',
     zone: 'Out of town',
     price: '$$$',
+    meals: ['lunch', 'dinner'],
+    perks: ['kids', 'patio'],
     website: 'https://cattlemanssteakhouse.com',
     blurb:
       'A steakhouse on a working ranch out past the county line, with a movie-set desert and a sunset that does half the work.',
@@ -523,6 +609,8 @@ export const PLACES: Place[] = [
     area: 'Sunland Park Dr, at the NM line',
     zone: 'West Side',
     price: '$$',
+    meals: ['lunch', 'dinner'],
+    perks: ['kids', 'patio'],
     address: '1222 Sunland Park Dr',
     blurb: 'Big Texas barbecue served family-style, right where the state line is.',
     why: [
@@ -536,9 +624,12 @@ export const PLACES: Place[] = [
     name: 'Desert Oak Barbecue',
     category: 'bbq',
     kind: 'Central Texas barbecue',
-    area: 'El Paso',
-    zone: 'Citywide',
+    area: 'East Side, Gateway Blvd W',
+    zone: 'East Side',
     price: '$$',
+    address: '11411 Gateway Blvd W',
+    meals: ['lunch', 'dinner'],
+    perks: ['kids', 'patio'],
     blurb: 'Central Texas-style smoke — brisket by the pound, sold until it runs out.',
     why: ['Proof El Paso can do a proper brisket, not just a plate lunch.', 'Small operation, so the quality stays where they want it.'],
     note: 'They sell until they sell out. Going late is a gamble.',
@@ -553,6 +644,7 @@ export const PLACES: Place[] = [
     area: 'Downtown, on San Jacinto Plaza',
     zone: 'Downtown',
     price: '$$',
+    meals: ['lunch', 'dinner'],
     address: '110 E Mills Ave',
     website: 'https://kresselpaso.com',
     blurb: 'A food hall inside the restored 1938 Kress building on San Jacinto Plaza: eight local food counters, a diner, a soda fountain and the Alligator Bar.',
@@ -575,6 +667,7 @@ export const PLACES: Place[] = [
     area: 'Downtown, San Antonio Ave',
     zone: 'Downtown',
     price: '$$',
+    meals: ['dinner', 'late'],
     address: '420 E San Antonio Ave',
     website: 'https://www.thegarrisonep.com',
     blurb:
@@ -593,6 +686,8 @@ export const PLACES: Place[] = [
     area: 'Union Plaza, Downtown',
     zone: 'Downtown',
     price: '$$',
+    meals: ['dinner', 'late'],
+    perks: ['veg', 'patio'],
     address: '115 Durango St',
     website: 'https://www.thetikiroomep.com',
     blurb:
@@ -611,6 +706,8 @@ export const PLACES: Place[] = [
     area: 'Downtown, San Antonio Ave',
     zone: 'Downtown',
     price: '$$',
+    meals: [],
+    drinksOnly: true,
     address: '412 E San Antonio Ave',
     blurb: 'A dim downtown lounge that keeps going well after the restaurants have turned the lights up.',
     why: ['The late end of a downtown night, on the same block as The Garrison and The Tap.'],
@@ -624,6 +721,8 @@ export const PLACES: Place[] = [
     area: 'Downtown',
     zone: 'Downtown',
     price: '$$',
+    meals: [],
+    drinksOnly: true,
     website: 'https://berkeleylounge.com',
     blurb: 'A specialty cocktail lounge downtown — quiet, deliberate, and not trying to be a club.',
     why: ['Built for conversation, which the Cincinnati strip is not.'],
@@ -637,6 +736,7 @@ export const PLACES: Place[] = [
     area: 'Downtown, San Antonio Ave',
     zone: 'Downtown',
     price: '$',
+    meals: ['breakfast', 'lunch', 'dinner', 'late'],
     address: '408 E San Antonio Ave',
     blurb: 'Dark, cheap, and honest — the downtown dive that outlasted every concept bar around it.',
     why: [
@@ -653,6 +753,7 @@ export const PLACES: Place[] = [
     area: 'Upper Valley, Doniphan Dr',
     zone: 'West Side',
     price: '$',
+    meals: ['lunch', 'dinner', 'late'],
     address: '3454 Doniphan Dr',
     blurb:
       'The cantina behind the Marty Robbins song, still standing on Doniphan with the memorabilia on the walls and live music on Saturday nights.',
@@ -672,6 +773,9 @@ export const PLACES: Place[] = [
     area: 'West Side, N Mesa St',
     zone: 'West Side',
     price: '$',
+    meals: [],
+    perks: ['patio'],
+    drinksOnly: true,
     address: '4012 N Mesa St',
     blurb: 'A low-lit neighborhood bar on Mesa with a big patio and a straight-on view of the Franklins.',
     why: ['The unofficial living room of a certain slice of El Paso.', 'Patio, good jukebox energy, no cover, no fuss.'],
@@ -685,6 +789,8 @@ export const PLACES: Place[] = [
     area: 'West Side, N Mesa St',
     zone: 'West Side',
     price: '$$',
+    meals: ['breakfast', 'dinner', 'late'],
+    perks: ['veg', 'patio'],
     address: '4141 N Mesa St',
     website: 'https://thehoppymonk.com/elpaso/',
     blurb:
@@ -702,17 +808,18 @@ export const PLACES: Place[] = [
     name: 'DeadBeach Brewery',
     category: 'brewery',
     kind: 'Brewery & taproom',
-    area: 'Union Plaza, Downtown (brewery on Durazno Ave)',
-    zone: 'Downtown',
+    area: 'Central, Durazno Ave',
+    zone: 'Central',
     price: '$',
-    address: '406 S Durango St',
+    meals: ['lunch', 'dinner'],
+    address: '3200 Durazno Ave',
     website: 'https://www.deadbeach.com',
-    blurb: 'Downtown’s brewery anchor, with a taproom that fills up before and after ballgames.',
+    blurb: 'El Paso’s own brewery and gastropub, in a big room on Durazno Ave a short drive east of downtown, with a full kitchen behind the taps.',
     why: [
-      'Walking distance from Southwest University Park.',
       'Local beer with local names, poured by people who will explain them.',
+      'It works as a restaurant too, so the people who do not drink beer still eat well.',
     ],
-    tags: ['brewery', 'downtown', 'ballpark'],
+    tags: ['brewery', 'gastropub', 'groups'],
   },
   {
     slug: 'blazing-tree-brewery',
@@ -722,6 +829,8 @@ export const PLACES: Place[] = [
     area: 'East Side, Montwood Dr',
     zone: 'East Side',
     price: '$',
+    meals: [],
+    drinksOnly: true,
     address: '11380 Montwood Dr, Ste B-7',
     blurb: 'A small East Side taproom doing its own beer, in a part of town that had nowhere to drink it.',
     why: ['The East Side’s own brewery, which matters when most of the city lives out here.'],
@@ -736,6 +845,8 @@ export const PLACES: Place[] = [
     area: 'West Side, Resler Dr',
     zone: 'West Side',
     price: '$$',
+    meals: ['lunch', 'dinner'],
+    perks: ['veg', 'kids', 'patio'],
     address: '1620 N Resler Dr',
     website: 'https://aurellias.com',
     blurb: 'A brewery, scratch kitchen, cocktail bar and bottle shop under one roof on the West Side.',
@@ -754,6 +865,9 @@ export const PLACES: Place[] = [
     area: 'Central, Rosa Ave',
     zone: 'Central',
     price: '$',
+    meals: [],
+    perks: ['patio'],
+    drinksOnly: true,
     address: '3900 Rosa Ave',
     blurb: 'A newer brewery in a 1930s building, next door to where El Paso’s first brewery once stood.',
     why: [
@@ -770,6 +884,7 @@ export const PLACES: Place[] = [
     area: 'East Side, Pellicano Dr',
     zone: 'East Side',
     price: '$',
+    meals: ['dinner'],
     address: '11135 Pellicano Dr',
     website: 'https://www.mountainstarbrewingcompany.com',
     blurb: 'An East Side craft brewery with a long tap list and a patio where dogs are welcome.',
@@ -791,6 +906,8 @@ export const PLACES: Place[] = [
     area: 'Kern Place, N Mesa St',
     zone: 'West Side',
     price: '$',
+    meals: ['breakfast', 'lunch', 'dinner'],
+    perks: ['patio'],
     address: '2231 N Mesa St',
     blurb: 'A converted house near UTEP with porch seating and a permanent population of students and laptop workers.',
     why: ['The closest thing the city has to a campus-adjacent third place.', 'Porch in the morning, shade in the afternoon.'],
@@ -804,6 +921,8 @@ export const PLACES: Place[] = [
     area: 'Sunset Heights, Oregon St',
     zone: 'Central',
     price: '$',
+    meals: ['breakfast', 'lunch'],
+    perks: ['veg', 'patio'],
     address: '1201 Oregon St',
     website: 'https://savagegoods.com',
     blurb:
@@ -822,6 +941,8 @@ export const PLACES: Place[] = [
     area: 'West Side, N Mesa St',
     zone: 'West Side',
     price: '$',
+    meals: ['breakfast', 'lunch'],
+    perks: ['veg', 'patio'],
     address: '4111 N Mesa St, Ste 1',
     blurb: 'A specialty roaster founded in 2012 that roasts, in its own words, for the border between Mexico and the US.',
     why: [
@@ -838,6 +959,8 @@ export const PLACES: Place[] = [
     area: 'Upper Valley, Sunset Rd, plus Montana Ave and Montecillo',
     zone: 'West Side',
     price: '$',
+    meals: ['breakfast', 'lunch'],
+    perks: ['patio'],
     address: '145 E Sunset Rd (and other locations)',
     website: 'https://2tencoffeeroasters.com',
     blurb: 'A local roaster with several cafés, working in seasonal roasts.',
@@ -855,6 +978,7 @@ export const PLACES: Place[] = [
     area: 'Downtown, across from San Jacinto Plaza',
     zone: 'Downtown',
     price: '$',
+    meals: ['breakfast', 'lunch', 'dinner'],
     address: '401 N Mesa St',
     blurb: 'Coffee and pastries served out of two stacked shipping containers, across from San Jacinto Plaza.',
     why: [
@@ -871,6 +995,8 @@ export const PLACES: Place[] = [
     area: 'Texas Ave, with express counters downtown',
     zone: 'Central',
     price: '$',
+    meals: ['breakfast', 'lunch'],
+    perks: ['veg'],
     address: '1125 Texas Ave',
     website: 'https://www.saltandhoneyep.com',
     blurb: 'Pastry, breakfast and lunch out of a bright room on Texas Ave, plus quick counters downtown.',
@@ -888,6 +1014,8 @@ export const PLACES: Place[] = [
     area: 'Segundo Barrio',
     zone: 'Central',
     price: '$',
+    meals: ['breakfast', 'lunch'],
+    perks: ['takeout'],
     address: '901 S Park St',
     blurb:
       'Grab a tray and tongs and walk the racks — conchas, empanadas and marranitos at prices that have not caught up to the rest of the country.',
@@ -902,7 +1030,33 @@ export const PLACES: Place[] = [
   },
 ];
 
+/** Everything we list: our original picks, then the local places added December 23, 2026. */
+export const PLACES: Place[] = [...CORE_PLACES, ...LOCAL_PLACES];
+
 export const CANON = PLACES.filter((p) => p.canon);
+
+/** The day a listing was last checked. */
+export function checkedOn(place: Place): string {
+  return LOCAL_PLACES.includes(place) ? LOCAL_PLACES_VERIFIED : PLACES_VERIFIED;
+}
+
+/** The newest check date across every listing. */
+export const EAT_CHECKED = LOCAL_PLACES_VERIFIED > PLACES_VERIFIED ? LOCAL_PLACES_VERIFIED : PLACES_VERIFIED;
+
+export const MEAL_LABELS: Record<Meal, string> = {
+  breakfast: 'Breakfast',
+  lunch: 'Lunch',
+  dinner: 'Dinner',
+  late: 'Open late',
+};
+
+export const PERK_LABELS: Record<Perk, string> = {
+  veg: 'Vegetarian choices',
+  kids: 'Good with kids',
+  patio: 'Patio',
+  cash: 'Cash only',
+  takeout: 'Takeout only',
+};
 
 export function getPlace(slug: string): Place | undefined {
   return PLACES.find((p) => p.slug === slug);

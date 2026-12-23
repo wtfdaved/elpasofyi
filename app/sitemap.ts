@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { SITE } from './content/site';
-import { PLACES, PLACES_VERIFIED } from './content/places';
+import { EAT_CHECKED, PLACES, checkedOn } from './content/places';
 import { THINGS, THINGS_VERIFIED } from './content/things-to-do';
 import { EVENTS_VERIFIED } from './content/events';
 import { NEIGHBORHOODS } from './content/neighborhoods';
@@ -26,7 +26,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: base, changeFrequency: 'weekly', priority: 1, ...withDate(newsDate) },
-    { url: `${base}/eat`, changeFrequency: 'weekly', priority: 0.9, ...withDate(PLACES_VERIFIED) },
+    { url: `${base}/eat`, changeFrequency: 'weekly', priority: 0.9, ...withDate(EAT_CHECKED) },
     { url: `${base}/do`, changeFrequency: 'weekly', priority: 0.9, ...withDate(THINGS_VERIFIED) },
     { url: `${base}/events`, changeFrequency: 'weekly', priority: 0.9, ...withDate(EVENTS_VERIFIED) },
     { url: `${base}/news`, changeFrequency: 'daily', priority: 0.9, ...withDate(newsDate) },
@@ -55,7 +55,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return [
     ...staticRoutes,
-    ...detail('/eat', PLACES.map((p) => ({ slug: p.slug, date: PLACES_VERIFIED })), 0.7),
+    ...detail('/eat', PLACES.map((p) => ({ slug: p.slug, date: checkedOn(p) })), 0.7),
     ...detail('/do', THINGS.map((t) => ({ slug: t.slug, date: THINGS_VERIFIED })), 0.7),
     ...detail('/neighborhoods', NEIGHBORHOODS.map((n) => ({ slug: n.slug })), 0.6),
     ...detail('/guides', GUIDES.map((g) => ({ slug: g.slug, date: g.checked })), 0.7),

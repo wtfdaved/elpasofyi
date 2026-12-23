@@ -3,8 +3,8 @@
 import { SITE } from '../content/site';
 
 /** A maps search URL that works on desktop and both mobile platforms. */
-export function mapsUrl(name: string, address?: string): string {
-  const query = [name, address, 'El Paso, TX'].filter(Boolean).join(', ');
+export function mapsUrl(name: string, address?: string, city = 'El Paso'): string {
+  const query = [name, address, `${city}, TX`].filter(Boolean).join(', ');
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }
 
