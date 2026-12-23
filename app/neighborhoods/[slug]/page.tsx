@@ -8,6 +8,7 @@ import { THINGS } from '../../content/things-to-do';
 import { SITE } from '../../content/site';
 import PagePhoto from '../../components/PagePhoto';
 import { getPhoto } from '../../content/photos';
+import { STAY_FOR_NEIGHBORHOOD } from '../../content/stay-guide';
 
 export function generateStaticParams() {
   return NEIGHBORHOODS.map((n) => ({ slug: n.slug }));
@@ -152,6 +153,13 @@ export default async function NeighborhoodPage({ params }: { params: Promise<{ s
                 ))}
               </div>
             </div>
+            {STAY_FOR_NEIGHBORHOOD[n.slug] && (
+              <Link href={STAY_FOR_NEIGHBORHOOD[n.slug]} className="card-hover block p-6">
+                <p className="font-bold text-[0.7rem] uppercase tracking-[0.22em] text-ink-faint">Staying over?</p>
+                <p className="mt-2 font-heading text-lg leading-snug text-ink">Where to stay in this part of town</p>
+                <p className="mt-1 text-sm text-sun">See the hotels and houses we would book →</p>
+              </Link>
+            )}
           </aside>
         </div>
 

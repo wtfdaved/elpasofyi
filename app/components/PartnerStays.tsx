@@ -5,11 +5,11 @@ export const PARTNER_NOTE =
   'These buttons are affiliate links to Expedia and Vrbo. If you book, we may earn a commission at no cost to you. It never changes which places we list.';
 
 /** One hotel (Expedia) or rental (Vrbo), with its booking button. */
-export function PartnerStayCard({ stay }: { stay: PartnerStay }) {
+export function PartnerStayCard({ stay, anchor = false }: { stay: PartnerStay; anchor?: boolean }) {
   const rental = stay.kind === 'rental';
   const Icon = rental ? Home : BedDouble;
   return (
-    <article className="flex flex-col rounded-xl2 border border-sand-line bg-white p-5">
+    <article id={anchor ? stay.id : undefined} className="flex scroll-mt-24 flex-col rounded-xl2 border border-sand-line bg-white p-5">
       <div className="flex flex-wrap items-center gap-2">
         <span className="chip">{rental ? 'Vacation rental' : 'Hotel'}</span>
         <span className="text-xs font-bold text-teal-deep">{stay.bestFor}</span>
