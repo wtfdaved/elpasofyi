@@ -101,7 +101,10 @@ function Result({ stay, area, pick }: { stay: FinderStay; area?: FinderArea; pic
               ))}
           </ul>
         )}
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+        {stay.link?.sponsored && (
+          <p className="mt-3 text-[0.7rem] leading-snug text-ink-faint">We may earn a commission if you book.</p>
+        )}
+        <div className={`${stay.link?.sponsored ? 'mt-2' : 'mt-3'} flex flex-wrap items-center gap-x-4 gap-y-2`}>
           {stay.link && (
             <a
               href={stay.link.href}
