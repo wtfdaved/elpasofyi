@@ -10,7 +10,7 @@ export default function TripLink({ className = '' }: { className?: string }) {
   return (
     <Link
       href="/trip"
-      className={`inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-teal-soft px-4 text-sm font-bold text-teal hover:bg-teal hover:text-white ${className}`}
+      className={`inline-flex min-h-[40px] items-center gap-2 whitespace-nowrap rounded-xl bg-teal-soft px-3 sm:px-4 text-sm font-bold text-teal hover:bg-teal hover:text-white ${className}`}
     >
       <Heart className="h-4 w-4" fill={n ? 'currentColor' : 'none'} />
       My trip{n ? ` · ${n}` : ''}
