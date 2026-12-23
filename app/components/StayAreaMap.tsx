@@ -82,12 +82,13 @@ export default function StayAreaMap({
           .addTo(lg);
       });
 
+      map.current.invalidateSize();
       const focus = areas.find((a) => a.key === selected);
       if (focus) {
         map.current.flyToBounds(L.latLng(focus.lat, focus.lng).toBounds(focus.radius * 2.6), { duration: 0.6, maxZoom: 15 });
       } else {
         map.current.flyToBounds(
-          L.latLngBounds(areas.map((a) => [a.lat, a.lng] as [number, number])).pad(0.12),
+          L.latLngBounds(areas.map((a) => [a.lat, a.lng] as [number, number])).pad(0.2),
           { duration: 0.6 },
         );
       }

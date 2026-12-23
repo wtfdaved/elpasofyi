@@ -249,8 +249,8 @@ export default function StayFinder({
         )}
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-        <div className="rounded-xl2 border border-sand-line bg-white p-5 sm:p-6">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+        <div className="min-w-0 rounded-xl2 border border-sand-line bg-white p-5 sm:p-6">
           <Row label="What brings you to El Paso?">
             {TRIPS.map((t) => (
               <Pill key={t.key} on={trip === t.key} onClick={() => pickTrip(t.key)}>
@@ -287,7 +287,7 @@ export default function StayFinder({
           </Row>
         </div>
 
-        <div>
+        <div className="min-w-0">
           <StayAreaMap areas={counted} landmarks={landmarks} selected={area} onSelect={pickArea} />
           <div className="-mx-5 mt-3 flex snap-x gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Parts of town">
             <Pill on={area === 'all'} onClick={() => pickArea('all')}>
