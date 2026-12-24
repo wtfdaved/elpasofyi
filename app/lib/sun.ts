@@ -13,7 +13,9 @@ const deg = (r: number) => (r * 180) / Math.PI;
 export function sunTimes(isoDate: string): { rise: Date; set: Date } {
   const [y, m, d] = isoDate.split('-').map(Number);
   const jdMidnight = Date.UTC(y, m - 1, d) / 86400000 + 2440587.5;
-  const n = Math.ceil(jdMidnight + 0.5 - 2451545.0 + 0.0008);
+  // Days since J2000 for this calendar date (noon UTC), so the solar noon found below
+  // falls on the date asked for and not the day after.
+  const n = Math.round(jdMidnight + 0.5 - 2451545.0);
   const jStar = n - LNG / 360;
   const M = (357.5291 + 0.98560028 * jStar) % 360;
   const C = 1.9148 * Math.sin(rad(M)) + 0.02 * Math.sin(rad(2 * M)) + 0.0003 * Math.sin(rad(3 * M));
@@ -32,28 +34,14 @@ export function sunsetOn(isoDate: string): Date {
   return sunTimes(isoDate).set;
 }
 
-/** Minutes past midnight in El Paso time. */
-function mtMinutes(when: Date): number {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    hour: 'numeric',
-    minute: 'numeric',
-    hourCycle: 'h23',
-    timeZone: 'America/Denver',
-  }).formatToParts(when);
-  const get = (t: string) => Number(parts.find((x) => x.type === t)?.value ?? 0);
-  return get('hour') * 60 + get('minute');
-}
-
 /**
- * True between sunrise and sunset in El Paso. Compared by time of day, since
- * the equation above can land on the neighboring date and the times only move
- * a minute or so from one day to the next.
+ * True between sunrise and sunset in El Paso, using that day's own sunrise and
+ * sunset as instants, so it stays right on the daylight saving weekends.
  */
 export function isDaylight(when: Date = new Date()): boolean {
   const today = when.toLocaleDateString('en-CA', { timeZone: 'America/Denver' });
   const { rise, set } = sunTimes(today);
-  const now = mtMinutes(when);
-  return now >= mtMinutes(rise) && now < mtMinutes(set);
+  return when >= rise && when < set;
 }
 
 /** "5:06 PM" in El Paso's own time zone. */
