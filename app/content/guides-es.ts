@@ -6,8 +6,11 @@ import { THINGS, type DoCategory } from './things-to-do';
  *
  * Each one is written in natural border Spanish, not word for word, with the same
  * facts and links as its English guide. The English guide keeps the facts:
- * `checked`, `sources`, `kind` and `tags` are read from it, so when you re-check
+ * `sources`, `kind`, `tags` and `duration` are read from it, so when you re-check
  * or change a fact there, change the Spanish text here the same day.
+ *
+ * `checked` is the Spanish guide's own: the date its text was last written or
+ * reviewed against those facts. Set it when you update the Spanish text.
  *
  * Links to pages that only exist in English stay as they are. Where a Spanish
  * version exists, link to it instead.
@@ -110,8 +113,8 @@ const FREE_STOPS_ES: GuideStop[] = THINGS.filter((t) => t.cost?.startsWith('Free
   };
 });
 
-/** Facts that live on the English guide: kind, tags, checked date and sources. */
-function fromEnglish(enSlug: string, es: Omit<GuideEs, 'enSlug' | 'kind' | 'tags' | 'checked' | 'sources'>): GuideEs {
+/** Facts that live on the English guide: kind, tags, duration and sources. The checked date is the Spanish guide's own. */
+function fromEnglish(enSlug: string, es: Omit<GuideEs, 'enSlug' | 'kind' | 'tags' | 'duration' | 'sources'>): GuideEs {
   const en = getGuide(enSlug);
   if (!en) throw new Error(`Spanish guide ${es.slug} points to a missing English guide: ${enSlug}`);
   return {
@@ -119,7 +122,7 @@ function fromEnglish(enSlug: string, es: Omit<GuideEs, 'enSlug' | 'kind' | 'tags
     enSlug,
     tags: en.tags,
     ...(en.kind ? { kind: en.kind } : {}),
-    ...(en.checked ? { checked: en.checked } : {}),
+    ...(en.duration ? { duration: en.duration } : {}),
     ...(en.sources ? { sources: en.sources } : {}),
   };
 }
@@ -155,6 +158,7 @@ export const GUIDES_ES: GuideEs[] = [
   }),
   fromEnglish('getting-around-el-paso', {
     slug: 'como-moverse-en-el-paso',
+    checked: '2026-12-23',
     title: 'Cómo moverse en El Paso: aeropuerto, Brio, tranvía, tren y el puente',
     dek: 'Casi todo El Paso está hecho para el carro. Esto es lo que funciona si no traes uno, desde el autobús del aeropuerto hasta cruzar caminando a Juárez.',
     length: 'Explicación',
@@ -187,6 +191,7 @@ export const GUIDES_ES: GuideEs[] = [
   }),
   fromEnglish('free-things-to-do-in-el-paso', {
     slug: 'cosas-gratis-que-hacer-en-el-paso',
+    checked: '2026-12-23',
     title: 'Cosas gratis que hacer en El Paso',
     dek: 'Museos, un memorial nacional, las misiones, murales, miradores y cañones, todos sin costo de entrada.',
     length: `${FREE_STOPS_ES.length} lugares`,
@@ -200,6 +205,7 @@ export const GUIDES_ES: GuideEs[] = [
   }),
   fromEnglish('crossing-into-juarez', {
     slug: 'cruzar-a-juarez-a-pie',
+    checked: '2026-12-23',
     title: 'Cruzar a Juárez a pie: qué llevar y qué saber',
     dek: 'Qué puente cruzar caminando, qué te pide México al entrar, qué te piden los oficiales de EE. UU. al regresar y qué no puedes traer de vuelta.',
     length: 'Explicación',
@@ -234,6 +240,7 @@ export const GUIDES_ES: GuideEs[] = [
   }),
   fromEnglish('weather-and-when-to-visit', {
     slug: 'clima-y-cuando-visitar-el-paso',
+    checked: '2026-12-23',
     title: 'El clima de El Paso mes por mes, y la mejor época para visitar',
     dek: 'Inviernos templados y secos, principios de verano calurosos, un monzón que trae casi toda la lluvia del año y una primavera con viento. Así suele ser cada mes.',
     length: 'Explicación',
