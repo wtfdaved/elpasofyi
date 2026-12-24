@@ -9,8 +9,8 @@ const LNG = -106.485;
 const rad = (d: number) => (d * Math.PI) / 180;
 const deg = (r: number) => (r * 180) / Math.PI;
 
-/** Sunset as a Date (an instant), for the calendar date given as YYYY-MM-DD. */
-export function sunsetOn(isoDate: string): Date {
+/** Sunrise and sunset as Dates (instants), for the calendar date given as YYYY-MM-DD. */
+export function sunTimes(isoDate: string): { rise: Date; set: Date } {
   const [y, m, d] = isoDate.split('-').map(Number);
   const jdMidnight = Date.UTC(y, m - 1, d) / 86400000 + 2440587.5;
   const n = Math.ceil(jdMidnight + 0.5 - 2451545.0 + 0.0008);
@@ -23,8 +23,37 @@ export function sunsetOn(isoDate: string): Date {
   const cosDec = Math.cos(Math.asin(sinDec));
   const cosW = (Math.sin(rad(-0.833)) - Math.sin(rad(LAT)) * sinDec) / (Math.cos(rad(LAT)) * cosDec);
   const w = deg(Math.acos(cosW));
-  const jSet = jTransit + w / 360;
-  return new Date((jSet - 2440587.5) * 86400000);
+  const toDate = (j: number) => new Date((j - 2440587.5) * 86400000);
+  return { rise: toDate(jTransit - w / 360), set: toDate(jTransit + w / 360) };
+}
+
+/** Sunset as a Date (an instant), for the calendar date given as YYYY-MM-DD. */
+export function sunsetOn(isoDate: string): Date {
+  return sunTimes(isoDate).set;
+}
+
+/** Minutes past midnight in El Paso time. */
+function mtMinutes(when: Date): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    hour: 'numeric',
+    minute: 'numeric',
+    hourCycle: 'h23',
+    timeZone: 'America/Denver',
+  }).formatToParts(when);
+  const get = (t: string) => Number(parts.find((x) => x.type === t)?.value ?? 0);
+  return get('hour') * 60 + get('minute');
+}
+
+/**
+ * True between sunrise and sunset in El Paso. Compared by time of day, since
+ * the equation above can land on the neighboring date and the times only move
+ * a minute or so from one day to the next.
+ */
+export function isDaylight(when: Date = new Date()): boolean {
+  const today = when.toLocaleDateString('en-CA', { timeZone: 'America/Denver' });
+  const { rise, set } = sunTimes(today);
+  const now = mtMinutes(when);
+  return now >= mtMinutes(rise) && now < mtMinutes(set);
 }
 
 /** "5:06 PM" in El Paso's own time zone. */

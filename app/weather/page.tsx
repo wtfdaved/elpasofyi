@@ -84,7 +84,10 @@ export default async function WeatherPage() {
               <p className="mt-1 text-sm font-semibold text-ink-soft">
                 {report.now.text}
                 {report.now.observedAt && (
-                  <span className="font-normal text-ink-faint"> · at the airport, {mtClock(report.now.observedAt)} MT</span>
+                  <span className={report.now.text ? 'font-normal text-ink-faint' : ''}>
+                    {report.now.text ? ' · at the airport, ' : 'At the airport, '}
+                    {mtClock(report.now.observedAt)} MT
+                  </span>
                 )}
               </p>
             </div>
