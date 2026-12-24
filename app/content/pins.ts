@@ -83,6 +83,9 @@ export const PINS: Record<string, Pin> = {
   'eat/julios-cafe-corona': { lat: 31.748215, lng: -106.338963, matched: '8050 GATEWAY BLVD E, EL PASO, TX, 79907' },
   'eat/lucys-cafe': { lat: 31.791376, lng: -106.508023, matched: '4119 N MESA ST, EL PASO, TX, 79902' },
   'eat/elemi': { lat: 31.69907, lng: -106.222404, matched: '13500 EASTLAKE RD, HORIZON CITY, TX, 79928' },
+  // Added December 24, 2026 (backlog item 47): same geocoder, same rule. Coffee Box Downtown, Cattleman's and
+  // Taquería Elemi are still left off: the geocoder matched 401 S Mesa (not N Mesa) and found no match for the other two.
+  'eat/oak-and-antler': { lat: 31.760270, lng: -106.486818, matched: '317 E MILLS AVE, EL PASO, TX, 79901', addressSource: 'https://oaknantler.com' },
   'eat/taconeta': { lat: 31.764582, lng: -106.490701, matched: '311 MONTANA AVE, EL PASO, TX, 79902' },
   'eat/el-botanero-mariscos': { lat: 31.694171, lng: -106.258533, matched: '12150 RADIANCE RD, EL PASO, TX, 79928' },
   'eat/taqueria-el-cometa': { lat: 31.79185, lng: -106.508174, matched: '4131 N MESA ST, EL PASO, TX, 79902' },
