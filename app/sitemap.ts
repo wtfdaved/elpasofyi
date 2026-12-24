@@ -5,6 +5,7 @@ import { THINGS, THINGS_VERIFIED } from './content/things-to-do';
 import { EVENTS_VERIFIED } from './content/events';
 import { NEIGHBORHOODS } from './content/neighborhoods';
 import { GUIDES } from './content/guides';
+import { GUIDES_ES, esSlugFor } from './content/guides-es';
 import { NEWS } from './content/news';
 
 /**
@@ -36,6 +37,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/plan`, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${base}/stay`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${base}/weather`, changeFrequency: 'daily', priority: 0.6 },
+    { url: `${base}/border-wait-times`, changeFrequency: 'hourly', priority: 0.6 },
     { url: `${base}/featured`, changeFrequency: 'monthly', priority: 0.4, lastModified: day('2026-12-22') },
     { url: `${base}/about`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${base}/privacy`, changeFrequency: 'yearly', priority: 0.2 },
@@ -59,7 +61,23 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...detail('/eat', PLACES.map((p) => ({ slug: p.slug, date: checkedOn(p) })), 0.7),
     ...detail('/do', THINGS.map((t) => ({ slug: t.slug, date: THINGS_VERIFIED })), 0.7),
     ...detail('/neighborhoods', NEIGHBORHOODS.map((n) => ({ slug: n.slug })), 0.6),
-    ...detail('/guides', GUIDES.map((g) => ({ slug: g.slug, date: g.checked })), 0.7),
+    ...GUIDES.map((g) => {
+      const es = esSlugFor(g.slug);
+      return {
+        url: `${base}/guides/${g.slug}`,
+        changeFrequency: 'monthly' as const,
+        priority: 0.7,
+        ...withDate(g.checked),
+        ...(es ? { alternates: { languages: { en: `${base}/guides/${g.slug}`, es: `${base}/es/guides/${es}` } } } : {}),
+      };
+    }),
+    ...GUIDES_ES.map((g) => ({
+      url: `${base}/es/guides/${g.slug}`,
+      changeFrequency: 'monthly' as const,
+      priority: 0.6,
+      ...withDate(g.checked),
+      alternates: { languages: { en: `${base}/guides/${g.enSlug}`, es: `${base}/es/guides/${g.slug}` } },
+    })),
     ...NEWS.map((post) => ({
       url: `${base}/news/${post.slug}`,
       lastModified: day(post.updated ?? post.date),

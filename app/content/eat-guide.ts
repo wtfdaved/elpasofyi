@@ -196,7 +196,7 @@ export function eatFaqs(count: number): { q: string; a: string }[] {
     },
     {
       q: 'How do you choose the places on this page?',
-      a: `There are ${count} places here, picked and written by us, with no paid placements and no star ratings. We check each one is open and its address is right, and we do not print hours or prices because they change. The price marks are relative: $ is cheap, $$$ is a splurge.`,
+      a: `There are ${count} places here, picked and written by us, with no paid rankings and no star ratings. Sponsors are labeled and kept separate from the list. We check each one is open and its address is right, and we do not print hours or prices because they change. The price marks are relative: $ is cheap, $$$ is a splurge.`,
     },
   ];
 }

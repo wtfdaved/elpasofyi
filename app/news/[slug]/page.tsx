@@ -5,6 +5,7 @@ import { ArrowLeft, ExternalLink } from 'lucide-react';
 import Prose from '../../components/Prose';
 import BookingBox from '../../components/BookingBox';
 import { PartnerStayPicks } from '../../components/PartnerStays';
+import WeekendDropSignup from '../../components/WeekendDropSignup';
 import { NEWS, formatDate, getPost, type NewsPost } from '../../content/news';
 import { GUIDES, type Guide } from '../../content/guides';
 import { SITE } from '../../content/site';
@@ -176,6 +177,8 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
           </a>
           . Corrections get published, labeled as corrections.
         </div>
+
+        <WeekendDropSignup className="mt-10 max-w-prose" />
 
         <section className="mt-16 border-t border-sand-line pt-10">
           <h2 className="text-2xl">Related guides</h2>
