@@ -201,9 +201,9 @@ export default function EatPage() {
       </PageHero>
 
       <div className="container-custom py-12 sm:py-14">
-        <EatFinder places={finderPlaces} cravings={cravings} areas={areas} />
+        <SponsorSlot page="eat" className="mb-10" />
 
-        <SponsorSlot page="eat" className="mt-12" />
+        <EatFinder places={finderPlaces} cravings={cravings} areas={areas} />
 
         {/* The dishes to come for */}
         <section id="must-try" className="mt-16 scroll-mt-24 border-t border-sand-line pt-12" aria-labelledby="must-try-h">
