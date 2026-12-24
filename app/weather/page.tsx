@@ -76,7 +76,7 @@ export default async function WeatherPage() {
         title="El Paso weather, this week and all year"
         dek="The live forecast from the National Weather Service, and what every month is usually like, so you know what to pack and when to come."
       >
-        {report && (
+        {report && report.now.tempF !== null && (
           <div className="inline-flex items-center gap-4 rounded-card border border-sand-line bg-white/80 px-5 py-4 shadow-card backdrop-blur">
             <WeatherIcon kind={report.now.kind} className="h-10 w-10" />
             <div>
@@ -86,6 +86,26 @@ export default async function WeatherPage() {
                 {report.now.observedAt && (
                   <span className="font-normal text-ink-faint"> · at the airport, {mtClock(report.now.observedAt)} MT</span>
                 )}
+              </p>
+            </div>
+          </div>
+        )}
+        {report && report.now.tempF === null && report.days[0] && (
+          <div className="inline-flex items-center gap-4 rounded-card border border-sand-line bg-white/80 px-5 py-4 shadow-card backdrop-blur">
+            <WeatherIcon kind={report.days[0].kind} className="h-10 w-10" />
+            <div>
+              <p className="text-xl font-extrabold leading-tight">
+                {report.days[0].name}:{' '}
+                {[
+                  report.days[0].high !== null ? `high ${report.days[0].high}°F` : null,
+                  report.days[0].low !== null ? `low ${report.days[0].low}°F` : null,
+                ]
+                  .filter(Boolean)
+                  .join(', ')}
+              </p>
+              <p className="mt-1 text-sm font-semibold text-ink-soft">
+                {report.days[0].text}
+                <span className="font-normal text-ink-faint"> · the current reading isn’t available right now</span>
               </p>
             </div>
           </div>
