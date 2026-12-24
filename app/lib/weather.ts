@@ -37,6 +37,7 @@ export type WeatherKind =
   | 'wind';
 
 export type WeatherNow = {
+  /** From the airport reading only; null when that reading is late or missing. */
   tempF: number | null;
   text: string;
   kind: WeatherKind;
@@ -155,7 +156,7 @@ export async function getWeather(): Promise<WeatherReport | null> {
       properties?: {
         timestamp?: string;
         textDescription?: string;
-        temperature?: { value: number | null };
+        temperature?: { value: number | null; qualityControl?: string };
       };
     }>(`/stations/${STATION}/observations/latest`, 600),
   ]);
@@ -167,20 +168,25 @@ export async function getWeather(): Promise<WeatherReport | null> {
 
   const first = periods[0];
   const isDay = first.isDaytime;
-  const c = obs?.properties?.temperature?.value;
-  // A reading older than three hours is stale; fall back to the forecast.
-  const fresh =
-    obs?.properties?.timestamp && Date.now() - new Date(obs.properties.timestamp).getTime() < 3 * 3600 * 1000;
-  const obsTemp = fresh && typeof c === 'number' ? Math.round((c * 9) / 5 + 32) : null;
-  const obsText = fresh ? obs?.properties?.textDescription?.trim() : '';
+  // "Right now" comes only from a real airport reading under three hours old.
+  // When it is late, missing or fails NWS quality control, tempF is null: the
+  // header hides its temperature and /weather shows the forecast instead.
+  const p = obs?.properties;
+  const age = p?.timestamp ? Date.now() - new Date(p.timestamp).getTime() : Infinity;
+  const fresh = age > -10 * 60 * 1000 && age < 3 * 3600 * 1000; // a little slack for clock drift
+  const c = p?.temperature?.value;
+  const qcOk = !p?.temperature?.qualityControl || !['X', 'Q', 'B'].includes(p.temperature.qualityControl);
+  const f = typeof c === 'number' && Number.isFinite(c) ? Math.round((c * 9) / 5 + 32) : null;
+  const obsTemp = fresh && qcOk && f !== null && f > -30 && f < 130 ? f : null;
+  const obsText = obsTemp !== null ? p?.textDescription?.trim() : '';
   const text = obsText || first.shortForecast;
 
   return {
     now: {
-      tempF: obsTemp ?? toF(first.temperature, first.temperatureUnit),
+      tempF: obsTemp,
       text,
       kind: weatherKind(text, isDay),
-      observedAt: obsTemp !== null ? obs!.properties!.timestamp! : null,
+      observedAt: obsTemp !== null ? p!.timestamp! : null,
     },
     days,
     updated: forecast?.properties?.updateTime ?? forecast?.properties?.generatedAt ?? new Date().toISOString(),
