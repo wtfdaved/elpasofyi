@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/terms' },
 };
 
-const UPDATED = 'September 20, 2026';
+const UPDATED = 'December 24, 2026';
 
 const BODY = [
   `By using ${SITE.name}, you agree to what follows. It is short on purpose.`,
@@ -17,8 +17,8 @@ const BODY = [
   `${SITE.name} is an independent editorial guide to El Paso, Texas. We are not affiliated with the City of El Paso, El Paso County, Visit El Paso, the State of Texas, or any business listed here.`,
   '## Accuracy, and its limits',
   'We work hard to keep listings right, and we leave things out rather than guess. Even so, restaurants close, parks change their hours, fees go up, and events move. Nothing here is a guarantee. Confirm details with the business, park or venue before you make a trip, and use your own judgment — especially for anything outdoors, where heat, flash flooding and terrain are real hazards.',
-  '## No paid placement',
-  'Listings are editorial. A business cannot buy its way onto this site, and nobody has. If that ever changes — sponsorship, affiliate links, anything of the kind — it will be disclosed clearly and on the page where it applies.',
+  '## No paid rankings',
+  'Listings are editorial. A business cannot pay to get onto our lists or to change where it appears on them. Some pages carry a paid sponsor card, labeled Sponsored and kept apart from the lists, and some links earn us a commission if you book or buy through them. Each is disclosed on the page where it appears.',
   '## Our content',
   'The writing, layout and original graphics on this site belong to us. You are welcome to quote a passage with attribution and a link. Republishing pages wholesale, or scraping the site to rebuild it elsewhere, is not permitted.',
   '## What you send us',
