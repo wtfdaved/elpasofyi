@@ -26,6 +26,8 @@ export interface Guide {
   title: string;
   dek: string;
   length: string;
+  /** The trip length as an ISO 8601 duration, for search engines (itinerary guides). `length` stays the visible text. */
+  duration?: string;
   bestFor: string;
   season: string;
   intro: string[];
@@ -68,6 +70,7 @@ export const GUIDES: Guide[] = [
     title: 'Your first 48 hours in El Paso',
     dek: 'One weekend, no wasted driving: the mountain, the missions, downtown, and the Tex-Mex that started it all.',
     length: '2 days',
+    duration: 'P2D',
     bestFor: 'First-time visitors and new arrivals',
     season: 'Best October through April',
     tags: ['first visit', 'weekend', 'overview'],
@@ -97,6 +100,7 @@ export const GUIDES: Guide[] = [
     title: 'The Tex-Mex and taco crawl',
     dek: 'A one-day tour of the plates this city argues about, in the order that makes sense.',
     length: '1 day',
+    duration: 'P1D',
     bestFor: 'Eaters who came here specifically to eat',
     season: 'Year-round',
     tags: ['food', 'tacos', 'tex-mex'],
@@ -122,6 +126,7 @@ export const GUIDES: Guide[] = [
     title: 'A mountain day, sunrise to sunset',
     dek: 'An urban range with 27,000 acres in it. Here is how to spend a full day on it without cooking yourself.',
     length: '1 day',
+    duration: 'P1D',
     bestFor: 'Hikers and anyone with a camera',
     season: 'October through April; summer only at dawn',
     tags: ['hiking', 'outdoors', 'views'],
@@ -146,6 +151,7 @@ export const GUIDES: Guide[] = [
     title: 'Downtown on foot, in half a day',
     dek: 'Park once. Plaza, museums, murals, ballpark, and a bar — all inside about a mile.',
     length: 'Half day',
+    duration: 'PT4H',
     bestFor: 'Anyone without a car, or with one they want to leave parked',
     season: 'Year-round; mornings in summer',
     tags: ['walking', 'downtown', 'museums'],

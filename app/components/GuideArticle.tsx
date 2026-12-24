@@ -68,7 +68,7 @@ export function guideSchema(guide: Guide, url: string, lang: GuideLang) {
       '@type': 'HowTo',
       name: guide.title,
       description: guide.dek,
-      totalTime: guide.length,
+      ...(guide.duration ? { totalTime: guide.duration } : {}),
       url,
       inLanguage,
       step: guide.stops.map((stop, i) => ({
