@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, BadgeCheck, ChevronDown, Dices, HandPlatter, MapPin, Scale } from 'lucide-react';
 import PageHero from '../components/PageHero';
+import SponsorSlot from '../components/SponsorSlot';
 import EatFinder, { type FinderPlace } from '../components/EatFinder';
 import { inline } from '../components/Prose';
 import { CITYWIDE, CRAVINGS, EAT_AREAS, MUST_TRIES, eatFaqs, type EatArea } from '../content/eat-guide';
@@ -9,6 +10,9 @@ import { EAT_CHECKED, MEAL_LABELS, PERK_LABELS, PLACES, getPlace, type Place } f
 import { PINS } from '../content/pins';
 import { SITE } from '../content/site';
 import { longDate, mapsUrl } from '../lib/links';
+
+// A sponsor card shows only inside its paid dates, so check the date every hour.
+export const revalidate = 3600;
 
 const TITLE = 'Where to Eat in El Paso: Best Local Restaurants & Tacos';
 const DESCRIPTION =
@@ -199,6 +203,8 @@ export default function EatPage() {
       <div className="container-custom py-12 sm:py-14">
         <EatFinder places={finderPlaces} cravings={cravings} areas={areas} />
 
+        <SponsorSlot page="eat" className="mt-12" />
+
         {/* The dishes to come for */}
         <section id="must-try" className="mt-16 scroll-mt-24 border-t border-sand-line pt-12" aria-labelledby="must-try-h">
           <p className="eyebrow">Only in El Paso</p>
@@ -276,7 +282,7 @@ export default function EatPage() {
         <section className="mt-14 grid gap-3 sm:grid-cols-3" aria-label="How we pick">
           {[
             { Icon: BadgeCheck, t: 'Every place checked', d: `We checked that each place is open and its address is right, most recently on ${longDate(EAT_CHECKED)}.` },
-            { Icon: HandPlatter, t: 'Written by us', d: 'No paid placements, no star ratings and no scraped reviews. Just places we would send a friend, and what to order.' },
+            { Icon: HandPlatter, t: 'Written by us', d: 'No paid rankings, no star ratings and no scraped reviews. Just places we would send a friend, and what to order. Sponsors are labeled and kept separate.' },
             { Icon: Scale, t: 'No hours or prices', d: 'They change, and a wrong hour wastes a drive. Price marks are relative: $ is cheap, $$$ is a splurge. Check before you go.' },
           ].map(({ Icon, t, d }) => (
             <div key={t} className="flex gap-3 rounded-xl2 border border-sand-line bg-white p-4">

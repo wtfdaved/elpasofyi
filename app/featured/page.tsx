@@ -9,7 +9,7 @@ import { THINGS } from '../content/things-to-do';
 export const metadata: Metadata = {
   title: 'Get a featured spot on elpaso.fyi',
   description:
-    'El Paso restaurants, shops and attractions can put a clearly labeled Featured card at the top of the Eat or Do section of elpaso.fyi. It is $49 a month. Here is what it includes and how to ask.',
+    'El Paso restaurants, shops and attractions can put a clearly labeled sponsor card above the list in the Eat or Do section of elpaso.fyi. It is $49 a month. Here is what it includes and how to ask.',
   alternates: { canonical: '/featured' },
 };
 
@@ -20,22 +20,22 @@ const BODY = encodeURIComponent(
 
 const INCLUDES = [
   {
-    title: 'A Featured card at the top of a section',
-    body: 'Your business sits in a card above the list on the Eat page or the Do page, whichever fits you, for a full calendar month.',
+    title: 'A sponsor card above the list',
+    body: 'Your business sits in its own card above the list on the Eat page or the Do page, whichever fits you, for a full calendar month.',
   },
   {
     title: 'Your own words and link',
-    body: 'A short line about what you do, a photo you own the rights to, and a link to your website, menu or Instagram.',
+    body: 'A short line about what you do and a link to your website, menu or Instagram.',
   },
   {
     title: 'Clearly labeled',
-    body: 'The card says Featured, so readers know it is a paid spot. That label is what keeps readers trusting the rest of the guide, and your card with it.',
+    body: 'The card is labeled Sponsored and kept apart from the list, so readers know it is a paid spot. That label is what keeps readers trusting the rest of the guide, and your card with it.',
   },
 ];
 
 const RULES = [
   'Featured spots are for El Paso area businesses that are open and that we can confirm at their address.',
-  'Paying never changes the editorial list. Places on the Eat and Do lists are there because we would send a friend there, and a featured business that is not on the list does not get added because it paid.',
+  'Paying never changes the editorial list. There are no paid rankings: places on the Eat and Do lists are there because we would send a friend there, and a featured business that is not on the list does not get added or moved up because it paid.',
   'We do not print hours or prices in a featured card, for the same reason we leave them off every listing: they change.',
   'One featured business per section at a time, so the spot stays worth having.',
 ];
@@ -46,7 +46,7 @@ export default function FeaturedPage() {
       <PageHero
         eyebrow="For local businesses"
         title="Get a featured spot"
-        dek={`Put your business at the top of the Eat or Do section of elpaso.fyi, where locals and visitors browse ${PLACES.length} places to eat and ${THINGS.length} things to do.`}
+        dek={`Put your business above the list in the Eat or Do section of elpaso.fyi, where locals and visitors browse ${PLACES.length} places to eat and ${THINGS.length} things to do.`}
       />
 
       <div className="container-custom py-14">

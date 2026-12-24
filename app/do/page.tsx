@@ -1,10 +1,14 @@
 import type { Metadata } from 'next';
 import PageHero from '../components/PageHero';
+import SponsorSlot from '../components/SponsorSlot';
 import BookingBox from '../components/BookingBox';
 import DoBrowser from '../components/DoBrowser';
 import { THINGS, THINGS_VERIFIED } from '../content/things-to-do';
 import { SITE } from '../content/site';
 import { longDate } from '../lib/links';
+
+// A sponsor card shows only inside its paid dates, so check the date every hour.
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: 'Things to Do in El Paso, Texas',
@@ -40,6 +44,7 @@ export default function DoPage() {
       </PageHero>
 
       <div className="container-custom py-14">
+        <SponsorSlot page="do" className="mb-10" />
         <DoBrowser things={THINGS} />
         <div className="mt-14 grid gap-5 md:grid-cols-2">
           <BookingBox kind="tours" campaign="do_index" />
