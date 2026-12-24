@@ -34,6 +34,7 @@ const TOUR_BOX_GUIDES: Record<string, { title: string; body: string }> = {
 const LABELS = {
   en: {
     all: 'All guides',
+    allHref: '/guides',
     route: 'The route',
     list: 'The list',
     swaps: 'Swaps and variations',
@@ -43,7 +44,8 @@ const LABELS = {
     locale: 'en-US',
   },
   es: {
-    all: 'Todas las guías (en inglés)',
+    all: 'Todas las guías en español',
+    allHref: '/guides#guias-en-espanol',
     route: 'La ruta',
     list: 'La lista',
     swaps: 'Cambios y variantes',
@@ -140,7 +142,7 @@ export default function GuideArticle({
   return (
     <article lang={english ? undefined : lang} className="container-custom py-12 sm:py-16">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href="/guides" className="inline-flex items-center gap-2 text-sm font-medium text-ink-faint hover:text-sun">
+        <Link href={t.allHref} className="inline-flex items-center gap-2 text-sm font-medium text-ink-faint hover:text-sun">
           <ArrowLeft className="h-4 w-4" /> {t.all}
         </Link>
         {otherLink}

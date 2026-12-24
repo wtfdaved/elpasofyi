@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import PageHero from '../components/PageHero';
 import { GUIDES } from '../content/guides';
+import { GUIDES_ES } from '../content/guides-es';
 import { SITE } from '../content/site';
 import VisitorGuideCard from '../components/VisitorGuideCard';
 
@@ -52,6 +53,28 @@ export default function GuidesPage() {
             </Link>
           ))}
         </div>
+        <section
+          id="guias-en-espanol"
+          lang="es"
+          aria-labelledby="guias-en-espanol-h"
+          className="mt-12 scroll-mt-24 border-t border-sand-line pt-10"
+        >
+          <h2 id="guias-en-espanol-h" className="text-2xl">
+            Guías en español
+          </h2>
+          <p className="mt-2 max-w-prose text-ink-soft">
+            {GUIDES_ES.length} guías escritas en español.
+          </p>
+          <ul className="mt-4 space-y-2">
+            {GUIDES_ES.map((guide) => (
+              <li key={guide.slug}>
+                <Link href={`/es/guides/${guide.slug}`} hrefLang="es" className="font-semibold text-teal hover:text-teal-deep">
+                  {guide.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
         <VisitorGuideCard className="mt-10 max-w-2xl" placement="guides-index" />
       </div>
     </>
