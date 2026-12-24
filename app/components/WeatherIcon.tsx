@@ -8,6 +8,7 @@ import {
   CloudSun,
   Moon,
   Sun,
+  Thermometer,
   Wind,
   type LucideIcon,
 } from 'lucide-react';
@@ -24,6 +25,7 @@ const ICONS: Record<WeatherKind, { Icon: LucideIcon; color: string }> = {
   snow: { Icon: CloudSnow, color: 'text-teal' },
   fog: { Icon: CloudFog, color: 'text-ink-faint' },
   wind: { Icon: Wind, color: 'text-teal' },
+  thermo: { Icon: Thermometer, color: 'text-ink-soft' },
 };
 
 export default function WeatherIcon({ kind, className = 'h-5 w-5' }: { kind: WeatherKind; className?: string }) {

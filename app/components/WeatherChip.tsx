@@ -70,7 +70,7 @@ export default function WeatherChip() {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls="weather-panel"
-        aria-label={`El Paso weather: ${now.tempF}°F, ${now.text}. Show forecast`}
+        aria-label={`El Paso weather: ${now.tempF}°F${now.text ? `, ${now.text}` : ''}. Show forecast`}
         className={`inline-flex min-h-[40px] animate-fadeIn whitespace-nowrap items-center gap-1.5 rounded-xl border px-2 text-sm sm:px-2.5 font-bold text-ink transition-colors ${
           open ? 'border-ink bg-white' : 'border-sand-line hover:border-ink'
         }`}
@@ -91,7 +91,7 @@ export default function WeatherChip() {
             <WeatherIcon kind={now.kind} className="h-11 w-11" />
             <div>
               <p className="text-4xl font-extrabold leading-none tracking-tight">{now.tempF}°</p>
-              <p className="mt-1 text-sm font-semibold text-ink-soft">{now.text}</p>
+              <p className="mt-1 text-sm font-semibold text-ink-soft">{now.text || 'At the airport'}</p>
             </div>
           </div>
           {today && (

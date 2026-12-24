@@ -10,6 +10,8 @@
  * weather instead of showing an error.
  */
 
+import { isDaylight } from './sun';
+
 const NWS = process.env.NWS_API_BASE ?? 'https://api.weather.gov';
 const POINT = '31.7619,-106.4850'; // downtown El Paso, same spot as lib/sun.ts
 const STATION = 'KELP';
@@ -34,11 +36,14 @@ export type WeatherKind =
   | 'storm'
   | 'snow'
   | 'fog'
-  | 'wind';
+  | 'wind'
+  /** An airport temperature with no description of the sky. */
+  | 'thermo';
 
 export type WeatherNow = {
   /** From the airport reading only; null when that reading is late or missing. */
   tempF: number | null;
+  /** The airport's own description, or '' when it gave none. */
   text: string;
   kind: WeatherKind;
   /** ISO time of the airport reading, or null when the reading was missing. */
@@ -81,6 +86,7 @@ export function weatherKind(text: string, isDay: boolean): WeatherKind {
 type NwsPeriod = {
   name: string;
   startTime: string;
+  endTime?: string;
   isDaytime: boolean;
   temperature: number;
   temperatureUnit: string;
@@ -161,13 +167,17 @@ export async function getWeather(): Promise<WeatherReport | null> {
     }>(`/stations/${STATION}/observations/latest`, 600),
   ]);
 
-  const periods = forecast?.properties?.periods;
+  // Drop periods that have already ended: the NWS issues the forecast a few
+  // times a day, so by evening its first period can be a daytime one that is over.
+  const nowMs = Date.now();
+  const periods = forecast?.properties?.periods?.filter(
+    (pd) => !pd.endTime || new Date(pd.endTime).getTime() > nowMs,
+  );
   if (!periods?.length) return null;
   const days = groupPeriods(periods);
   if (!days.length) return null;
 
-  const first = periods[0];
-  const isDay = first.isDaytime;
+  const isDay = isDaylight(new Date(nowMs));
   // "Right now" comes only from a real airport reading under three hours old.
   // When it is late, missing or fails NWS quality control, tempF is null: the
   // header hides its temperature and /weather shows the forecast instead.
@@ -178,14 +188,15 @@ export async function getWeather(): Promise<WeatherReport | null> {
   const qcOk = !p?.temperature?.qualityControl || !['X', 'Q', 'B'].includes(p.temperature.qualityControl);
   const f = typeof c === 'number' && Number.isFinite(c) ? Math.round((c * 9) / 5 + 32) : null;
   const obsTemp = fresh && qcOk && f !== null && f > -30 && f < 130 ? f : null;
-  const obsText = obsTemp !== null ? p?.textDescription?.trim() : '';
-  const text = obsText || first.shortForecast;
+  // The words and icon describe the airport reading only. With no description
+  // the reading still shows, with a plain thermometer, never the forecast's words.
+  const text = obsTemp !== null ? p?.textDescription?.trim() ?? '' : '';
 
   return {
     now: {
       tempF: obsTemp,
       text,
-      kind: weatherKind(text, isDay),
+      kind: text ? weatherKind(text, isDay) : 'thermo',
       observedAt: obsTemp !== null ? p!.timestamp! : null,
     },
     days,
