@@ -8,6 +8,12 @@
  * ("Lanes Closed", "N/A", "Update Pending") with empty minutes. We read it
  * defensively and never fill a gap: a lane without a number shows its status.
  *
+ * The feed can keep a lane's old minutes and lane count after the lane or the
+ * whole crossing closes. So a number is shown only while CBP marks the lane as
+ * reporting ("delay" or "no delay") and the crossing as open. A closed
+ * crossing (port_status "Closed", "Temporarily Closed"...) shows "Closed" on
+ * every lane, with no minutes and no lane count.
+ *
  * Runs on the server and is cached for 5 minutes. If CBP is slow, down or
  * changes the format, getBorderWaits() returns null and the page shows a note
  * with a link to CBP's own page instead of numbers.
@@ -68,19 +74,32 @@ const num = (v: unknown): number | null => {
 };
 const obj = (v: unknown): Raw | null => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Raw) : null);
 
+/** CBP's word for a crossing that is shut: "Closed", "Temporarily Closed"... */
+export const isPortClosed = (portStatus: string): boolean => /closed/i.test(portStatus);
+
+/** Only these lane statuses mean CBP is reporting a current wait for the lane. */
+const isReporting = (status: string): boolean => {
+  const s = status.toLowerCase();
+  return s === 'delay' || s === 'no delay';
+};
+
 /** A lane the crossing does not have at all ("N/A" with no number) is left out. */
-function lane(group: Raw | null, key: string, kind: LaneKind): LaneWait | null {
+function lane(group: Raw | null, key: string, kind: LaneKind, portClosed: boolean): LaneWait | null {
   const l = obj(group?.[key]);
   if (!l) return null;
   const status = str(l.operational_status);
-  const minutes = num(l.delay_minutes);
-  if (minutes === null && (status === '' || status.toUpperCase() === 'N/A')) return null;
-  return { kind, minutes, lanesOpen: num(l.lanes_open), status, updated: str(l.update_time) };
+  const rawMinutes = num(l.delay_minutes);
+  if (rawMinutes === null && (status === '' || status.toUpperCase() === 'N/A')) return null;
+  const updated = str(l.update_time);
+  if (portClosed) return { kind, minutes: null, lanesOpen: null, status: 'Closed', updated };
+  // A closed, pending or unreported lane can still carry an old number: show none.
+  if (!isReporting(status)) return { kind, minutes: null, lanesOpen: null, status, updated };
+  return { kind, minutes: rawMinutes, lanesOpen: num(l.lanes_open), status, updated };
 }
 
-function lanes(group: Raw | null, keys: [string, LaneKind][]): LaneWait[] {
+function lanes(group: Raw | null, keys: [string, LaneKind][], portClosed: boolean): LaneWait[] {
   if (!group || str(group.maximum_lanes).toUpperCase() === 'N/A') return [];
-  return keys.map(([k, kind]) => lane(group, k, kind)).filter((l): l is LaneWait => l !== null);
+  return keys.map(([k, kind]) => lane(group, k, kind, portClosed)).filter((l): l is LaneWait => l !== null);
 }
 
 function toCrossing(row: Raw): Crossing | null {
@@ -91,22 +110,32 @@ function toCrossing(row: Raw): Crossing | null {
   if (!inArea) return null;
   // The feed has a row for the El Paso port as a whole with no crossing name; the bridges have their own rows.
   if (!crossingName) return null;
-  const cars = lanes(obj(row.passenger_vehicle_lanes), [
-    ['standard_lanes', 'standard'],
-    ['NEXUS_SENTRI_lanes', 'sentri'],
-    ['ready_lanes', 'ready'],
-  ]);
-  const walk = lanes(obj(row.pedestrian_lanes), [
-    ['standard_lanes', 'standard'],
-    ['ready_lanes', 'ready'],
-  ]);
+  const portStatus = str(row.port_status);
+  const closed = isPortClosed(portStatus);
+  const cars = lanes(
+    obj(row.passenger_vehicle_lanes),
+    [
+      ['standard_lanes', 'standard'],
+      ['NEXUS_SENTRI_lanes', 'sentri'],
+      ['ready_lanes', 'ready'],
+    ],
+    closed,
+  );
+  const walk = lanes(
+    obj(row.pedestrian_lanes),
+    [
+      ['standard_lanes', 'standard'],
+      ['ready_lanes', 'ready'],
+    ],
+    closed,
+  );
   if (cars.length === 0 && walk.length === 0) return null;
   return {
     portNumber,
     name: crossingName,
     portName,
     hours: str(row.hours),
-    portStatus: str(row.port_status),
+    portStatus,
     notice: str(row.construction_notice),
     cars,
     walk,
@@ -131,6 +160,21 @@ function rank(c: Crossing): number {
   return i === -1 ? ORDER.length : i;
 }
 
+/** Turns CBP's feed into the crossings we show, or null when it has none we can read. Pure, so it can be tested. */
+export function parseBorderFeed(data: unknown): BorderReport | null {
+  if (!Array.isArray(data)) return null;
+  const rows = data.map(obj).filter((r): r is Raw => r !== null);
+  const crossings = rows
+    .map(toCrossing)
+    .filter((c): c is Crossing => c !== null)
+    .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
+  if (crossings.length === 0) return null;
+  const first = rows.find((r) => PREFIXES.some((p) => str(r.port_number).startsWith(p))) ?? rows[0];
+  const date = str(first?.date);
+  const time = str(first?.time);
+  return { crossings, updated: friendlyStamp(date, time) };
+}
+
 export async function getBorderWaits(): Promise<BorderReport | null> {
   try {
     const res = await fetch(FEED, {
@@ -139,18 +183,7 @@ export async function getBorderWaits(): Promise<BorderReport | null> {
       signal: AbortSignal.timeout(8000),
     });
     if (!res.ok) return null;
-    const data: unknown = await res.json();
-    if (!Array.isArray(data)) return null;
-    const rows = data.map(obj).filter((r): r is Raw => r !== null);
-    const crossings = rows
-      .map(toCrossing)
-      .filter((c): c is Crossing => c !== null)
-      .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
-    if (crossings.length === 0) return null;
-    const first = rows.find((r) => PREFIXES.some((p) => str(r.port_number).startsWith(p))) ?? rows[0];
-    const date = str(first?.date);
-    const time = str(first?.time);
-    return { crossings, updated: friendlyStamp(date, time) };
+    return parseBorderFeed(await res.json());
   } catch {
     return null;
   }
