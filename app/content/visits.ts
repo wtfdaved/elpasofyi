@@ -108,8 +108,9 @@ export const VISITS: Record<string, Visit> = {
     closed: [XMAS, NEW_YEAR],
   },
   'el-paso-museum-of-history': {
-    open: TUE_SUN, slot: 'any', hours: 1.5, kids: true, indoor: true,
-    source: 'https://history.elpasotexas.gov/visit',
+    // Wednesday to Saturday 10 a.m. to 6 p.m., Sunday 11 a.m. to 3 p.m., per its visit page (checked Dec 24, 2026).
+    open: WED_SUN, slot: 'any', hours: 1.5, kids: true, indoor: true,
+    source: 'https://epmuseumofhistory.org/visit/plan-your-visit',
     // Closed on City holidays; the city closes on Dec 25 and Jan 1.
     closed: [XMAS, NEW_YEAR],
   },
