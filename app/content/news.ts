@@ -124,7 +124,7 @@ const POSTS: NewsPost[] = [
     updated: '2026-12-24',
     category: 'Events',
     readMinutes: 2,
-    tags: ['holidays', 'free', 'music', 'live music', 'sunland park', 'downtown', 'family', 'kids', 'dance', 'new year', 'winterfest'],
+    tags: ['holidays', 'free', 'music', 'live music', 'sunland park', 'downtown', 'family', 'kids', 'dance', 'new year', 'winterfest', 'library', 'streetcar'],
     sources: [
       { label: 'Visit El Paso \u2014 Extremo Tropical, December 26', url: 'https://visitelpaso.com/events/extremo-tropical-2026-12-26' },
       { label: 'Visit El Paso \u2014 Mariachi Trio Mexico De Noche, December 27', url: 'https://visitelpaso.com/events/mariachi-trio-mexico-de-noche-2026-12-27' },
@@ -135,7 +135,7 @@ const POSTS: NewsPost[] = [
       { label: 'WinterFest \u2014 Special events', url: 'https://epwinterfest.com/special-events' },
     ],
     body: [
-      '**Updated December 24:** we added WinterFest Holiday Fiestas at San Jacinto Plaza on December 26 and a free board game day at the Sergio Troncoso library on December 28.',
+      '**Updated December 24:** we added WinterFest Holiday Fiestas at San Jacinto Plaza on December 26, a free board game day at the Sergio Troncoso library on December 28, and two WinterFest events on January 2: morning cartoons at the Enrique Moreno library and a cookies and cocoa streetcar ride.',
       'Four more picks for the days after Christmas, each checked with its own listing on December 22. For more, see our [plans through January 2](/news/el-paso-events-dec-22-jan-2-2026) and our [free things to do this winter](/news/free-things-to-do-in-el-paso-this-winter).',
       '## Weekdays through Thursday, December 31: the holiday model train downtown',
       'Sunflower Bank runs its holiday model train display at its downtown branch, 201 E. Main, Suite 200, Monday through Friday from 11:30 a.m. to 2:30 p.m. It\u2019s free and open to the public. It\u2019s closed on December 25, and the bank says its locations close at noon on December 24, so call the branch at (915) 881-6702 before you go that day.',
@@ -147,6 +147,10 @@ const POSTS: NewsPost[] = [
       'Extremo Tropical plays Franklin\u2019s Lounge, 1200 Futurity Drive in Sunland Park, New Mexico, from 8:30 p.m. to midnight. The listing says admission is free.',
       '## Sunday, December 27: Mariachi Trio Mexico De Noche at Franklin\u2019s Lounge',
       'Mariachi Trio Mexico De Noche plays the same lounge from 5 to 6:30 p.m. The listing doesn\u2019t give a price, so call (575) 874-5213 before you go.',
+      '## Saturday, January 2: Saturday Morning Cartoons and Hot Chocolate',
+      'The Enrique Moreno Library, 7380 Alameda Ave., shows Saturday morning cartoons with hot chocolate at 9:15 a.m. WinterFest lists it on Saturdays through January 2 and doesn\u2019t give a price.',
+      '## Saturday, January 2: Cookies & Cocoa Read & Ride on the streetcar',
+      'Ride Streetcar Unit 1511 from 6 to 7 p.m., boarding at the Arts District Stop, 501 N. Oregon St., in front of the Main Library. WinterFest says cookies and cocoa are served at the Main Library from 5:30 p.m. while supplies last. It doesn\u2019t give a price.',
       '## Sunday, January 3: a free beginner country 2-step class',
       'El Paso Ballroom Dance Academy, 7220 N. Mesa St., teaches a free beginner country 2-step class from 4 to 5 p.m. The listing calls it a free class for beginners.',
     ],
