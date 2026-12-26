@@ -38,13 +38,13 @@ export default function RightNow({ next }: { next?: { name: string; when: string
     };
   }, []);
 
-  const cell = 'flex min-w-0 items-center gap-3 rounded-2xl bg-white/90 px-4 py-3 text-left shadow-card ring-1 ring-black/5 backdrop-blur transition-colors hover:bg-white';
+  const cell = 'flex h-full min-h-[4.75rem] min-w-0 items-center gap-3 rounded-2xl bg-white/90 px-4 py-3 text-left shadow-card ring-1 ring-black/5 backdrop-blur transition-colors hover:bg-white';
   const label = 'block text-[0.65rem] font-bold uppercase tracking-[0.14em] text-ink-faint';
   const value = 'block truncate text-sm font-extrabold text-ink';
 
   return (
     <ul className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4" aria-label="Right now in El Paso">
-      <li>
+      <li className="min-w-0">
         <Link href="/weather" className={cell}>
           {weather ? (
             <WeatherIcon kind={weather.now.kind} className="h-7 w-7 shrink-0 text-sun" />
@@ -59,7 +59,7 @@ export default function RightNow({ next }: { next?: { name: string; when: string
           </span>
         </Link>
       </li>
-      <li>
+      <li className="min-w-0">
         <Link href="/do/scenic-drive-overlook" className={cell}>
           <Sunset className="h-7 w-7 shrink-0 text-sun" aria-hidden />
           <span className="min-w-0">
@@ -68,7 +68,7 @@ export default function RightNow({ next }: { next?: { name: string; when: string
           </span>
         </Link>
       </li>
-      <li>
+      <li className="min-w-0">
         <Link href="/border-wait-times" className={cell}>
           <Car className="h-7 w-7 shrink-0 text-sun" aria-hidden />
           <span className="min-w-0">
@@ -79,7 +79,7 @@ export default function RightNow({ next }: { next?: { name: string; when: string
           </span>
         </Link>
       </li>
-      <li>
+      <li className="min-w-0">
         <Link href={next?.href ?? '/events'} className={cell}>
           <CalendarDays className="h-7 w-7 shrink-0 text-sun" aria-hidden />
           <span className="min-w-0">

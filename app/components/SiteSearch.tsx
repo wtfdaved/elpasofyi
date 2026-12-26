@@ -107,7 +107,7 @@ export default function SiteSearch({ items, popular = [] }: { items: SearchItem[
             {hits.length ? `${hits.length} result${hits.length === 1 ? '' : 's'} for “${q.trim()}”` : `Nothing yet for “${q.trim()}”. Try a shorter word.`}
           </p>
           {counts.length > 1 && (
-            <div className="-mx-5 mt-4 overflow-x-auto px-5 sm:mx-0 sm:px-0">
+            <div className="no-scrollbar -mx-5 mt-4 overflow-x-auto px-5 sm:mx-0 sm:px-0">
               <div className="flex gap-2 pb-1">
                 <button type="button" onClick={() => setType('all')} className={`pill shrink-0 ${type === 'all' ? 'pill-on' : ''}`}>
                   All {hits.length}
