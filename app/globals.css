@@ -170,3 +170,10 @@ label:has(> input.sr-only:focus-visible) {
   font-size: 12px;
   font-weight: 600;
 }
+
+/* Our search boxes draw their own clear button, so hide the browser's. */
+input[type='search']::-webkit-search-cancel-button,
+input[type='search']::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
