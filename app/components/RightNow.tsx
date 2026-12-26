@@ -43,7 +43,7 @@ export default function RightNow({ next }: { next?: { name: string; when: string
   const value = 'block truncate text-sm font-extrabold text-ink';
 
   return (
-    <ul className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4" aria-label="Right now in El Paso">
+    <ul className="grid auto-rows-fr grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4" aria-label="Right now in El Paso">
       <li className="min-w-0">
         <Link href="/weather" className={cell}>
           {weather ? (
