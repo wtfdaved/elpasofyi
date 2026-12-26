@@ -37,6 +37,27 @@ export interface NewsPost {
 
 const POSTS: NewsPost[] = [
   {
+    slug: 'wyler-tramway-transfer-tpwd-january-2027',
+    title: 'Texas Parks and Wildlife will weigh handing off the old Wyler tramway',
+    dek: 'On January 28 the state parks commission considers transferring the original tramway on Ranger Peak, closed since 2018. Crown Castle, which keeps communications equipment up there, says it is willing to take it. Comments are open until January 27.',
+    date: '2026-12-26',
+    category: 'Outdoors',
+    readMinutes: 2,
+    tags: ['wyler tramway', 'franklin mountains', 'state parks'],
+    sources: [
+      { label: 'Texas Parks and Wildlife \u2014 Public comment: land disposition and easements at Franklin Mountains State Park', url: 'https://tpwd.texas.gov/business/feedback/public_comment/proposals/202701_real_estate_el_paso_county.phtml' },
+    ],
+    body: [
+      'The old Wyler Aerial Tramway may soon stop being the state\u2019s problem. Texas Parks and Wildlife staff are asking the parks commission, at its meeting on Thursday, January 28, 2027, to let the department give up about 2 acres at Franklin Mountains State Park and grant two easements, an aerial one over about 3 acres plus access and parking, so that another owner can take over the original tramway.',
+      'The draft resolution names Crown Castle, the company that already leases the tramway for communications equipment on Ranger Peak, and says it has offered to buy the tramway and maintain it for its own use. Nothing is approved yet: it is item 12 on the commission\u2019s agenda.',
+      '## Why the state wants out',
+      'The tramway was built in 1959, Texas Parks and Wildlife has run it since 2001, and it has been closed to the public since 2018 after an engineering study raised safety concerns. The department now calls the original hardware obsolete and beyond repair, and says owning it is a liability.',
+      'This is not the end of riding up Ranger Peak. Texas Parks and Wildlife is building a new tramway to replace the old one, and hasn\u2019t given an opening date. Our [tramway explainer](/news/wyler-tramway-rebuild) has the background on that project.',
+      '## How to weigh in',
+      'Texas Parks and Wildlife takes online comments on the proposal until 5 p.m. on Wednesday, January 27, the day before the meeting. The comment form is on the department\u2019s public comment page, listed under our sources.',
+    ],
+  },
+  {
     slug: 'where-to-watch-sun-bowl-2026-el-paso',
     title: 'Where to watch the Sun Bowl in El Paso, and where to eat on game day',
     dek: 'SMU and UCLA kick off at noon on Thursday, December 31. How to see it in the stadium, at two free fan parties or on CBS channel 4, plus places to eat near UTEP before and after.',
@@ -233,6 +254,7 @@ const POSTS: NewsPost[] = [
     sources: [
       { label: 'UTEP Athletics \u2014 2027 Mountain West schedule', url: 'https://utepminers.com/news/2026/8/12/mens-basketball-utep-announces-2027-mens-basketball-mountain-west-schedule.aspx' },
       { label: 'UTEP Athletics \u2014 men\u2019s basketball schedule', url: 'https://utepminers.com/sports/mens-basketball/schedule' },
+      { label: 'UTEP Athletics \u2014 women\u2019s basketball schedule', url: 'https://utepminers.com/sports/womens-basketball/schedule/2026-27' },
       { label: 'UTEP Athletics \u2014 New Mexico game sold out, Dec. 22', url: 'https://utepminers.com/news/2026/12/22/mens-basketball-utep-set-to-host-new-mexico-on-january-2nd-in-sold-out-gecu-arena-at-the-don-haskins-center.aspx' },
       { label: 'El Paso Live \u2014 Gabriel Iglesias: The 1976 Tour', url: 'https://elpasolive.com/events/gabriel-iglesias-the-1976-tour' },
       { label: 'Texas Parks and Wildlife \u2014 Peak Challenge: North Franklin', url: 'https://tpwd.texas.gov/calendar/franklin-mountains/peak-challenge-NF' },
@@ -271,6 +293,7 @@ const POSTS: NewsPost[] = [
       '- **Tuesday, January 12, 8 p.m.:** Nevada',
       '- **Saturday, January 23, 7 p.m.:** UC Davis',
       '- **Saturday, January 30, 7 p.m.:** San Jose State',
+      'UTEP women\u2019s basketball opens its January home games in the same arena: **Wednesday, January 6, 7 p.m.** against UC Davis, a Military Night, and **Saturday, January 9, 2 p.m.** against San Jose State, a Noche Latina. Times are as UTEP Athletics lists them.',
       '## Wednesday, January 6: a free WE HIKE talk',
       'WE HIKE founder and president Lisa Enriquez talks about the group\u2019s free outdoor programs at the District 4 community meeting, 5:30 to 6:30 p.m. at the Northeast Regional Command Center, 9600 Dyer St. It\u2019s free, hosted with the City of El Paso.',
       '## January 7 to 10: Gabriel Iglesias at the Plaza Theatre',
@@ -715,9 +738,10 @@ const POSTS: NewsPost[] = [
       { label: 'Sun Bowl Association \u2014 Stadium policies', url: 'https://sunbowl.org/plan-your-game-day/stadium-policies' },
       { label: 'Ardovino\u2019s Desert Crossing \u2014 New Year\u2019s Eve', url: 'https://www.ardovinos.com/new-years-eve' },
       { label: 'Sunset Parlor \u2014 Elegant Alchemy New Year\u2019s Eve', url: 'https://www.sunsetparlor.com/event-details-registration/new-year-eve-elegant-alchemy-celebration-2' },
+      { label: 'Lowbrow Palace \u2014 Calendar', url: 'https://lowbrowpalace.com/calendar/' },
     ],
     body: [
-      '**Updated December 26:** we added Elegant Alchemy, a sober New Year\u2019s Eve at Sunset Parlor downtown. On December 25 we added the Chill & Cheer party at Ardovino\u2019s Desert Crossing in Sunland Park and the Sun Bowl\u2019s stadium rules, and corrected the La Nube countdown, which is a special event. On December 24 we added a New Year\u2019s Eve Salsa Gala on North Mesa, New Year\u2019s Eve and New Year\u2019s Day hours for Coffee Box on Zaragoza, and free meter parking on New Year\u2019s Day. On December 23 we added what is closed on New Year\u2019s Day and Sun Metro\u2019s holiday bus and streetcar schedule. On December 21 we added a noon countdown for kids at La Nube and two guided First Day Hikes. The city still has not announced a 2026 Star Drop.',
+      '**Updated December 26:** we added Elegant Alchemy, a sober New Year\u2019s Eve at Sunset Parlor downtown, and CHAN: Mexican Rave, an all-ages night at Lowbrow Palace. On December 25 we added the Chill & Cheer party at Ardovino\u2019s Desert Crossing in Sunland Park and the Sun Bowl\u2019s stadium rules, and corrected the La Nube countdown, which is a special event. On December 24 we added a New Year\u2019s Eve Salsa Gala on North Mesa, New Year\u2019s Eve and New Year\u2019s Day hours for Coffee Box on Zaragoza, and free meter parking on New Year\u2019s Day. On December 23 we added what is closed on New Year\u2019s Day and Sun Metro\u2019s holiday bus and streetcar schedule. On December 21 we added a noon countdown for kids at La Nube and two guided First Day Hikes. The city still has not announced a 2026 Star Drop.',
       'New Year\u2019s Eve lands on a Thursday this year, and in El Paso it starts at breakfast. The Sun Bowl kicks off at noon, which means the city gets a full day of plans before anyone counts down to 2027.',
       'Here is what organizers have confirmed so far, in the order the day runs. We have left out prices on purpose: check the organizer\u2019s page before you buy.',
       '## The night before: Fan Fiesta',
@@ -739,6 +763,8 @@ const POSTS: NewsPost[] = [
       '- **New Year\u2019s Eve Salsa Gala, doors at 9 p.m.:** El Paso Ballroom Dance Academy, 7220 N. Mesa St., hosts social dancing from 10 p.m. to 3 a.m. with DJ Mane and DJ J Vibes playing salsa, bachata and cha cha cha. There\u2019s a midnight champagne toast, it\u2019s BYOB, and singles and couples are welcome. Tickets cost less in advance than at the door.',
       '## The night: Sunland Park',
       '- **Chill & Cheer New Year\u2019s Eve Party, 6 p.m. to 12:30 a.m.:** [Ardovino\u2019s Desert Crossing](/eat/ardovinos-desert-crossing), 1 Ardovinos Dr. in Sunland Park, New Mexico, hosts a buffet party with a free champagne toast at midnight. Drinks aren\u2019t included otherwise, and there\u2019s a cash bar. Ardovino\u2019s says its early ticket price ends Monday, December 28, and tax, a service fee, gratuity and a transaction fee are added on top.',
+      '## The night: an all-ages rave downtown',
+      '- **CHAN: Mexican Rave, doors and show at 9 p.m.:** Lowbrow Palace, 1006 Texas Ave., lists the night as all ages, with tickets sold ahead. Check its calendar for tickets before you go.',
       '## The night: a sober celebration downtown',
       '- **Elegant Alchemy, 8:30 p.m. to 12:30 a.m.:** Sunset Parlor, 1307 N. Oregon St., hosts an alcohol-free New Year\u2019s Eve with a mocktail bar, breathwork and guided movement, a sound bath, snacks, a midnight toast and a dance party from 11:45 p.m. Sunset Parlor says only 35 spots are available, so reserve ahead on its site, and bring a yoga mat or blanket.',
       '## The city\u2019s Star Drop: not announced yet',
