@@ -19,7 +19,7 @@ import { STAYS } from './content/stays';
 import { NEWS, formatDate } from './content/news';
 import { upcomingEvents } from './content/events';
 import { postPhotoKey } from './lib/newsphoto';
-import { getPhoto } from './content/photos';
+import { getPhoto, photoAt } from './content/photos';
 import { SITE } from './content/site';
 import { allMapPins } from './lib/mappins';
 
@@ -292,7 +292,7 @@ export default function HomePage() {
                 <Link href={`/guides/${g.slug}`} className="group block overflow-hidden rounded-xl2 border border-sand-line bg-white">
                   {p && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={p.src} alt="" loading="lazy" className="h-44 w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+                    <img src={photoAt(p, 640)} alt="" loading="lazy" className="h-44 w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
                   )}
                   <span className="block p-4">
                     <span className="text-xs font-bold uppercase tracking-[0.12em] text-sun">{g.length}</span>

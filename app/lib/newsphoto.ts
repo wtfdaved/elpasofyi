@@ -2,10 +2,11 @@ import type { NewsPost } from '../content/news';
 import { getPhoto, type Photo } from '../content/photos';
 
 /**
- * A photo to sit beside a news post on cards. Posts have no photos of their
- * own, so we pick one of the site's licensed photos by topic. The picture is
- * there for mood, not as a picture of the story, so cards give it empty alt
- * text, and every page that shows one lists its credit.
+ * A photo for a news post. Each post has its own lead photo in
+ * photos-posts.ts (`news/<slug>`). An older fallback picks one of the site's
+ * licensed photos by topic, for a post that has none yet. Cards give the
+ * picture empty alt text because the headline sits right beside it, and every
+ * page that shows one lists its credit.
  */
 const BY_TAG: [RegExp, string][] = [
   [/sun bowl|football|utep|miners/, 'do/utep-miners'],
@@ -28,8 +29,10 @@ const BY_CATEGORY: Record<NewsPost['category'], string> = {
   'Site Update': 'do/scenic-drive-overlook',
 };
 
-/** The photo key for a post: an explicit `photo`, else one matched from its title and tags, else its category's. */
+/** The photo key for a post: its own `news/<slug>`, else an explicit `photo`, else one matched from its title and tags, else its category's. */
 export function postPhotoKey(post: NewsPost): string {
+  const own = `news/${post.slug}`;
+  if (getPhoto(own)) return own;
   if (post.photo && getPhoto(post.photo)) return post.photo;
   const text = `${post.title} ${post.tags.join(' ')}`.toLowerCase();
   for (const [re, key] of BY_TAG) if (re.test(text) && getPhoto(key)) return key;

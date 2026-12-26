@@ -4,7 +4,9 @@ import { notFound } from 'next/navigation';
 import { ExternalLink } from 'lucide-react';
 import Breadcrumbs from '../../components/Breadcrumbs';
 import ShareBar from '../../components/ShareBar';
-import { CATEGORY_SLUGS } from '../../lib/newsphoto';
+import { CATEGORY_SLUGS, postPhoto } from '../../lib/newsphoto';
+import PagePhoto from '../../components/PagePhoto';
+import { shareImage } from '../../content/photos';
 import Prose from '../../components/Prose';
 import BookingBox from '../../components/BookingBox';
 import { PartnerStayPicks } from '../../components/PartnerStays';
@@ -25,6 +27,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const post = getPost(slug);
   if (!post) return { title: 'Not found' };
+  const image = shareImage(postPhoto(post), SITE.url);
   return {
     title: post.title,
     description: post.dek,
@@ -38,13 +41,13 @@ export async function generateMetadata({
       type: 'article',
       publishedTime: post.date,
       ...(post.updated ? { modifiedTime: post.updated } : {}),
-      images: [{ url: '/og-image.svg', width: 1200, height: 630, alt: 'elpaso.fyi' }],
+      images: [image],
     },
     twitter: {
       card: 'summary_large_image',
       title: post.title,
       description: post.dek,
-      images: ['/og-image.svg'],
+      images: [image.url],
     },
   };
 }
@@ -101,6 +104,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   if (!post) notFound();
 
   const more = NEWS.filter((p) => p.slug !== post.slug).slice(0, 3);
+  const photo = postPhoto(post);
 
   const schema = {
     '@context': 'https://schema.org',
@@ -113,6 +117,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
     author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
     publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
     keywords: post.tags.join(', '),
+    ...(photo ? { image: shareImage(photo, SITE.url).url } : {}),
   };
 
   return (
@@ -142,6 +147,8 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
           <p className="mt-4 text-lg leading-relaxed text-ink-soft">{post.dek}</p>
           <ShareBar path={`/news/${post.slug}`} title={post.title} className="mt-6" />
         </header>
+
+        <PagePhoto photo={photo} priority />
 
         <div className="mt-10">
           <Prose body={post.body} />

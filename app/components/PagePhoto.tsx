@@ -1,7 +1,7 @@
 import type { Photo } from '../content/photos';
 
 /** A page's lead photo with its required credit line. Renders nothing without a photo. */
-export default function PagePhoto({ photo }: { photo?: Photo }) {
+export default function PagePhoto({ photo, priority = false }: { photo?: Photo; priority?: boolean }) {
   if (!photo) return null;
   return (
     <figure className="mt-10 max-w-4xl">
@@ -12,6 +12,7 @@ export default function PagePhoto({ photo }: { photo?: Photo }) {
         width={photo.width}
         height={photo.height}
         decoding="async"
+        {...(priority ? { fetchPriority: 'high' as const } : {})}
         className="max-h-[32rem] w-full rounded-2xl object-cover"
       />
       <figcaption className="mt-2 text-xs text-ink-faint">
@@ -28,6 +29,7 @@ export default function PagePhoto({ photo }: { photo?: Photo }) {
           photo.license
         )}
         {photo.sourceUrl.startsWith('https://commons.wikimedia.org/') && ', via Wikimedia Commons'}
+        {photo.sourceUrl.startsWith('https://unsplash.com/') && ', on Unsplash'}
       </figcaption>
     </figure>
   );

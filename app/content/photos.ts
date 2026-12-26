@@ -1,10 +1,13 @@
+import { POST_PHOTOS } from './photos-posts';
+
 /**
- * Photos. Only freely licensed pictures go here (Wikimedia Commons or the
- * site's own), each with its author, license and source page, because the
+ * Photos. Only freely licensed pictures go here (Wikimedia Commons, Unsplash or
+ * the site's own), each with its author, license and source page, because the
  * credit line on the page is part of the license.
  *
  * Keys are the page path without the leading slash: `do/<slug>`,
- * `neighborhoods/<slug>`, `guides/<slug>`, or `stay/<slug>` for a hotel on /stay. A page with no entry shows no photo.
+ * `neighborhoods/<slug>`, `guides/<slug>`, `news/<slug>`, or `stay/<slug>` for a hotel on /stay. A page with no entry shows no photo.
+ * Lead photos for Dispatch posts, and for guides added since December 26, 2026, live in photos-posts.ts.
  */
 
 export interface Photo {
@@ -440,6 +443,41 @@ export const PHOTOS: Record<string, Photo> = {
   },
 };
 
+Object.assign(PHOTOS, POST_PHOTOS);
+
 export function getPhoto(key: string): Photo | undefined {
   return PHOTOS[key];
+}
+
+/** Wikimedia's standard thumbnail widths, so a smaller copy is already made and cached. */
+const COMMONS_WIDTHS = [330, 500, 960, 1280];
+
+/**
+ * The photo's address at about `width` pixels wide, for cards and thumbnails.
+ * Unsplash and Commons pictures are resized by their own image servers; the
+ * site's own files are already 1200 wide and come back unchanged.
+ */
+export function photoAt(photo: Photo, width: number): string {
+  if (photo.src.startsWith('https://images.unsplash.com/')) {
+    const url = new URL(photo.src);
+    url.searchParams.set('w', String(width));
+    url.searchParams.set('h', String(Math.round((width * photo.height) / photo.width)));
+    return url.toString();
+  }
+  if (photo.src.startsWith('https://upload.wikimedia.org/')) {
+    const fit = COMMONS_WIDTHS.find((w) => w >= width && w <= photo.width) ?? photo.width;
+    return photo.src.replace(/\/(lossy-page1-)?\d+px-/, (_m, lossy = '') => `/${lossy}${fit}px-`);
+  }
+  return photo.src;
+}
+
+/** The photo's address as a full URL, for social share cards. */
+export function absolutePhotoUrl(photo: Photo, siteUrl: string): string {
+  return photo.src.startsWith('/') ? `${siteUrl}${photo.src}` : photo.src;
+}
+
+/** The picture a page shows when someone shares its link: its own photo, or the site card without one. */
+export function shareImage(photo: Photo | undefined, siteUrl: string) {
+  if (!photo) return { url: '/og-image.svg', width: 1200, height: 630, alt: 'elpaso.fyi' };
+  return { url: absolutePhotoUrl(photo, siteUrl), width: photo.width, height: photo.height, alt: photo.alt };
 }

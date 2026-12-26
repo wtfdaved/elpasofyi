@@ -58,6 +58,7 @@ commit, deploy. Every file is typed, so a missing field is a build error rather 
 | `news.ts` | The Dispatch. Newest first is handled by sorting, so just append |
 | `changes.ts` | Openings, closings and moves — the tracker on `/news` and the homepage |
 | `guides.ts` | Itineraries and their stops |
+| `photos.ts`, `photos-posts.ts` | Free-license lead photos with credits. Every news post (`news/<slug>`) and guide (`guides/<slug>`) needs one, or `npm test` fails. Use Unsplash or Wikimedia Commons |
 | `neighborhoods.ts` | Neighborhood profiles |
 | `stays.ts` | Hotels on `/stay` |
 

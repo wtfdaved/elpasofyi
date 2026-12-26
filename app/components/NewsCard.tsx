@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { formatDate, type NewsPost } from '../content/news';
 import { isFresh, postPhoto } from '../lib/newsphoto';
+import { photoAt } from '../content/photos';
 
 /** "New" for a post from the last few days, so returning readers spot what changed. */
 export function FreshBadge({ post }: { post: NewsPost }) {
@@ -21,7 +22,7 @@ export default function NewsCard({ post, size = 'card' }: { post: NewsPost; size
       <Link href={`/news/${post.slug}`} className="group flex items-start gap-4">
         {photo && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={photo.src} alt="" loading="lazy" className="h-20 w-24 shrink-0 rounded-xl object-cover sm:h-24 sm:w-32" />
+          <img src={photoAt(photo, 330)} alt="" loading="lazy" className="h-20 w-24 shrink-0 rounded-xl object-cover sm:h-24 sm:w-32" />
         )}
         <span className="min-w-0">
           <span className="flex flex-wrap items-center gap-2 text-[0.7rem] font-bold uppercase tracking-[0.12em] text-ink-faint">
@@ -43,7 +44,7 @@ export default function NewsCard({ post, size = 'card' }: { post: NewsPost; size
         <span className={`relative block overflow-hidden ${lead ? 'aspect-[16/10]' : 'aspect-[16/9]'}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={photo.src}
+            src={photoAt(photo, lead ? 1280 : 640)}
             alt=""
             loading={lead ? 'eager' : 'lazy'}
             className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
