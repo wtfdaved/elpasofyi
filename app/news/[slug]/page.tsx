@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ExternalLink } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
+import Breadcrumbs from '../../components/Breadcrumbs';
+import ShareBar from '../../components/ShareBar';
+import { CATEGORY_SLUGS } from '../../lib/newsphoto';
 import Prose from '../../components/Prose';
 import BookingBox from '../../components/BookingBox';
 import { PartnerStayPicks } from '../../components/PartnerStays';
@@ -107,13 +110,19 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
 
       <article className="container-custom py-12 sm:py-16">
-        <Link href="/news" className="inline-flex items-center gap-2 text-sm font-medium text-ink-faint hover:text-sun">
-          <ArrowLeft className="h-4 w-4" /> The Dispatch
-        </Link>
+        <Breadcrumbs
+          items={[
+            { label: 'News', href: '/news' },
+            { label: post.category, href: `/news/category/${CATEGORY_SLUGS[post.category]}` },
+            { label: post.title },
+          ]}
+        />
 
         <header className="mt-8 max-w-prose">
           <div className="flex flex-wrap items-center gap-3 text-xs">
-            <span className="chip chip-active">{post.category}</span>
+            <Link href={`/news/category/${CATEGORY_SLUGS[post.category]}`} className="chip chip-active hover:bg-sun hover:border-sun">
+              {post.category}
+            </Link>
             <span className="font-bold uppercase tracking-wider text-ink-faint">
               {formatDate(post.date)}
               {post.updated && post.updated !== post.date ? ` · Updated ${formatDate(post.updated)}` : ''} · {post.readMinutes} min read
@@ -121,6 +130,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
           </div>
           <h1 className="mt-5 text-4xl leading-tight sm:text-5xl">{post.title}</h1>
           <p className="mt-4 text-lg leading-relaxed text-ink-soft">{post.dek}</p>
+          <ShareBar path={`/news/${post.slug}`} title={post.title} className="mt-6" />
         </header>
 
         <div className="mt-10">

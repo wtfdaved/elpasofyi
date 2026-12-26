@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
+import Breadcrumbs from '../../components/Breadcrumbs';
+import ShareBar from '../../components/ShareBar';
 import { NEIGHBORHOODS, getNeighborhood } from '../../content/neighborhoods';
 import { PLACES } from '../../content/places';
 import { THINGS } from '../../content/things-to-do';
@@ -53,14 +54,13 @@ export default async function NeighborhoodPage({ params }: { params: Promise<{ s
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
 
       <article className="container-custom py-12 sm:py-16">
-        <Link href="/neighborhoods" className="inline-flex items-center gap-2 text-sm font-medium text-ink-faint hover:text-sun">
-          <ArrowLeft className="h-4 w-4" /> All neighborhoods
-        </Link>
+        <Breadcrumbs items={[{ label: 'Neighborhoods', href: '/neighborhoods' }, { label: n.name }]} />
 
         <header className="mt-8 max-w-3xl">
           <span className="chip chip-active">{n.side}</span>
           <h1 className="mt-5 text-4xl sm:text-5xl">{n.name}</h1>
           <p className="mt-4 text-lg leading-relaxed text-ink-soft">{n.oneLiner}</p>
+          <ShareBar path={`/neighborhoods/${n.slug}`} title={n.name} className="mt-6" />
         </header>
 
         <PagePhoto photo={getPhoto(`neighborhoods/${n.slug}`)} />

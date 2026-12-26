@@ -1,7 +1,8 @@
 import { CalendarDays, ExternalLink } from 'lucide-react';
-import { formatEventDate, upcomingEvents } from '../content/events';
+import { formatEventDate, upcomingEvents, type UpcomingEvent } from '../content/events';
+import AddToCalendar from './AddToCalendar';
 
-function countdown(daysAway: number, happeningNow: boolean): string {
+export function countdown(daysAway: number, happeningNow: boolean): string {
   if (happeningNow) return 'Happening now';
   if (daysAway === 0) return 'Today';
   if (daysAway === 1) return 'Tomorrow';
@@ -14,14 +15,25 @@ function countdown(daysAway: number, happeningNow: boolean): string {
  * The next confirmed events on the calendar. Recomputed from the current date,
  * so it moves forward on its own as dates pass.
  */
-export default function HappeningNext({ limit = 4, tone = 'light' }: { limit?: number; tone?: 'light' | 'dark' }) {
-  const upcoming = upcomingEvents().slice(0, limit);
+export default function HappeningNext({
+  limit = 4,
+  tone = 'light',
+  events,
+  columns = 'sm:grid-cols-2',
+}: {
+  limit?: number;
+  tone?: 'light' | 'dark';
+  /** A list to show instead of the next ones on the calendar, e.g. one weekend's. */
+  events?: UpcomingEvent[];
+  columns?: string;
+}) {
+  const upcoming = (events ?? upcomingEvents()).slice(0, limit);
   if (upcoming.length === 0) return null;
 
   const dark = tone === 'dark';
 
   return (
-    <ul className={`grid gap-4 sm:grid-cols-2 ${dark ? '' : ''}`}>
+    <ul className={`grid gap-4 ${columns}`}>
       {upcoming.map(({ event, date, daysAway, happeningNow }) => (
         <li
           key={event.slug}
@@ -66,6 +78,7 @@ export default function HappeningNext({ limit = 4, tone = 'light' }: { limit?: n
               {event.source.label} <ExternalLink className="h-3 w-3" />
             </a>
           )}
+          <AddToCalendar event={event} dark={dark} />
         </li>
       ))}
     </ul>

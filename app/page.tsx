@@ -1,9 +1,12 @@
 import Link from 'next/link';
-import { ArrowRight, Mail } from 'lucide-react';
+import { ArrowRight, Mail, Search } from 'lucide-react';
 import PlanForm from './components/PlanForm';
 import BrowseGrid, { type BrowseItem } from './components/BrowseGrid';
 import MapView from './components/MapView';
-import HappeningNext from './components/HappeningNext';
+import HappeningNext, { countdown } from './components/HappeningNext';
+import NewsCard from './components/NewsCard';
+import NewsTabs from './components/NewsTabs';
+import RightNow from './components/RightNow';
 import ChangeLog from './components/ChangeLog';
 import NewsletterForm from './components/NewsletterForm';
 import SaveButton from './components/SaveButton';
@@ -14,6 +17,8 @@ import { DO_CANON, THINGS } from './content/things-to-do';
 import { GUIDES } from './content/guides';
 import { STAYS } from './content/stays';
 import { NEWS, formatDate } from './content/news';
+import { upcomingEvents } from './content/events';
+import { postPhotoKey } from './lib/newsphoto';
 import { getPhoto } from './content/photos';
 import { SITE } from './content/site';
 import { allMapPins } from './lib/mappins';
@@ -22,6 +27,17 @@ import { allMapPins } from './lib/mappins';
 export const revalidate = 3600;
 
 const HERO = 'do/scenic-drive-overlook';
+const TILES: { label: string; href: string; photo: string; line: string }[] = [
+  { label: 'Eat & Drink', href: '/eat', photo: 'neighborhoods/segundo-barrio', line: '' },
+  { label: 'Things to Do', href: '/do', photo: 'do/hueco-tanks', line: '' },
+  { label: 'Day Trips', href: '/guides/day-trips-from-el-paso', photo: 'do/white-sands-national-park', line: 'White Sands, Mesilla, Guadalupe' },
+  { label: 'Where to Stay', href: '/stay', photo: 'stay/hotel-paso-del-norte', line: 'Downtown hotels worth booking' },
+  { label: 'Neighborhoods', href: '/neighborhoods', photo: 'neighborhoods/kern-place', line: 'Block by block' },
+  { label: 'The Map', href: '/map', photo: 'do/transmountain-road', line: 'Every listing, pinned' },
+  { label: 'Border Wait Times', href: '/border-wait-times', photo: 'guides/crossing-into-juarez', line: 'Live, from CBP' },
+  { label: 'All Guides', href: '/guides', photo: 'guides/getting-around-el-paso', line: '' },
+];
+
 const READY_DAYS = ['first-48-hours-in-el-paso', 'mountain-day', 'downtown-on-foot', 'el-paso-with-kids'];
 
 export default function HomePage() {
@@ -58,43 +74,201 @@ export default function HomePage() {
   places.forEach((p) => !browse.includes(p) && browse.push(p));
 
   const lead = NEWS[0];
-  const rest = NEWS.slice(1, 4);
-  const photoKeys = [HERO, ...days.map((g) => `guides/${g.slug}`), ...things.slice(0, 12).map((t) => t.id)];
+  const latest = NEWS.slice(1, 6);
+  const upcoming = upcomingEvents();
+  const nextUp = upcoming.find((e) => !e.happeningNow) ?? upcoming[0];
+  const tiles = TILES.map((t) => ({
+    ...t,
+    line:
+      t.href === '/eat'
+        ? `${PLACES.length} places, checked by us`
+        : t.href === '/do'
+          ? `${THINGS.length} things, from hikes to museums`
+          : t.href === '/guides'
+            ? `${GUIDES.length} itineraries and how-tos`
+            : t.line,
+  }));
+  const photoKeys = [
+    HERO,
+    ...[lead, ...latest].map(postPhotoKey),
+    ...tiles.map((t) => t.photo),
+    ...days.map((g) => `guides/${g.slug}`),
+    ...things.slice(0, 12).map((t) => t.id),
+  ];
 
   return (
     <>
       {/* ------------------------------------------------------------ hero */}
-      <section className="container-custom grid gap-6 pb-10 pt-6 lg:grid-cols-12">
-        <div className="relative min-h-[26rem] overflow-hidden rounded-xl2 lg:col-span-7">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={hero.src} alt={hero.alt} className="absolute inset-0 h-full w-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 p-7 sm:p-9">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-white/85">El Paso, Texas</p>
-            <h1 className="mt-2 text-4xl leading-[1.02] text-white sm:text-5xl lg:text-6xl">
-              Your El Paso trip,
-              <br />
-              planned in a minute.
-            </h1>
-            <p className="mt-4 max-w-lg text-lg text-white/90">
-              Tell us how long and who is coming. We build the days from {PLACES.length + THINGS.length} places we
-              checked ourselves.
-            </p>
+      <section className="relative isolate overflow-hidden bg-dusk">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={hero.src} alt={hero.alt} className="absolute inset-0 -z-10 h-full w-full object-cover" fetchPriority="high" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/55 via-black/35 to-black/80" />
+        <div className="container-custom flex min-h-[36rem] flex-col justify-end pb-8 pt-20 sm:min-h-[40rem] lg:min-h-[44rem]">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/85">
+            El Paso, Texas · Updated {formatDate(lead.updated ?? lead.date)}
+          </p>
+          <h1 className="mt-3 max-w-3xl text-5xl leading-[0.98] text-white sm:text-6xl lg:text-7xl">
+            El Paso, right now.
+          </h1>
+          <p className="mt-4 max-w-xl text-lg text-white/90 sm:text-xl">
+            Where to eat, what to do and what is on this week. An independent guide we check by hand.
+          </p>
+
+          <form action="/search" role="search" className="relative mt-7 max-w-xl">
+            <label htmlFor="home-q" className="sr-only">
+              Search elpaso.fyi
+            </label>
+            <Search className="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-faint" aria-hidden />
+            <input
+              id="home-q"
+              name="q"
+              type="search"
+              placeholder="Search tacos, hikes, the Sun Bowl..."
+              className="h-14 w-full rounded-2xl border-0 bg-white pl-14 pr-28 text-base text-ink shadow-lift placeholder:text-ink-faint"
+            />
+            <button type="submit" className="absolute right-2 top-1/2 h-10 -translate-y-1/2 rounded-xl bg-sun px-4 text-sm font-bold text-white hover:bg-sun-deep">
+              Search
+            </button>
+          </form>
+
+          <nav aria-label="Jump to" className="-mx-5 mt-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
+            <ul className="flex gap-2 pb-1">
+              {[
+                { label: 'This weekend', href: '/this-weekend', hot: true },
+                { label: 'Eat & drink', href: '/eat' },
+                { label: 'Things to do', href: '/do' },
+                { label: 'Where to stay', href: '/stay' },
+                { label: 'Plan a trip', href: '#plan' },
+                { label: 'News', href: '/news' },
+              ].map((c) => (
+                <li key={c.label} className="shrink-0">
+                  <Link
+                    href={c.href}
+                    className={`inline-flex min-h-[40px] items-center rounded-full px-4 text-sm font-bold backdrop-blur transition-colors ${
+                      c.hot ? 'bg-gold text-ink hover:bg-white' : 'bg-white/15 text-white ring-1 ring-white/30 hover:bg-white/25'
+                    }`}
+                  >
+                    {c.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="mt-8">
+            <RightNow
+              next={
+                nextUp
+                  ? {
+                      name: nextUp.event.name,
+                      when: countdown(nextUp.daysAway, nextUp.happeningNow),
+                      href: '/this-weekend',
+                    }
+                  : undefined
+              }
+            />
           </div>
         </div>
-        <PlanForm className="lg:col-span-5" />
       </section>
 
-      {/* ------------------------------------------------------ coming up */}
-      <section className="border-y border-sand-line bg-white py-10">
-        <div className="container-custom">
-          <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
-            <h2 className="text-2xl">Coming up in El Paso</h2>
-            <Link href="/events" className="text-sm font-bold text-teal hover:text-teal-deep">
-              Full calendar
-            </Link>
+      {/* -------------------------------------------------- latest stories */}
+      <section className="container-custom py-14 sm:py-16">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="eyebrow">Fresh this week</p>
+            <h2 className="mt-2 text-3xl sm:text-4xl">The latest from El Paso</h2>
           </div>
-          <HappeningNext limit={2} />
+          <Link href="/news" className="inline-flex items-center gap-1.5 text-sm font-bold text-teal hover:text-teal-deep">
+            All {NEWS.length} stories <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+        <NewsTabs className="mb-8" />
+        <div className="grid gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <NewsCard post={lead} size="lead" />
+          </div>
+          <ul className="space-y-5 lg:col-span-5">
+            {latest.map((post) => (
+              <li key={post.slug} className="border-b border-sand-line pb-5 last:border-0">
+                <NewsCard post={post} size="row" />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------ on the calendar */}
+      <section className="bg-teal-deep py-14 text-white sm:py-16">
+        <div className="container-custom">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold">On the calendar</p>
+              <h2 className="mt-2 text-3xl text-white sm:text-4xl">Coming up in El Paso</h2>
+              <p className="mt-2 text-white/75">Dates we confirmed with the organizer. Add any of them to your calendar.</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Link href="/this-weekend" className="btn-base rounded-xl bg-gold text-ink hover:bg-white">
+                This weekend <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link href="/events" className="btn-ghost-dark rounded-xl">
+                Full calendar
+              </Link>
+            </div>
+          </div>
+          <HappeningNext limit={3} tone="dark" columns="sm:grid-cols-2 lg:grid-cols-3" />
+          <p className="mt-6 text-sm text-white/70">
+            Running something?{' '}
+            <Link href="/submit" className="font-semibold text-white underline underline-offset-4">
+              Send us your event
+            </Link>
+            .
+          </p>
+        </div>
+      </section>
+
+      {/* ---------------------------------------------------------- explore */}
+      <section className="container-custom py-14 sm:py-16">
+        <p className="eyebrow">Explore</p>
+        <h2 className="mt-2 text-3xl sm:text-4xl">Find your way around</h2>
+        <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          {tiles.map((t) => {
+            const p = getPhoto(t.photo);
+            return (
+              <li key={t.href}>
+                <Link href={t.href} className="group relative block aspect-[4/5] overflow-hidden rounded-xl2 bg-dusk sm:aspect-[4/3]">
+                  {p && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={p.src}
+                      alt=""
+                      loading="lazy"
+                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
+                    />
+                  )}
+                  <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                  <span className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
+                    <span className="block text-lg font-extrabold leading-tight text-white sm:text-xl">{t.label}</span>
+                    {t.line && <span className="mt-1 block text-xs text-white/80 sm:text-sm">{t.line}</span>}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      {/* ------------------------------------------------------------- plan */}
+      <section id="plan" className="scroll-mt-20 border-y border-sand-line bg-sand-deep py-14 sm:py-16">
+        <div className="container-custom grid gap-8 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-6">
+            <p className="eyebrow">Trip planner</p>
+            <h2 className="mt-2 text-3xl sm:text-4xl">Your El Paso trip, planned in a minute</h2>
+            <p className="mt-3 max-w-lg text-lg text-ink-soft">
+              Tell us how long and who is coming. We build the days from {PLACES.length + THINGS.length} places we
+              checked ourselves, and you can save any of them to your trip.
+            </p>
+          </div>
+          <PlanForm className="lg:col-span-6" />
         </div>
       </section>
 
@@ -117,7 +291,7 @@ export default function HomePage() {
                 <Link href={`/guides/${g.slug}`} className="group block overflow-hidden rounded-xl2 border border-sand-line bg-white">
                   {p && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={p.src} alt="" className="h-44 w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+                    <img src={p.src} alt="" loading="lazy" className="h-44 w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
                   )}
                   <span className="block p-4">
                     <span className="text-xs font-bold uppercase tracking-[0.12em] text-sun">{g.length}</span>
@@ -129,33 +303,6 @@ export default function HomePage() {
             );
           })}
         </ul>
-      </section>
-
-      {/* ------------------------------------------------- browse + map */}
-      <section className="border-y border-sand-line bg-white py-16">
-        <div className="container-custom">
-          <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
-            <div>
-              <h2 className="text-3xl sm:text-4xl">Browse and save</h2>
-              <p className="mt-2 text-ink-soft">Tap the heart to keep a place in your trip. No account needed.</p>
-            </div>
-            <Link href="/map" className="text-sm font-bold text-teal hover:text-teal-deep">
-              Open the full map
-            </Link>
-          </div>
-          <div className="grid gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <BrowseGrid items={browse} />
-              <div className="mt-6 flex flex-wrap gap-3">
-                <Link href="/do" className="btn-secondary">All {THINGS.length} things to do</Link>
-                <Link href="/eat" className="btn-secondary">All {PLACES.length} places to eat</Link>
-              </div>
-            </div>
-            <div className="lg:col-span-5">
-              <MapView pins={allMapPins()} heightClass="h-[24rem] lg:h-[40rem]" showLegend={false} />
-            </div>
-          </div>
-        </div>
       </section>
 
       {/* ------------------------------------------------------- the canon */}
@@ -221,37 +368,56 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ------------------------------------------------ news + changes */}
-      <section className="container-custom grid gap-12 py-16 lg:grid-cols-2">
-        <div>
-          <div className="mb-5 flex items-baseline justify-between gap-3">
-            <h2 className="text-2xl">What is going on</h2>
-            <Link href="/news" className="text-sm font-bold text-teal hover:text-teal-deep">
-              All dispatches
+      {/* ------------------------------------------------- browse + map */}
+      <section className="border-y border-sand-line bg-white py-16">
+        <div className="container-custom">
+          <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
+            <div>
+              <h2 className="text-3xl sm:text-4xl">Browse and save</h2>
+              <p className="mt-2 text-ink-soft">Tap the heart to keep a place in your trip. No account needed.</p>
+            </div>
+            <Link href="/map" className="text-sm font-bold text-teal hover:text-teal-deep">
+              Open the full map
             </Link>
           </div>
-          <Link href={`/news/${lead.slug}`} className="card-hover block p-6">
-            <span className="text-xs font-bold uppercase tracking-[0.12em] text-ink-faint">
-              {lead.category} · {formatDate(lead.date)}
-            </span>
-            <span className="mt-2 block text-xl font-extrabold leading-snug">{lead.title}</span>
-            <span className="mt-2 block text-sm text-ink-soft">{lead.dek}</span>
-          </Link>
-          <ul className="mt-3 divide-y divide-sand-line">
-            {rest.map((post) => (
-              <li key={post.slug} className="py-3">
-                <Link href={`/news/${post.slug}`} className="font-bold hover:text-teal">
-                  {post.title}
-                </Link>
-                <span className="block text-xs text-ink-faint">{formatDate(post.date)}</span>
-              </li>
-            ))}
-          </ul>
+          <div className="grid gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <BrowseGrid items={browse} />
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link href="/do" className="btn-secondary">All {THINGS.length} things to do</Link>
+                <Link href="/eat" className="btn-secondary">All {PLACES.length} places to eat</Link>
+              </div>
+            </div>
+            <div className="lg:col-span-5">
+              <MapView pins={allMapPins()} heightClass="h-[24rem] lg:h-[40rem]" showLegend={false} />
+            </div>
+          </div>
         </div>
-        <div>
-          <h2 className="mb-5 text-2xl">Openings and closings</h2>
+      </section>
+
+      {/* ------------------------------------------- openings + tips */}
+      <section className="container-custom grid gap-10 py-16 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <div className="mb-5 flex items-baseline justify-between gap-3">
+            <h2 className="text-2xl sm:text-3xl">Openings and closings</h2>
+            <Link href="/news" className="text-sm font-bold text-teal hover:text-teal-deep">
+              Everything that changed
+            </Link>
+          </div>
           <ChangeLog limit={4} />
         </div>
+        <aside className="lg:col-span-5">
+          <div className="rounded-xl2 bg-dusk p-7 text-white">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold">Tips welcome</p>
+            <h2 className="mt-2 text-2xl text-white">Know something we should list?</h2>
+            <p className="mt-2 text-white/80">
+              An event, a new place, a closing or a correction. We check every tip before it goes up, and listings are free.
+            </p>
+            <Link href="/submit" className="btn-base mt-5 rounded-xl bg-white text-ink hover:bg-teal-soft">
+              Send us a tip <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </aside>
       </section>
 
       {/* ------------------------------------------------------ newsletter */}

@@ -6,7 +6,8 @@ import { EVENTS_VERIFIED } from './content/events';
 import { NEIGHBORHOODS } from './content/neighborhoods';
 import { GUIDES } from './content/guides';
 import { GUIDES_ES, esSlugFor } from './content/guides-es';
-import { NEWS } from './content/news';
+import { NEWS, NEWS_CATEGORIES } from './content/news';
+import { CATEGORY_SLUGS } from './lib/newsphoto';
 
 /**
  * lastModified comes from real dates in the content: when a list was last
@@ -31,6 +32,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/do`, changeFrequency: 'weekly', priority: 0.9, ...withDate(THINGS_VERIFIED) },
     { url: `${base}/events`, changeFrequency: 'weekly', priority: 0.9, ...withDate(EVENTS_VERIFIED) },
     { url: `${base}/news`, changeFrequency: 'daily', priority: 0.9, ...withDate(newsDate) },
+    { url: `${base}/this-weekend`, changeFrequency: 'daily', priority: 0.9, ...withDate(newsDate) },
+    ...NEWS_CATEGORIES.filter((c) => NEWS.some((p) => p.category === c)).map((c) => ({
+      url: `${base}/news/category/${CATEGORY_SLUGS[c]}`,
+      changeFrequency: 'weekly' as const,
+      priority: 0.6,
+      ...withDate(newest(NEWS.filter((p) => p.category === c).map((p) => p.updated ?? p.date))),
+    })),
     { url: `${base}/guides`, changeFrequency: 'monthly', priority: 0.8, ...withDate(guidesDate) },
     { url: `${base}/neighborhoods`, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${base}/map`, changeFrequency: 'monthly', priority: 0.7 },
@@ -39,6 +47,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/weather`, changeFrequency: 'daily', priority: 0.6 },
     { url: `${base}/border-wait-times`, changeFrequency: 'hourly', priority: 0.6 },
     { url: `${base}/featured`, changeFrequency: 'monthly', priority: 0.4, lastModified: day('2026-12-22') },
+    { url: `${base}/submit`, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${base}/about`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${base}/privacy`, changeFrequency: 'yearly', priority: 0.2 },
     { url: `${base}/terms`, changeFrequency: 'yearly', priority: 0.2 },

@@ -1,11 +1,13 @@
 import Link from 'next/link';
-import { ArrowLeft, ExternalLink, Languages } from 'lucide-react';
+import { ExternalLink, Languages } from 'lucide-react';
 import Prose, { inline } from './Prose';
 import PagePhoto from './PagePhoto';
 import BookingBox from './BookingBox';
 import TourPicks from './TourPicks';
 import VisitorGuideCard, { VISITOR_GUIDE_SLUGS } from './VisitorGuideCard';
 import WeekendDropSignup from './WeekendDropSignup';
+import Breadcrumbs from './Breadcrumbs';
+import ShareBar from './ShareBar';
 import type { Guide } from '../content/guides';
 import { SITE } from '../content/site';
 import { getPhoto } from '../content/photos';
@@ -142,9 +144,10 @@ export default function GuideArticle({
   return (
     <article lang={english ? undefined : lang} className="container-custom py-12 sm:py-16">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href={t.allHref} className="inline-flex items-center gap-2 text-sm font-medium text-ink-faint hover:text-sun">
-          <ArrowLeft className="h-4 w-4" /> {t.all}
-        </Link>
+        <Breadcrumbs
+          homeLabel={english ? 'Home' : 'Inicio'}
+          items={[{ label: english ? 'Guides' : 'Guías', href: t.allHref }, { label: guide.title }]}
+        />
         {otherLink}
       </div>
 
@@ -155,6 +158,11 @@ export default function GuideArticle({
         </div>
         <h1 className="mt-5 text-4xl sm:text-5xl">{guide.title}</h1>
         <p className="mt-4 text-lg leading-relaxed text-ink-soft">{guide.dek}</p>
+        <ShareBar
+          path={english ? `/guides/${baseSlug}` : `/es/guides/${guide.slug}`}
+          title={guide.title}
+          className="mt-6"
+        />
       </header>
 
       <PagePhoto photo={getPhoto(`guides/${baseSlug}`)} />

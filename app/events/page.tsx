@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { ExternalLink } from 'lucide-react';
 import PageHero from '../components/PageHero';
 import HappeningNext from '../components/HappeningNext';
 import { ANNUAL_EVENTS, EVENTS_VERIFIED, eventsByMonth, formatEventDate, upcomingEvents } from '../content/events';
 import { longDate } from '../lib/links';
 import { NEWS_SOURCES, SITE } from '../content/site';
+import { eventSchemas } from '../lib/eventschema';
 
 export const metadata: Metadata = {
   title: 'El Paso Events — The Annual Calendar',
@@ -33,12 +35,18 @@ export default function EventsPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      {eventSchemas(upcomingEvents()).map((e) => (
+        <script key={e.name} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(e) }} />
+      ))}
       <PageHero
         eyebrow="Events"
         title="What El Paso does every year"
         dek="This is the annual calendar — the traditions the city organizes itself around. We list the window each one usually falls in rather than a date, because dates move and a wrong one wastes your weekend."
       >
         <div className="flex flex-wrap gap-3">
+          <Link href="/this-weekend" className="btn-primary text-xs">
+            This weekend in El Paso
+          </Link>
           {calendars.map((c) => (
             <a key={c.url} href={c.url} target="_blank" rel="noopener noreferrer" className="btn-secondary text-xs">
               {c.name} <ExternalLink className="h-3.5 w-3.5" />
@@ -122,11 +130,10 @@ export default function EventsPage() {
         </div>
 
         <div className="mt-16 rounded-card border border-sand-line bg-white p-6 text-sm leading-relaxed text-ink-soft">
-          <strong className="font-semibold text-ink">Running an event in El Paso?</strong> Send the
-          details to{' '}
-          <a href={`mailto:${SITE.email}`} className="text-sun underline underline-offset-4">
-            {SITE.email}
-          </a>{' '}
+          <strong className="font-semibold text-ink">Running an event in El Paso?</strong>{' '}
+          <Link href="/submit" className="text-sun underline underline-offset-4">
+            Send us the details
+          </Link>{' '}
           and we will look at adding it. We list recurring events here; one-off happenings go in The
           Dispatch.
         </div>
