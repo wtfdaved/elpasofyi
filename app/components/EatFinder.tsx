@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { Check, Dices, ExternalLink, Map as MapIcon, RotateCcw, Share2, Shuffle, Sparkles, UtensilsCrossed } from 'lucide-react';
+import { Check, ChevronDown, Dices, ExternalLink, Map as MapIcon, RotateCcw, Share2, Shuffle, SlidersHorizontal, Sparkles, UtensilsCrossed } from 'lucide-react';
 import type { EatSpot } from './EatMap';
 
 const EatMap = dynamic(() => import('./EatMap'), {
@@ -67,8 +67,13 @@ const SHOW = 8;
 
 function Pill({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" onClick={onClick} aria-pressed={on} className={`pill shrink-0 snap-start whitespace-nowrap ${on ? 'pill-on' : ''}`}>
-      {on && <Check aria-hidden className="h-4 w-4" />}
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={on}
+      className={`pill min-h-[40px] shrink-0 snap-start gap-1.5 whitespace-nowrap px-3.5 text-[0.8125rem] sm:min-h-[44px] sm:gap-2 sm:px-4 sm:text-sm ${on ? 'pill-on' : ''}`}
+    >
+      {on && <Check aria-hidden className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}
       {children}
     </button>
   );
@@ -76,9 +81,11 @@ function Pill({ on, onClick, children }: { on: boolean; onClick: () => void; chi
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <fieldset className="mt-5 first:mt-0">
-      <legend className="text-sm font-extrabold text-ink">{label}</legend>
-      <div className="-mx-5 mt-2 flex snap-x scroll-px-5 gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+    // min-w-0: a fieldset is as wide as its content by default, which pushed the page sideways on phones.
+    <fieldset className="mt-4 min-w-0 first:mt-0 sm:mt-5">
+      <legend className="text-[0.8125rem] font-extrabold text-ink sm:text-sm">{label}</legend>
+      {/* On phones a row swipes inside the card, with a soft fade at the right edge; wider screens wrap. */}
+      <div className="no-scrollbar -mx-4 mt-1 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 py-1 [mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)] sm:mx-0 sm:mt-2 sm:flex-wrap sm:overflow-visible sm:px-0 sm:py-0 sm:[mask-image:none]">
         {children}
       </div>
     </fieldset>
@@ -121,6 +128,7 @@ export default function EatFinder({
   const [pick, setPick] = useState('');
   const [all, setAll] = useState(false);
   const [shared, setShared] = useState(false);
+  const [more, setMore] = useState(false);
   const seen = useRef<string[]>([]);
   const card = useRef<HTMLDivElement>(null);
 
@@ -138,6 +146,8 @@ export default function EatFinder({
     if (a && areas.some((x) => x.key === a)) setArea(a);
     const x = (q.get('x') ?? '').split(',').filter((v): v is Extra => EXTRAS.some(([k]) => k === v));
     if (x.length) setExtras(x);
+    // A shared link that sets a price, area or extra opens the extra filters on phones.
+    if (q.get('price') || q.get('area') || x.length) setMore(true);
     const s = q.get('pick');
     if (s && places.some((pl) => pl.slug === s)) {
       setPick(s);
@@ -218,6 +228,7 @@ export default function EatFinder({
     setExtras([]);
     setPick('');
     setAll(false);
+    setMore(false);
     seen.current = [];
   };
 
@@ -235,6 +246,7 @@ export default function EatFinder({
     }
   };
 
+  const extraCount = (price !== 'any' ? 1 : 0) + (area !== 'all' ? 1 : 0) + extras.length;
   const touched = want || when !== 'any' || price !== 'any' || area !== 'all' || extras.length > 0;
   const rest = matches.filter((p) => p.slug !== pick);
   const shown = all ? rest : rest.slice(0, SHOW);
@@ -260,8 +272,8 @@ export default function EatFinder({
         )}
       </div>
 
-      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
-        <div className="min-w-0 rounded-xl2 border border-sand-line bg-white p-5 sm:p-6">
+      <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-6 sm:mt-6 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
+        <div className="min-w-0 overflow-hidden rounded-xl2 border border-sand-line bg-white p-4 sm:p-6">
           <Row label="What are you hungry for?">
             <Pill on={want === ''} onClick={() => change(setWant)('')}>
               Anything · {forWant.length}
@@ -282,45 +294,63 @@ export default function EatFinder({
               </Pill>
             ))}
           </Row>
-          <Row label="How much?">
-            {PRICES.map(([k, label]) => (
-              <Pill key={k} on={price === k} onClick={() => change(setPrice)(k)}>
-                {label}
-              </Pill>
-            ))}
-          </Row>
-          <Row label="Where in town?">
-            <Pill on={area === 'all'} onClick={() => change(setArea)('all')}>
-              All of El Paso · {forArea.length}
-            </Pill>
-            {areas.map((a) => {
-              const n = forArea.filter((p) => p.area === a.key || p.area === '').length;
-              return (
-                <Pill key={a.key} on={area === a.key} onClick={() => change(setArea)(area === a.key ? 'all' : a.key)}>
-                  {a.name} · {n}
+          <button
+            type="button"
+            onClick={() => setMore((m) => !m)}
+            aria-expanded={more}
+            aria-controls="picker-more"
+            className="mt-4 flex w-full items-center gap-2 rounded-xl border border-sand-line px-3.5 py-2.5 text-left text-[0.8125rem] font-bold text-ink sm:hidden"
+          >
+            <SlidersHorizontal aria-hidden className="h-4 w-4 text-ink-soft" />
+            <span className="flex-1">
+              More filters
+              <span className="ml-1 font-semibold text-ink-faint">price, area, extras</span>
+            </span>
+            {extraCount > 0 && (
+              <span className="rounded-full bg-ink px-2 py-0.5 text-[0.7rem] font-bold text-white">{extraCount} on</span>
+            )}
+            <ChevronDown aria-hidden className={`h-4 w-4 text-ink-soft transition-transform ${more ? 'rotate-180' : ''}`} />
+          </button>
+          <div id="picker-more" className={`${more ? 'block' : 'hidden'} mt-4 sm:mt-5 sm:block`}>
+            <Row label="How much?">
+              {PRICES.map(([k, label]) => (
+                <Pill key={k} on={price === k} onClick={() => change(setPrice)(k)}>
+                  {label}
                 </Pill>
-              );
-            })}
-          </Row>
-          <Row label="Nice to have">
-            {EXTRAS.map(([k, label]) => (
-              <Pill key={k} on={extras.includes(k)} onClick={() => toggle(k)}>
-                {label}
+              ))}
+            </Row>
+            <Row label="Where in town?">
+              <Pill on={area === 'all'} onClick={() => change(setArea)('all')}>
+                All of El Paso · {forArea.length}
               </Pill>
-            ))}
-          </Row>
-
-          <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-sand-line pt-5">
+              {areas.map((a) => {
+                const n = forArea.filter((p) => p.area === a.key || p.area === '').length;
+                return (
+                  <Pill key={a.key} on={area === a.key} onClick={() => change(setArea)(area === a.key ? 'all' : a.key)}>
+                    {a.name} · {n}
+                  </Pill>
+                );
+              })}
+            </Row>
+            <Row label="Nice to have">
+              {EXTRAS.map(([k, label]) => (
+                <Pill key={k} on={extras.includes(k)} onClick={() => toggle(k)}>
+                  {label}
+                </Pill>
+              ))}
+            </Row>
+          </div>
+          <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-sand-line pt-4 sm:mt-6 sm:pt-5">
             <button
               type="button"
               onClick={roll}
               disabled={!matches.length}
-              className="btn-primary px-6 py-3.5 text-base disabled:cursor-not-allowed disabled:opacity-50"
+              className="btn-primary w-full justify-center px-6 py-3 text-base disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:py-3.5"
             >
               {picked ? <Shuffle className="h-5 w-5" /> : <Dices className="h-5 w-5" />}
               {picked ? 'Pick again' : 'Pick for me'}
             </button>
-            <p className="text-sm text-ink-soft" aria-live="polite">
+            <p className="w-full text-center text-[0.8125rem] text-ink-soft sm:w-auto sm:text-left sm:text-sm" aria-live="polite">
               {matches.length === 0
                 ? 'Nothing fits all of that yet.'
                 : `${matches.length} ${matches.length === 1 ? 'place fits' : 'places fit'}. We pick one at random.`}
