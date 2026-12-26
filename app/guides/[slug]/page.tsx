@@ -4,6 +4,7 @@ import GuideArticle, { guideSchema } from '../../components/GuideArticle';
 import { GUIDES, getGuide } from '../../content/guides';
 import { esSlugFor } from '../../content/guides-es';
 import { SITE } from '../../content/site';
+import { getPhoto, shareImage } from '../../content/photos';
 
 export function generateStaticParams() {
   return GUIDES.map((g) => ({ slug: g.slug }));
@@ -18,6 +19,7 @@ export async function generateMetadata({
   const guide = getGuide(slug);
   if (!guide) return { title: 'Not found' };
   const es = esSlugFor(guide.slug);
+  const image = shareImage(getPhoto(`guides/${guide.slug}`), SITE.url);
   return {
     title: guide.title,
     description: guide.dek,
@@ -41,13 +43,13 @@ export async function generateMetadata({
       locale: 'en_US',
       ...(es ? { alternateLocale: ['es_MX'] } : {}),
       type: 'article',
-      images: [{ url: '/og-image.svg', width: 1200, height: 630, alt: 'elpaso.fyi' }],
+      images: [image],
     },
     twitter: {
       card: 'summary_large_image',
       title: guide.title,
       description: guide.dek,
-      images: ['/og-image.svg'],
+      images: [image.url],
     },
   };
 }

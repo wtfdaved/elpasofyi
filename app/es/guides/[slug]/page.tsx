@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import GuideArticle, { guideSchema } from '../../../components/GuideArticle';
 import { GUIDES_ES, getGuideEs } from '../../../content/guides-es';
 import { SITE } from '../../../content/site';
+import { getPhoto, shareImage } from '../../../content/photos';
 
 export function generateStaticParams() {
   return GUIDES_ES.map((g) => ({ slug: g.slug }));
@@ -17,6 +18,7 @@ export async function generateMetadata({
   const guide = getGuideEs(slug);
   if (!guide) return { title: 'No encontrada' };
   const path = `/es/guides/${guide.slug}`;
+  const image = shareImage(getPhoto(`guides/${guide.enSlug}`), SITE.url);
   return {
     title: guide.title,
     description: guide.dek,
@@ -36,13 +38,13 @@ export async function generateMetadata({
       locale: 'es_MX',
       alternateLocale: ['en_US'],
       type: 'article',
-      images: [{ url: '/og-image.svg', width: 1200, height: 630, alt: 'elpaso.fyi' }],
+      images: [image],
     },
     twitter: {
       card: 'summary_large_image',
       title: guide.title,
       description: guide.dek,
-      images: ['/og-image.svg'],
+      images: [image.url],
     },
   };
 }

@@ -30,7 +30,7 @@ export interface NewsPost {
    * `broad` marks a season or month guide that belongs under "More picks".
    */
   covers?: { start: string; end?: string; broad?: boolean };
-  /** Optional photo key from photos.ts for cards. Without one, a photo is picked by topic. */
+  /** Optional photo key from photos.ts. Each post's own `news/<slug>` photo in photos-posts.ts comes first; `npm test` fails without one. */
   photo?: string;
   readMinutes: number;
   body: string[];

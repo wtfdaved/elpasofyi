@@ -25,6 +25,7 @@ export default function PhotoCredits({ keys, className = '' }: { keys: string[];
               p.license
             )}
             {p.sourceUrl.startsWith('https://commons.wikimedia.org/') && ', via Wikimedia Commons'}
+            {p.sourceUrl.startsWith('https://unsplash.com/') && ', on Unsplash'}
           </li>
         ))}
       </ul>
