@@ -49,7 +49,7 @@ export async function GET(req: NextRequest) {
   try {
     const okDevice = /^[a-z0-9-]{8,64}$/.test(device);
     const voted = okDevice
-      ? await votedToday({ year: RC_YEAR, day: today, device, categories: RC_LIVE.map((c) => c.slug) })
+      ? await votedToday({ year: RC_YEAR, day: today, device, categories: category ? [category] : RC_LIVE.map((c) => c.slug) })
       : {};
     let board = null;
     const cat = category ? rcCategory(category) : undefined;

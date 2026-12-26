@@ -84,7 +84,9 @@ export async function castVote(opts: {
 export async function votedToday(opts: { year: number; day: string; device: string; categories: string[] }) {
   const { prefix } = storeConfig();
   const base = `${prefix}:${opts.year}`;
-  const res = await pipeline(opts.categories.map((c) => ['GET', `${base}:dev:${opts.day}:${c}:${opts.device}`]));
+  // One MGET counts as one command on Upstash's free plan, however many categories it reads.
+  const [vals] = await pipeline([['MGET', ...opts.categories.map((c) => `${base}:dev:${opts.day}:${c}:${opts.device}`)]]);
+  const res = Array.isArray(vals) ? vals : [];
   const out: Record<string, string> = {};
   opts.categories.forEach((c, i) => {
     if (typeof res[i] === 'string') out[c] = res[i] as string;
