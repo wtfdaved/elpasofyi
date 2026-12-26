@@ -11,6 +11,12 @@ const nextConfig: NextConfig = {
       { source: '/food', destination: '/eat', permanent: true },
       { source: '/food/:slug', destination: '/eat', permanent: true },
       { source: '/attractions', destination: '/do', permanent: true },
+      // Old attraction pages that are the same place as a current listing go straight to it.
+      { source: '/attractions/el-paso-museum-of-art', destination: '/do/el-paso-museum-of-art', permanent: true },
+      { source: '/attractions/franklin-mountains-state-park', destination: '/do/franklin-mountains-state-park', permanent: true },
+      { source: '/attractions/el-paso-zoo', destination: '/do/el-paso-zoo', permanent: true },
+      { source: '/attractions/downtown-murals-arts-district', destination: '/do/downtown-art-district', permanent: true },
+      { source: '/attractions/transmountain-scenic-drive', destination: '/do/transmountain-road', permanent: true },
       { source: '/attractions/:slug', destination: '/do', permanent: true },
       { source: '/shopping', destination: '/neighborhoods', permanent: true },
       { source: '/accommodations', destination: '/stay', permanent: true },
