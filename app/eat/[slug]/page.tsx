@@ -450,6 +450,13 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
                 </a>
                 .
               </p>
+              <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+                Run {place.name}?{' '}
+                <Link href={`/badge/eat/${place.slug}`} className="font-semibold text-sun underline underline-offset-4">
+                  Get your free Featured badge
+                </Link>
+                .
+              </p>
             </div>
           </aside>
         </div>
