@@ -77,6 +77,7 @@ export const NAV: { label: string; href: string; blurb: string }[] = [
 export const HEADER_NAV = ['/this-weekend', '/eat', '/do', '/stay', '/plan', '/news', '/map'];
 
 export const SECONDARY_NAV: { label: string; href: string }[] = [
+  { label: "Readers' Choice", href: '/vote' },
   { label: 'My Trip', href: '/trip' },
   { label: 'About', href: '/about' },
   { label: 'Get a featured spot', href: '/featured' },

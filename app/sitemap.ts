@@ -8,6 +8,7 @@ import { GUIDES } from './content/guides';
 import { GUIDES_ES, esSlugFor } from './content/guides-es';
 import { NEWS, NEWS_CATEGORIES } from './content/news';
 import { CATEGORY_SLUGS } from './lib/newsphoto';
+import { RC_LIVE } from './content/readers-choice';
 
 /**
  * lastModified comes from real dates in the content: when a list was last
@@ -46,6 +47,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/stay`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${base}/weather`, changeFrequency: 'daily', priority: 0.6 },
     { url: `${base}/border-wait-times`, changeFrequency: 'hourly', priority: 0.6 },
+    { url: `${base}/vote`, changeFrequency: 'daily', priority: 0.8 },
+    ...RC_LIVE.map((c) => ({ url: `${base}/vote/${c.slug}`, changeFrequency: 'daily' as const, priority: 0.6 })),
     { url: `${base}/featured`, changeFrequency: 'monthly', priority: 0.4, lastModified: day('2026-12-22') },
     { url: `${base}/badge`, changeFrequency: 'monthly', priority: 0.4, lastModified: day('2026-12-26') },
     { url: `${base}/submit`, changeFrequency: 'yearly', priority: 0.3 },

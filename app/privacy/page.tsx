@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/privacy' },
 };
 
-const UPDATED = 'December 26, 2026';
+const UPDATED = 'December 27, 2026';
 const GA = SITE.tracking.gaMeasurementId;
 
 const BODY = [
@@ -26,6 +26,7 @@ const BODY = [
   '- **Visit statistics from Google Analytics.** Analytics records which pages are viewed, how visitors arrived (for example from a search), the type of device and browser, and an approximate location such as the city. It uses the cookies listed below. Google Analytics 4 does not log or store full IP addresses. We use it for traffic reports only.',
   '- **Google Search Console**, which reports how the site shows up in Google search. It does not run in your browser.',
   '- **Saved trips.** When you tap the heart to save a place, the list is kept in your own browser\u2019s storage. It is never sent to us, and clearing your browser data removes it.',
+  '- **Readers\u2019 Choice votes.** When you vote, your browser keeps a random ID in its own storage (**epfyi-rc-device**) so it gets one vote per category each day. It does not name you. We store your vote with that ID, and a scrambled code made from your network address that changes every day, so one network cannot flood a race. We never store the address itself, and both are deleted after 2 days. Vote totals are kept until the results are published.',
   '## Cookies {#cookies}',
   `- **_ga** and **_ga_${GA.replace(/^G-/, '')}**, set by Google Analytics to tell one visit from another and keep track of the current visit. They last up to 2 years.`,
   '- **Stay22**, which runs our hotel and rental car booking links, loads a script on our pages that records clicks on links to booking sites so a booking can be credited to us. It may set its own cookies. The live price map on the Where to Stay page is Stay22\u2019s own page, shown in a frame, and may set Stay22 cookies too.',
@@ -42,7 +43,7 @@ const BODY = [
   '- We do not show display ads or run third-party ad networks on this site.',
   '- We do not require personal information to read anything here.',
   '## Services that see data on our behalf',
-  'Our newsletter provider (beehiiv) stores subscriber email addresses and handles delivery. Our hosting provider (Vercel) serves the site, processes the IP address and browser details of each request to deliver pages and keep them secure, and reports aggregate traffic. Google runs Google Analytics. Stay22 handles clicks on our booking links. To draw some pages, your browser also loads map tiles from OpenStreetMap and fonts and photos served by our host. Each of these services has its own privacy policy.',
+  'Our newsletter provider (beehiiv) stores subscriber email addresses and handles delivery. Upstash stores Readers\u2019 Choice votes as described above. Our hosting provider (Vercel) serves the site, processes the IP address and browser details of each request to deliver pages and keep them secure, and reports aggregate traffic. Google runs Google Analytics. Stay22 handles clicks on our booking links. To draw some pages, your browser also loads map tiles from OpenStreetMap and fonts and photos served by our host. Each of these services has its own privacy policy.',
   '## Your choices and rights',
   '- **Newsletter:** every issue of The Weekend Drop has an unsubscribe link, and unsubscribing removes you from the list.',
   `- **See, correct or delete:** email ${SITE.email} to ask what we hold about you, to fix it, or to have it deleted. We answer within 45 days.`,
@@ -54,6 +55,7 @@ const BODY = [
   '## How long we keep things',
   '- Newsletter addresses: until you unsubscribe.',
   '- Emails you send us: as long as we need them to act on what you asked, and no more than 24 months.',
+  '- Readers\u2019 Choice: the browser ID and scrambled network code for 2 days; vote totals until the results are published.',
   '- Google Analytics: no longer than 14 months, the most a standard Analytics property keeps visit-level data.',
   '## Links off the site',
   'We link to restaurants, parks, venues, newsrooms and organizers. Once you follow one of those links you are on their site, under their policies, not ours.',

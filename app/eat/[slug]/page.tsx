@@ -16,6 +16,8 @@ import {
 import SaveButton from '../../components/SaveButton';
 import Breadcrumbs from '../../components/Breadcrumbs';
 import ShareBar from '../../components/ShareBar';
+import { ballotsFor, rcPhase } from '../../content/readers-choice';
+import { elPasoToday } from '../../content/sponsors';
 import PagePhoto from '../../components/PagePhoto';
 import MapView, { type MapPin as MapViewPin } from '../../components/MapView';
 import BookStay, { AFFILIATE_NOTE } from '../../components/BookStay';
@@ -234,6 +236,20 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
             <SaveButton id={`eat/${place.slug}`} name={place.name} />
             <ShareBar path={`/eat/${place.slug}`} title={place.name} />
           </div>
+          {rcPhase(elPasoToday()) !== 'closed' && ballotsFor(place.slug).length > 0 && (
+            <p className="mt-4 text-sm text-ink-soft">
+              <span className="font-bold text-ink">On the Readers&rsquo; Choice ballot:</span>{' '}
+              {ballotsFor(place.slug).map((c, i) => (
+                <span key={c.slug}>
+                  {i > 0 && ', '}
+                  <Link href={`/vote/${c.slug}`} className="font-bold text-sun hover:text-sun-deep">
+                    {c.title}
+                  </Link>
+                </span>
+              ))}
+              . Vote once a day.
+            </p>
+          )}
         </header>
 
         <PagePhoto photo={getPhoto(`eat/${place.slug}`)} />
