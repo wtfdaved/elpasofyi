@@ -50,6 +50,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/vote`, changeFrequency: 'daily', priority: 0.8 },
     ...RC_LIVE.map((c) => ({ url: `${base}/vote/${c.slug}`, changeFrequency: 'daily' as const, priority: 0.6 })),
     { url: `${base}/featured`, changeFrequency: 'monthly', priority: 0.4, lastModified: day('2026-12-22') },
+    { url: `${base}/badge`, changeFrequency: 'monthly', priority: 0.4, lastModified: day('2026-12-26') },
     { url: `${base}/submit`, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${base}/about`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${base}/privacy`, changeFrequency: 'yearly', priority: 0.2 },

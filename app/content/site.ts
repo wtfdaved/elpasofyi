@@ -81,6 +81,7 @@ export const SECONDARY_NAV: { label: string; href: string }[] = [
   { label: 'My Trip', href: '/trip' },
   { label: 'About', href: '/about' },
   { label: 'Get a featured spot', href: '/featured' },
+  { label: 'Free badge for listed places', href: '/badge' },
   { label: 'Submit an event or place', href: '/submit' },
   { label: 'Search', href: '/search' },
   { label: 'Privacy', href: '/privacy' },

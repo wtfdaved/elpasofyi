@@ -78,4 +78,17 @@ export function sortPicks(
   return { weekendPicks, morePicks };
 }
 
+/**
+ * Our dated event stories that have not ended yet, for the events page:
+ * soonest first, with season and month guides after them.
+ */
+export function currentEventPosts(posts: NewsPost[], today: string, limit = 12): NewsPost[] {
+  const live = posts.filter((p) => p.category === 'Events' && p.covers && (p.covers.end ?? p.covers.start) >= today);
+  const dated = live
+    .filter((p) => !p.covers!.broad)
+    .sort((a, b) => a.covers!.start.localeCompare(b.covers!.start) || b.date.localeCompare(a.date));
+  const broad = live.filter((p) => p.covers!.broad).sort((a, b) => b.date.localeCompare(a.date));
+  return [...dated, ...broad].slice(0, limit);
+}
+
 export { addDays };
