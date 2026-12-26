@@ -10,7 +10,7 @@ export default function NewsTabs({ active, className = '' }: { active?: string; 
       on ? 'border-ink bg-ink text-white' : 'border-sand-line bg-white text-ink hover:border-ink'
     }`;
   return (
-    <nav aria-label="News sections" className={`-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0 ${className}`}>
+    <nav aria-label="News sections" className={`no-scrollbar -mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0 ${className}`}>
       <ul className="flex gap-2 pb-1">
         <li>
           <Link href="/news" className={pill(!active)} aria-current={!active ? 'page' : undefined}>

@@ -131,7 +131,7 @@ export default function HomePage() {
             </button>
           </form>
 
-          <nav aria-label="Jump to" className="-mx-5 mt-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
+          <nav aria-label="Jump to" className="no-scrollbar -mx-5 mt-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
             <ul className="flex gap-2 pb-1">
               {[
                 { label: 'This weekend', href: '/this-weekend', hot: true },
