@@ -68,7 +68,13 @@ export default function Prose({ body }: { body: string[] }) {
     }
     flushList(key);
     if (line.startsWith('## ')) {
-      blocks.push(<h2 key={key}>{line.slice(3)}</h2>);
+      // "## Heading {#anchor}" gives the heading an id to link to.
+      const m = line.slice(3).match(/^(.*?)\s*\{#([a-z0-9-]+)\}$/);
+      blocks.push(
+        <h2 key={key} id={m ? m[2] : undefined} className={m ? 'scroll-mt-28' : undefined}>
+          {m ? m[1] : line.slice(3)}
+        </h2>
+      );
     } else if (line.startsWith('### ')) {
       blocks.push(<h3 key={key}>{line.slice(4)}</h3>);
     } else {

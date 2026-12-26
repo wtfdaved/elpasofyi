@@ -27,7 +27,7 @@ export default function NotFound() {
           {NAV.map((item) => (
             <li key={item.href}>
               <Link href={item.href} className="text-white/70 hover:text-sun">
-                {item.label} <span className="text-white/40">— {item.blurb}</span>
+                {item.label} <span className="text-white/70">— {item.blurb}</span>
               </Link>
             </li>
           ))}

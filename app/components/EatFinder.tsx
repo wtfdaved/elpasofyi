@@ -366,7 +366,7 @@ export default function EatFinder({
                 <Share2 className="h-4 w-4" /> {shared ? 'Link copied' : 'Share this pick'}
               </button>
             </div>
-            <p className="mt-4 text-xs text-white/60">Hours change, so check that it is open before you go.</p>
+            <p className="mt-4 text-xs text-white/75">Hours change, so check that it is open before you go.</p>
           </div>
         )}
 

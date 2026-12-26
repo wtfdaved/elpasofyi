@@ -5,6 +5,8 @@ import Script from 'next/script';
 import './globals.css';
 import SiteHeader from './components/SiteHeader';
 import SiteFooter from './components/SiteFooter';
+import CookieChoices from './components/CookieChoices';
+import { CONSENT_KEY, EUROPE_TZ } from './lib/consent';
 import { SITE } from './content/site';
 
 const jakarta = Plus_Jakarta_Sans({
@@ -69,6 +71,22 @@ const GA_ID = SITE.tracking.gaMeasurementId;
 const GTM_ID = SITE.tracking.gtmId;
 const LMA_ID = SITE.stay22.lmaId;
 
+/**
+ * Google Consent Mode v2. In the EEA, the UK and Switzerland, Analytics starts
+ * with cookies off until the visitor says yes in the cookie banner
+ * (components/CookieChoices.tsx). Everywhere else it runs as before, and the
+ * footer's "Cookie choices" button lets anyone turn it off. The site shows no
+ * ads, so the ad signals stay off everywhere.
+ */
+const CONSENT_REGIONS = [
+  'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT',
+  'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE',
+  'IS', 'LI', 'NO', 'GB', 'CH',
+];
+const CONSENT_DEFAULTS = `gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', region: ${JSON.stringify(CONSENT_REGIONS)}, wait_for_update: 500 });
+gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
+try { var c = localStorage.getItem('${CONSENT_KEY}'); if (c === 'granted' || c === 'denied') gtag('consent', 'update', { analytics_storage: c }); } catch (e) {}`;
+
 const organizationSchema = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
@@ -113,6 +131,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
         <SiteFooter />
+        <CookieChoices />
         <Analytics />
         {GTM_ID && (
           <Script id="gtm" strategy="afterInteractive">
@@ -129,6 +148,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             <Script id="ga4" strategy="afterInteractive">
               {`window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
+${CONSENT_DEFAULTS}
 gtag('js', new Date());
 gtag('config', '${GA_ID}');`}
             </Script>
@@ -136,7 +156,12 @@ gtag('config', '${GA_ID}');`}
         )}
         {LMA_ID && (
           <Script id="stay22-lma" strategy="afterInteractive">
-            {`(function (s, t, a, y, twenty, two) {
+            {`// Stay22 sets cookies to credit bookings, so in Europe it waits for a yes in
+// the cookie banner, which calls window.epfyiLoadStay22 (CookieChoices.tsx).
+window.epfyiLoadStay22 = function () {
+  if (window.__epfyiStay22) return;
+  window.__epfyiStay22 = true;
+(function (s, t, a, y, twenty, two) {
   s.Stay22 = s.Stay22 || {};
   // Leave our own Expedia and Vrbo creator links alone: LMA re-wrapped them,
   // which broke every Vrbo link (404) and swapped out our affiliate tracking.
@@ -146,7 +171,15 @@ gtag('config', '${GA_ID}');`}
   twenty.async = 1;
   twenty.src = y;
   two.parentNode.insertBefore(twenty, two);
-})(window, document, 'script', 'https://lma.stay22.com/letmeallez.js');`}
+})(window, document, 'script', 'https://lma.stay22.com/letmeallez.js');
+};
+(function () {
+  var c = null, eu = false;
+  try { c = localStorage.getItem('${CONSENT_KEY}'); } catch (e) {}
+  try { eu = new RegExp(${JSON.stringify(EUROPE_TZ)}).test(Intl.DateTimeFormat().resolvedOptions().timeZone || ''); } catch (e) {}
+  if (c === 'denied' || (eu && c !== 'granted')) return;
+  window.epfyiLoadStay22();
+})();`}
           </Script>
         )}
       </body>

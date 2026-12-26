@@ -49,7 +49,7 @@ export default function ThisWeekendPage() {
 
       <section className="bg-dusk text-white">
         <div className="container-custom py-12 sm:py-16">
-          <Breadcrumbs items={[{ label: 'Events', href: '/events' }, { label: 'This weekend' }]} className="[&_a]:text-white/70 [&_span]:text-white/80 [&_ol]:text-white/60" />
+          <Breadcrumbs items={[{ label: 'Events', href: '/events' }, { label: 'This weekend' }]} className="[&_a]:text-white/70 [&_span]:text-white/80 [&_ol]:text-white/75" />
           <p className="mt-8 text-xs font-bold uppercase tracking-[0.16em] text-gold">This weekend in El Paso</p>
           <h1 className="mt-3 text-4xl leading-tight text-white sm:text-6xl">{prettyRange(fri, sun)}</h1>
           <p className="mt-4 max-w-2xl text-lg text-white/80">

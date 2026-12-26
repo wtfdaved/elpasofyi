@@ -56,14 +56,14 @@ export default function HappeningNext({
               {countdown(daysAway, happeningNow)}
             </span>
             <span
-              className={`font-bold text-[0.7rem] uppercase tracking-widest ${dark ? 'text-white/60' : 'text-ink-faint'}`}
+              className={`font-bold text-[0.7rem] uppercase tracking-widest ${dark ? 'text-white/75' : 'text-ink-faint'}`}
             >
               {formatEventDate(date)}
             </span>
           </div>
 
           <h3 className={`mt-3 text-lg leading-snug ${dark ? 'text-white' : ''}`}>{event.name}</h3>
-          <p className={`mt-1 text-sm ${dark ? 'text-white/60' : 'text-ink-faint'}`}>{event.where}</p>
+          <p className={`mt-1 text-sm ${dark ? 'text-white/75' : 'text-ink-faint'}`}>{event.where}</p>
           {date.detail && (
             <p className={`mt-2 text-sm ${dark ? 'text-white/75' : 'text-ink-soft'}`}>{date.detail}</p>
           )}

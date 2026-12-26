@@ -1,10 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Send } from 'lucide-react';
 import { subscribeToNewsletter } from '@/app/actions/newsletter';
 
 export default function NewsletterForm() {
+  const inputId = useId();
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [message, setMessage] = useState('');
@@ -60,8 +61,13 @@ export default function NewsletterForm() {
   return (
     <form onSubmit={handleSubmit} className="relative">
       <div className="flex flex-col sm:flex-row gap-3">
+        <label htmlFor={inputId} className="sr-only">
+          Email address
+        </label>
         <input
+          id={inputId}
           type="email"
+          autoComplete="email"
           placeholder="your@email.com"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -74,12 +80,13 @@ export default function NewsletterForm() {
           disabled={status === 'loading' || !email}
           className="btn-primary whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <Send className="w-4 h-4" />
-          <span className="hidden sm:inline">Subscribe</span>
+          <Send aria-hidden className="w-4 h-4" />
+          <span className="sr-only sm:not-sr-only">Subscribe</span>
         </button>
       </div>
 
-      {/* Status messages */}
+      {/* Status messages, announced by screen readers as they appear */}
+      <div aria-live="polite">
       {status === 'success' && (
         <div className="mt-3 animate-fadeIn text-sm font-medium text-sage">
           ✓ {message}
@@ -103,6 +110,14 @@ export default function NewsletterForm() {
           )}
         </div>
       )}
+      </div>
+      <p className="mt-2 text-xs text-ink-faint">
+        Free, and you can unsubscribe any time. See our{' '}
+        <a href="/privacy" className="underline underline-offset-2 hover:text-ink">
+          Privacy Policy
+        </a>
+        .
+      </p>
     </form>
   );
 }
