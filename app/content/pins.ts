@@ -20,6 +20,7 @@ export const PINS_CHECKED = '2026-12-19';
 
 export const PINS: Record<string, Pin> = {
   // Added December 26, 2026 with the new places from Gemini's list: same geocoder, same rule.
+  'eat/delicious-mexican-eatery': { lat: 31.805855, lng: -106.455048, matched: '3314 FORT BLVD, EL PASO, TX, 79930' },
   'eat/sunset-heights-coffee': { lat: 31.760158, lng: -106.502144, matched: "100 PORFIRIO DIAZ ST, EL PASO, TX, 79902" },
   'eat/distrito-sunset': { lat: 31.835779, lng: -106.575535, matched: "145 E SUNSET RD, EL PASO, TX, 79922" },
   'eat/amo-cafe': { lat: 31.764347, lng: -106.489151, matched: "412 E YANDELL DR, EL PASO, TX, 79902" },

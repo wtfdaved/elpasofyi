@@ -952,7 +952,6 @@ export const LOCAL_PLACES: Place[] = [
     city: 'Socorro',
     meals: ['breakfast', 'lunch'],
     perks: ['kids'],
-    website: 'https://lasupergorda.com/',
     blurb: 'Handmade gorditas stuffed with homemade guisados, plus burritos for breakfast.',
     why: ['Delicious, filling and cheap.', 'Lots of guisados to choose from.'],
     order: 'A gordita lunch with two or three guisados.',
