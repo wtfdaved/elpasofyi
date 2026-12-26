@@ -24,6 +24,8 @@ export interface NewsPost {
   /** picks: ids from partner-stays.ts shown as cards under the box. */
   stayBox?: { title: string; body: string; picks?: string[] };
   category: NewsCategory;
+  /** Optional photo key from photos.ts for cards. Without one, a photo is picked by topic. */
+  photo?: string;
   readMinutes: number;
   body: string[];
   tags: string[];

@@ -56,7 +56,10 @@ export const metadata: Metadata = {
   icons: {
     icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }],
   },
-  alternates: { canonical: '/' },
+  alternates: {
+    canonical: '/',
+    types: { 'application/rss+xml': [{ url: '/feed.xml', title: 'The Dispatch — elpaso.fyi' }] },
+  },
   ...(SITE.tracking.googleSiteVerification
     ? { verification: { google: SITE.tracking.googleSiteVerification } }
     : {}),

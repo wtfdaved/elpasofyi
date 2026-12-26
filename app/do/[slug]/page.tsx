@@ -3,7 +3,9 @@ import SaveButton from '../../components/SaveButton';
 import BookingBox from '../../components/BookingBox';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ExternalLink, Map, MapPin } from 'lucide-react';
+import { ExternalLink, Map, MapPin } from 'lucide-react';
+import Breadcrumbs from '../../components/Breadcrumbs';
+import ShareBar from '../../components/ShareBar';
 import { DO_LABELS, THINGS, THINGS_VERIFIED, getThing } from '../../content/things-to-do';
 import { SITE } from '../../content/site';
 import PagePhoto from '../../components/PagePhoto';
@@ -56,9 +58,7 @@ export default async function ThingPage({ params }: { params: Promise<{ slug: st
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
 
       <article className="container-custom py-12 sm:py-16">
-        <Link href="/do" className="inline-flex items-center gap-2 text-sm font-medium text-ink-faint hover:text-sun">
-          <ArrowLeft className="h-4 w-4" /> All things to do
-        </Link>
+        <Breadcrumbs items={[{ label: 'Things to Do', href: '/do' }, { label: thing.name }]} />
 
         <header className="mt-8 max-w-3xl">
           <div className="flex flex-wrap items-center gap-2">
@@ -71,8 +71,9 @@ export default async function ThingPage({ params }: { params: Promise<{ slug: st
             <MapPin className="h-4 w-4" /> {thing.area}
           </p>
           <p className="mt-6 text-lg leading-relaxed text-ink-soft">{thing.blurb}</p>
-          <div className="mt-6">
+          <div className="mt-6 flex flex-wrap items-center gap-4">
             <SaveButton id={`do/${thing.slug}`} name={thing.name} />
+            <ShareBar path={`/do/${thing.slug}`} title={thing.name} />
           </div>
         </header>
 

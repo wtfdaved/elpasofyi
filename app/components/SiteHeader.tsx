@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, X } from 'lucide-react';
+import { Menu, Search, X } from 'lucide-react';
 import { HEADER_NAV, NAV } from '../content/site';
 import TripLink from './TripLink';
 import WeatherChip from './WeatherChip';
@@ -42,6 +42,13 @@ export default function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <Link
+            href="/search"
+            aria-label="Search the site"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-sand-line text-ink hover:border-ink"
+          >
+            <Search className="h-5 w-5" />
+          </Link>
           <WeatherChip />
           <TripLink />
 

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, Rss } from 'lucide-react';
+import NewsTabs from '../components/NewsTabs';
 import PageHero from '../components/PageHero';
 import ChangeLog from '../components/ChangeLog';
 import { NEWS, formatDate } from '../content/news';
@@ -40,6 +41,12 @@ export default function NewsPage() {
       />
 
       <div className="container-custom py-14">
+        <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
+          <NewsTabs />
+          <a href="/feed.xml" className="inline-flex items-center gap-1.5 text-sm font-semibold text-teal hover:text-teal-deep">
+            <Rss className="h-4 w-4" aria-hidden /> RSS feed
+          </a>
+        </div>
         <div className="grid gap-12 lg:grid-cols-[1fr_20rem]">
           <div>
             <Link href={`/news/${lead.slug}`} className="card-hover group block p-8">
