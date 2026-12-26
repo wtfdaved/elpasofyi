@@ -20,7 +20,7 @@ export default function WeekendDropSignup({ lang = 'en', className = '' }: { lan
       </p>
       <p className="mt-2 leading-relaxed text-ink-soft">{COPY[lang].pitch}</p>
       <div className="mt-4">
-        <NewsletterForm />
+        <NewsletterForm lang={lang} />
       </div>
     </section>
   );
