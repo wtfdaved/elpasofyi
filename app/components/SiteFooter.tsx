@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Instagram, Music2, Mail } from 'lucide-react';
 import { NAV, SECONDARY_NAV, SITE } from '../content/site';
 import MountainRange from './MountainRange';
+import { CookieChoicesButton } from './CookieChoices';
 
 export default function SiteFooter() {
   return (
@@ -32,7 +33,7 @@ export default function SiteFooter() {
           </div>
 
           <div>
-            <h2 className="font-bold text-[0.7rem] uppercase tracking-[0.22em] text-sun">Explore</h2>
+            <h2 className="font-bold text-[0.7rem] uppercase tracking-[0.22em] text-gold">Explore</h2>
             <ul className="mt-4 space-y-2.5 text-sm">
               {NAV.map((item) => (
                 <li key={item.href}>
@@ -45,7 +46,7 @@ export default function SiteFooter() {
           </div>
 
           <div>
-            <h2 className="font-bold text-[0.7rem] uppercase tracking-[0.22em] text-sun">More</h2>
+            <h2 className="font-bold text-[0.7rem] uppercase tracking-[0.22em] text-gold">More</h2>
             <ul className="mt-4 space-y-2.5 text-sm">
               {SECONDARY_NAV.map((item) => (
                 <li key={item.href}>
@@ -58,6 +59,9 @@ export default function SiteFooter() {
                 <a href={`mailto:${SITE.email}`} className="text-white/75 hover:text-white">
                   Submit a correction
                 </a>
+              </li>
+              <li>
+                <CookieChoicesButton className="text-left text-white/75 underline-offset-2 hover:text-white hover:underline" />
               </li>
             </ul>
           </div>

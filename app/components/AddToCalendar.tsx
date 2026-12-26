@@ -10,7 +10,7 @@ export default function AddToCalendar({ event, dark = false }: { event: AnnualEv
   return (
     <p className={`mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold ${link}`}>
       <CalendarPlus className="h-3.5 w-3.5" aria-hidden />
-      <span className={dark ? 'text-white/60' : 'text-ink-faint'}>Add to calendar:</span>
+      <span className={dark ? 'text-white/75' : 'text-ink-faint'}>Add to calendar:</span>
       <a href={`/events/calendar/${event.slug}`} download={`${event.slug}.ics`} className="underline underline-offset-2">
         Apple / Outlook
       </a>
