@@ -12,7 +12,7 @@ import { NEWS } from '../content/news';
 import { eventSchemas } from '../lib/eventschema';
 import { postPhotoKey } from '../lib/newsphoto';
 import { elPasoClock, sunTimes } from '../lib/sun';
-import { addDays, overlaps, prettyRange, weekendWindow } from '../lib/weekend';
+import { addDays, overlaps, prettyRange, sortPicks, weekendWindow } from '../lib/weekend';
 
 export const metadata: Metadata = {
   title: 'Things to Do in El Paso This Weekend',
@@ -32,10 +32,10 @@ export default function ThisWeekendPage() {
   const free = weekend.filter((e) => e.event.tags.includes('free'));
   const ahead = all.filter((e) => !overlaps(e, from, sun) && e.date.start <= addDays(sun, 14));
 
-  // Our dated picks from the last week, newest first.
-  const weekAgo = addDays(today, -8);
-  const picks = NEWS.filter((p) => p.category === 'Events' && p.date >= weekAgo).slice(0, 6);
-  const shownPicks = picks.length ? picks : NEWS.filter((p) => p.category === 'Events').slice(0, 3);
+  // Our picks. A post with event dates leads only if its dates fall on this
+  // weekend; later dates and season or month guides go under "More picks";
+  // a post whose dates have passed is left out.
+  const { weekendPicks, morePicks } = sortPicks(NEWS, { today, from, sun });
 
   const days = [fri, addDays(fri, 1), sun].filter((d) => d >= today);
   const dayName = (iso: string) =>
@@ -83,13 +83,19 @@ export default function ThisWeekendPage() {
               All event picks
             </Link>
           </div>
-          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {shownPicks.map((p) => (
-              <li key={p.slug}>
-                <NewsCard post={p} />
-              </li>
-            ))}
-          </ul>
+          {weekendPicks.length ? (
+            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {weekendPicks.map((p) => (
+                <li key={p.slug}>
+                  <NewsCard post={p} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="max-w-2xl text-ink-soft">
+              We have no dated picks for this weekend yet. The calendar below and our longer guides have ideas.
+            </p>
+          )}
         </section>
 
         <section className="mt-16">
@@ -115,6 +121,20 @@ export default function ThisWeekendPage() {
           )}
         </section>
 
+        {morePicks.length > 0 && (
+          <section className="mt-16">
+            <p className="eyebrow">More picks</p>
+            <h2 className="mt-2 text-3xl">Other dates and longer guides</h2>
+            <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {morePicks.map((p) => (
+                <li key={p.slug}>
+                  <NewsCard post={p} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {ahead.length > 0 && (
           <section className="mt-16">
             <p className="eyebrow">Plan ahead</p>
@@ -137,7 +157,7 @@ export default function ThisWeekendPage() {
         </div>
 
         <ShareBar path="/this-weekend" title={`Things to do in El Paso this weekend, ${prettyRange(fri, sun)}`} className="mt-10" />
-        <PhotoCredits keys={shownPicks.map(postPhotoKey)} className="mt-8" />
+        <PhotoCredits keys={[...weekendPicks, ...morePicks].map(postPhotoKey)} className="mt-8" />
       </div>
     </>
   );

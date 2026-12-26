@@ -1,12 +1,17 @@
-import type { AnnualEvent } from '../content/events';
+import { eventLocation, type AnnualEvent, type ConfirmedDate } from '../content/events';
 import { SITE } from '../content/site';
 
 /**
- * "Add to calendar" for events with a confirmed date. Our dates are days, not
- * times, so both the .ics file and the Google link are all-day entries; the
- * detail line carries a start time when the organizer gave one.
+ * "Add to calendar" for events with a confirmed date.
+ *
+ * When the organizer posted a start time (`startTime`), the entry is saved at
+ * that time in El Paso, converted to UTC so every calendar app shows it right
+ * wherever the reader is. Without a posted time it stays an all-day entry.
+ * With a start time but no posted end time, the entry is one hour long and the
+ * description says no end time is posted.
  */
 
+const ZONE = 'America/Denver';
 const compact = (iso: string) => iso.replace(/-/g, '');
 
 /** The day after an ISO date, because calendars treat an all-day end as exclusive. */
@@ -16,18 +21,81 @@ function dayAfter(iso: string): string {
   return d.toISOString().slice(0, 10);
 }
 
+/** Minutes El Paso is ahead of UTC at a moment (−420 in winter, −360 in summer). */
+function zoneOffsetMinutes(ms: number): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: ZONE,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  }).formatToParts(new Date(ms));
+  const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
+  const asUtc = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'), get('second'));
+  return Math.round((asUtc - ms) / 60_000);
+}
+
+/** The UTC moment of an El Paso wall-clock date and "HH:MM" time. */
+export function elPasoMoment(iso: string, hhmm: string): Date {
+  const [y, m, d] = iso.split('-').map(Number);
+  const [h, mi] = hhmm.split(':').map(Number);
+  const wall = Date.UTC(y, m - 1, d, h, mi);
+  let ms = wall - zoneOffsetMinutes(wall) * 60_000;
+  ms = wall - zoneOffsetMinutes(ms) * 60_000; // settle on the right side of a DST change
+  return new Date(ms);
+}
+
+/** "2026-12-31T12:00:00-07:00": an El Paso time with its offset, for schema.org. */
+export function elPasoIso(iso: string, hhmm: string): string {
+  const off = zoneOffsetMinutes(elPasoMoment(iso, hhmm).getTime());
+  const sign = off < 0 ? '-' : '+';
+  const abs = Math.abs(off);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${iso}T${hhmm}:00${sign}${pad(Math.floor(abs / 60))}:${pad(abs % 60)}`;
+}
+
+/** "20261231T190000Z" */
+const utcStamp = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+
+type Span =
+  | { allDay: true; start: string; endExclusive: string }
+  | { allDay: false; start: Date; end: Date; endPosted: boolean };
+
+/** When an entry starts and ends, from what the organizer posted. */
+export function calendarSpan(date: ConfirmedDate): Span {
+  const lastDay = date.end ?? date.start;
+  if (!date.startTime) return { allDay: true, start: date.start, endExclusive: dayAfter(lastDay) };
+  const start = elPasoMoment(date.start, date.startTime);
+  if (date.endTime) {
+    let end = elPasoMoment(lastDay, date.endTime);
+    // An end time past midnight (8:30 p.m. to 12:30 a.m.) lands on the next day.
+    if (end <= start) end = elPasoMoment(dayAfter(lastDay), date.endTime);
+    return { allDay: false, start, end, endPosted: true };
+  }
+  return { allDay: false, start, end: new Date(start.getTime() + 60 * 60_000), endPosted: false };
+}
+
 function details(event: AnnualEvent): string {
-  return [event.next?.detail, event.what, `More: ${SITE.url}/events`].filter(Boolean).join('\n\n');
+  const span = event.next ? calendarSpan(event.next) : null;
+  const noEnd = span && !span.allDay && !span.endPosted ? 'The start time is the organizer’s. No end time is posted, so this entry is one hour long.' : undefined;
+  return [event.next?.detail, noEnd, event.what, `More: ${SITE.url}/events`].filter(Boolean).join('\n\n');
 }
 
 export function googleCalendarUrl(event: AnnualEvent): string | null {
   if (!event.next) return null;
-  const end = event.next.end ?? event.next.start;
+  const span = calendarSpan(event.next);
+  const dates = span.allDay
+    ? `${compact(span.start)}/${compact(span.endExclusive)}`
+    : `${utcStamp(span.start)}/${utcStamp(span.end)}`;
   const q = new URLSearchParams({
     action: 'TEMPLATE',
     text: event.name,
-    dates: `${compact(event.next.start)}/${compact(dayAfter(end))}`,
-    location: `${event.where}, El Paso, TX`,
+    dates,
+    ...(span.allDay ? {} : { ctz: ZONE }),
+    location: eventLocation(event),
     details: details(event),
   });
   return `https://calendar.google.com/calendar/render?${q.toString()}`;
@@ -50,8 +118,10 @@ function fold(line: string): string {
 
 export function icsFor(event: AnnualEvent, now: Date = new Date()): string | null {
   if (!event.next) return null;
-  const end = event.next.end ?? event.next.start;
-  const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+  const span = calendarSpan(event.next);
+  const when = span.allDay
+    ? [`DTSTART;VALUE=DATE:${compact(span.start)}`, `DTEND;VALUE=DATE:${compact(span.endExclusive)}`]
+    : [`DTSTART:${utcStamp(span.start)}`, `DTEND:${utcStamp(span.end)}`];
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -60,11 +130,10 @@ export function icsFor(event: AnnualEvent, now: Date = new Date()): string | nul
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
     `UID:${event.slug}-${event.next.start}@elpaso.fyi`,
-    `DTSTAMP:${stamp}`,
-    `DTSTART;VALUE=DATE:${compact(event.next.start)}`,
-    `DTEND;VALUE=DATE:${compact(dayAfter(end))}`,
+    `DTSTAMP:${utcStamp(now)}`,
+    ...when,
     `SUMMARY:${esc(event.name)}`,
-    `LOCATION:${esc(`${event.where}, El Paso, TX`)}`,
+    `LOCATION:${esc(eventLocation(event))}`,
     `DESCRIPTION:${esc(details(event))}`,
     `URL:${event.source?.url ?? `${SITE.url}/events`}`,
     'END:VEVENT',

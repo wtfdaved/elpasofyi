@@ -21,6 +21,13 @@ export interface ConfirmedDate {
   end?: string;
   /** Anything worth knowing about this specific edition. */
   detail?: string;
+  /**
+   * Start time in El Paso, 24-hour "HH:MM", only when the organizer posted it.
+   * Without one, Add to calendar saves an all-day entry.
+   */
+  startTime?: string;
+  /** End time in El Paso, "HH:MM", only when the organizer posted it. */
+  endTime?: string;
 }
 
 export interface AnnualEvent {
@@ -32,6 +39,8 @@ export interface AnnualEvent {
   month: number;
   season: Season;
   where: string;
+  /** Town and state when the event is outside El Paso, Texas (for calendars and event data). */
+  town?: { locality: string; region: string };
   what: string;
   why?: string;
   /** A confirmed upcoming edition, when we have one. */
@@ -126,7 +135,7 @@ export const ANNUAL_EVENTS: AnnualEvent[] = [
     where: 'El Paso Convention Center, Downtown',
     what: 'The free night-before party for the Sun Bowl: local bands, university pep rallies and a battle of the two schools’ marching bands.',
     why: 'The easiest way to get the bowl-week atmosphere without a game ticket.',
-    next: { start: '2026-12-30', detail: '4 to 10 p.m., free. SMU and UCLA bands' },
+    next: { start: '2026-12-30', startTime: '16:00', endTime: '22:00', detail: '4 to 10 p.m., free. SMU and UCLA bands' },
     source: { label: 'Sun Bowl Association', url: 'https://sunbowl.org/events/old-el-paso-sun-bowl-fan-fiesta-presented-by-el-paso-live' },
     tags: ['football', 'free', 'family', 'downtown'],
   },
@@ -139,7 +148,7 @@ export const ANNUAL_EVENTS: AnnualEvent[] = [
     where: 'Sun Bowl Stadium, UTEP',
     what: 'The 93rd edition of one of the oldest college bowl games in the country, played into the side of the mountain and broadcast nationally on CBS.',
     why: 'New in 2026: Old El Paso took over as title sponsor in September, replacing Tony the Tiger after years of Kellogg’s branding. The game is now the Old El Paso Sun Bowl.',
-    next: { start: '2026-12-31', detail: 'SMU vs. UCLA, noon Mountain, on CBS. Khalid at halftime' },
+    next: { start: '2026-12-31', startTime: '12:00', detail: 'SMU vs. UCLA, noon Mountain, on CBS. Khalid at halftime' },
     source: { label: 'Sun Bowl Association', url: 'https://sunbowl.org' },
     tags: ['football', 'tradition', 'new year'],
     marquee: true,
@@ -174,6 +183,7 @@ export const ANNUAL_EVENTS: AnnualEvent[] = [
     month: 3,
     season: 'spring',
     where: 'Sunland Park Racetrack, New Mexico',
+    town: { locality: 'Sunland Park', region: 'NM' },
     what: 'The marquee race of the Sunland meet, a Kentucky Derby prep with real national attention.',
     source: { label: 'Sunland Park Racetrack', url: 'https://www.sunland-park.com' },
     tags: ['racing', 'new mexico', 'spring'],
@@ -282,9 +292,10 @@ export const ANNUAL_EVENTS: AnnualEvent[] = [
     window: 'Saturdays, 9 a.m. to 1 p.m., in season',
     month: 0,
     season: 'year-round',
-    where: "Ardovino's Desert Crossing, 1 Ardovinos Dr., Sunland Park NM",
+    where: "Ardovino's Desert Crossing, 1 Ardovinos Dr., Sunland Park, NM",
+    town: { locality: 'Sunland Park', region: 'NM' },
     what: 'Regional growers, bakers and makers on the patio at the state line. Go early, stay for breakfast.',
-    next: { start: '2027-01-23', detail: "Ardovino's says the market is closed for the season and opens its 27th season on Saturday, January 23, 2027, then runs Saturdays from 9 a.m. to 1 p.m." },
+    next: { start: '2027-01-23', startTime: '09:00', endTime: '13:00', detail: "Ardovino's says the market is closed for the season and opens its 27th season on Saturday, January 23, 2027, then runs Saturdays from 9 a.m. to 1 p.m." },
     source: { label: "Ardovino's Desert Crossing \u2014 Farmers market", url: 'https://www.ardovinos.com/farmers-market' },
     tags: ['market', 'saturday', 'new mexico'],
   },
@@ -324,13 +335,16 @@ export interface UpcomingEvent {
   happeningNow: boolean;
 }
 
+/** Today's date in El Paso, as midnight UTC of that day, so an event stays listed through its last evening. */
 function startOfDay(d: Date): number {
-  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  const iso = d.toLocaleDateString('en-CA', { timeZone: 'America/Denver' });
+  return Date.parse(`${iso}T00:00:00Z`);
 }
 
 /**
  * Events with a confirmed date that has not finished yet, soonest first.
- * Recomputed on every render, so the site ages correctly on its own.
+ * Days are El Paso days, not UTC days: an event on its last day stays on the
+ * list until midnight in El Paso. Recomputed on every render.
  */
 export function upcomingEvents(now: Date = new Date()): UpcomingEvent[] {
   const today = startOfDay(now);
@@ -350,6 +364,12 @@ export function upcomingEvents(now: Date = new Date()): UpcomingEvent[] {
       },
     ];
   }).sort((a, b) => a.daysAway - b.daysAway);
+}
+
+/** Where an event is, with its town and state, for calendars and event data. */
+export function eventLocation(event: AnnualEvent): string {
+  const { locality, region } = event.town ?? { locality: 'El Paso', region: 'TX' };
+  return event.where.toLowerCase().includes(locality.toLowerCase()) ? event.where : `${event.where}, ${locality}, ${region}`;
 }
 
 /** "Oct 3–4, 2026", "Oct 24, 2026", "Nov 21, 2026 – Jan 3, 2027". */

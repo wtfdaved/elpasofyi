@@ -1,4 +1,5 @@
 import type { UpcomingEvent } from '../content/events';
+import type { NewsPost } from '../content/news';
 
 /** YYYY-MM-DD for a Date, in El Paso's own time zone. */
 export const elPasoDay = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: 'America/Denver' });
@@ -32,6 +33,49 @@ export function prettyRange(fri: string, sun: string): string {
   return sameMonth
     ? `${f(fri, { month: 'long', day: 'numeric' })} to ${f(sun, { day: 'numeric' })}`
     : `${f(fri, { month: 'long', day: 'numeric' })} to ${f(sun, { month: 'long', day: 'numeric' })}`;
+}
+
+const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
+
+/**
+ * Sorts our event picks for the This Weekend page.
+ *  - weekendPicks: posts whose event dates fall on this weekend. Posts that
+ *    start this weekend come first, then the most focused (shortest span).
+ *  - morePicks: posts for other dates still ahead (before or after the
+ *    weekend), soonest first, then season and month guides, then recent posts
+ *    with no dates set.
+ * A post whose dates ended before today is left out of both.
+ */
+export function sortPicks(
+  posts: NewsPost[],
+  { today, from, sun }: { today: string; from: string; sun: string },
+  limit = 6,
+): { weekendPicks: NewsPost[]; morePicks: NewsPost[] } {
+  const events = posts.filter((p) => p.category === 'Events');
+  const live = events.filter((p) => !p.covers || (p.covers.end ?? p.covers.start) >= today);
+  const end = (p: NewsPost) => p.covers!.end ?? p.covers!.start;
+
+  const weekendPicks = live
+    .filter((p) => p.covers && !p.covers.broad && p.covers.start <= sun && end(p) >= from)
+    .sort((a, b) => {
+      const aIn = a.covers!.start >= from ? 0 : 1;
+      const bIn = b.covers!.start >= from ? 0 : 1;
+      if (aIn !== bIn) return aIn - bIn;
+      const span = daysBetween(a.covers!.start, end(a)) - daysBetween(b.covers!.start, end(b));
+      return span || b.date.localeCompare(a.date);
+    })
+    .slice(0, limit);
+
+  const onWeekend = new Set(weekendPicks.map((p) => p.slug));
+  const later = live
+    .filter((p) => p.covers && !p.covers.broad && !onWeekend.has(p.slug) && !(p.covers.start <= sun && end(p) >= from))
+    .sort((a, b) => a.covers!.start.localeCompare(b.covers!.start) || b.date.localeCompare(a.date));
+  const broad = live.filter((p) => p.covers?.broad).sort((a, b) => b.date.localeCompare(a.date));
+  const weekAgo = addDays(today, -8);
+  const undated = live.filter((p) => !p.covers && p.date >= weekAgo);
+  const morePicks = [...later, ...broad, ...undated].slice(0, limit);
+
+  return { weekendPicks, morePicks };
 }
 
 export { addDays };
