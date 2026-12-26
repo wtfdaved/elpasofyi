@@ -13,6 +13,8 @@
  */
 
 import { LOCAL_PLACES, LOCAL_PLACES_VERIFIED } from './places-local';
+import { NEW_PLACES, NEW_PLACES_VERIFIED } from './places-dec26';
+import { CONTACTS_CHECKED, PLACE_CONTACTS } from './place-contacts';
 
 export const PLACES_VERIFIED = '2026-12-19';
 
@@ -79,6 +81,13 @@ export interface Place {
   /** A bar or brewery with no kitchen of its own: listed, but never picked for a meal. */
   drinksOnly?: boolean;
   website?: string;
+  /** Main phone, as the place prints it. Only when confirmed. */
+  phone?: string;
+  /** Its own online menu. */
+  menuUrl?: string;
+  instagram?: string;
+  /** True when its own site takes reservations. */
+  reservations?: boolean;
   /** One line, the elevator pitch. */
   blurb: string;
   /** Why it earns a spot on this list. */
@@ -121,7 +130,7 @@ const CORE_PLACES: Place[] = [
     meals: ['breakfast', 'lunch', 'dinner'],
     perks: ['veg', 'kids'],
     address: '3622 E Missouri Ave',
-    website: 'https://www.landjcafe.com',
+    website: 'https://ljcafe.com',
     blurb:
       'The Old Place by the Graveyard. Opened in 1927 as Tony’s Place — home cooking, home brew and slot machines through Prohibition — and still the yardstick every other plate in town gets measured against.',
     why: [
@@ -419,6 +428,7 @@ const CORE_PLACES: Place[] = [
     area: 'Downtown',
     zone: 'Downtown',
     price: '$$',
+    address: '317 E Mills Ave',
     meals: ['dinner'],
     website: 'https://oaknantler.com',
     blurb: 'An American tavern rooted in Southern cooking — comfort food, rustic technique, and a real cocktail list.',
@@ -586,6 +596,8 @@ const CORE_PLACES: Place[] = [
     area: 'Fabens, about 30 miles east',
     zone: 'Out of town',
     price: '$$$',
+    address: '3450 S Fabens Carlsbad Rd',
+    city: 'Fabens',
     meals: ['lunch', 'dinner'],
     perks: ['kids', 'patio'],
     website: 'https://cattlemanssteakhouse.com',
@@ -721,6 +733,7 @@ const CORE_PLACES: Place[] = [
     area: 'Downtown',
     zone: 'Downtown',
     price: '$$',
+    address: '317 E Mills Ave',
     meals: [],
     drinksOnly: true,
     website: 'https://berkeleylounge.com',
@@ -1031,17 +1044,22 @@ const CORE_PLACES: Place[] = [
 ];
 
 /** Everything we list: our original picks, then the local places added December 23, 2026. */
-export const PLACES: Place[] = [...CORE_PLACES, ...LOCAL_PLACES];
+/** Every place, with the contact details checked Dec 26 laid over the older entries. */
+export const PLACES: Place[] = [...CORE_PLACES, ...LOCAL_PLACES, ...NEW_PLACES].map((p) =>
+  PLACE_CONTACTS[p.slug] ? { ...p, ...PLACE_CONTACTS[p.slug] } : p,
+);
 
 export const CANON = PLACES.filter((p) => p.canon);
 
 /** The day a listing was last checked. */
 export function checkedOn(place: Place): string {
-  return LOCAL_PLACES.includes(place) ? LOCAL_PLACES_VERIFIED : PLACES_VERIFIED;
+  if (NEW_PLACES.some((p) => p.slug === place.slug)) return NEW_PLACES_VERIFIED;
+  if (PLACE_CONTACTS[place.slug]) return CONTACTS_CHECKED;
+  return LOCAL_PLACES.some((p) => p.slug === place.slug) ? LOCAL_PLACES_VERIFIED : PLACES_VERIFIED;
 }
 
 /** The newest check date across every listing. */
-export const EAT_CHECKED = LOCAL_PLACES_VERIFIED > PLACES_VERIFIED ? LOCAL_PLACES_VERIFIED : PLACES_VERIFIED;
+export const EAT_CHECKED = NEW_PLACES_VERIFIED;
 
 export const MEAL_LABELS: Record<Meal, string> = {
   breakfast: 'Breakfast',

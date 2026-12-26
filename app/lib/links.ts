@@ -3,8 +3,8 @@
 import { SITE } from '../content/site';
 
 /** A maps search URL that works on desktop and both mobile platforms. */
-export function mapsUrl(name: string, address?: string, city = 'El Paso'): string {
-  const query = [name, address, `${city}, TX`].filter(Boolean).join(', ');
+export function mapsUrl(name: string, address?: string, city = 'El Paso', state = 'TX'): string {
+  const query = [name, address, `${city}, ${state}`].filter(Boolean).join(', ');
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }
 
@@ -76,4 +76,26 @@ export function viatorUrl(path: string, campaign: string): string | undefined {
 /** Every tour and experience in El Paso on Viator. Checked Dec 22, 2026: lands on the El Paso list (21 results). */
 export function viatorToursUrl(campaign: string): string | undefined {
   return viatorUrl('/El-Paso/d50135-ttd', campaign);
+}
+
+/**
+ * Hotels around one spot on Booking.com, through our Stay22 ID. Checked Dec 26, 2026:
+ * Stay22 sends a lat/lng to Booking.com's search results for that point, with our affiliate tag.
+ */
+export function stay22NearUrl(lat: number, lng: number, campaign: string): string | undefined {
+  if (!SITE.stay22.aid) return undefined;
+  const q = new URLSearchParams({ aid: SITE.stay22.aid, lat: lat.toFixed(5), lng: lng.toFixed(5), campaign });
+  return `https://www.stay22.com/allez/booking?${q.toString()}`;
+}
+
+/** Driving directions to a place in Google Maps, on any device. */
+export function directionsUrl(name: string, address?: string, city = 'El Paso', state = 'TX'): string {
+  const dest = [name, address, `${city}, ${state}`].filter(Boolean).join(', ');
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}`;
+}
+
+/** "tel:+19155668418" from "(915) 566-8418". */
+export function telHref(phone: string): string {
+  const digits = phone.replace(/\D/g, '');
+  return `tel:+${digits.length === 10 ? `1${digits}` : digits}`;
 }
