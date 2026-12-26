@@ -33,6 +33,22 @@ export async function generateMetadata({
           }
         : {}),
     },
+    openGraph: {
+      title: guide.title,
+      description: guide.dek,
+      url: `${SITE.url}/guides/${guide.slug}`,
+      siteName: SITE.name,
+      locale: 'en_US',
+      ...(es ? { alternateLocale: ['es_MX'] } : {}),
+      type: 'article',
+      images: [{ url: '/og-image.svg', width: 1200, height: 630, alt: 'elpaso.fyi' }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: guide.title,
+      description: guide.dek,
+      images: ['/og-image.svg'],
+    },
   };
 }
 
