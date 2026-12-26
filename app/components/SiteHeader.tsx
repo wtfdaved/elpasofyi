@@ -27,12 +27,12 @@ export default function SiteHeader() {
           elpaso.fyi
         </Link>
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-0.5 xl:flex" aria-label="Primary">
           {NAV.filter((item) => HEADER_NAV.includes(item.href)).map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className={`rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${
+              className={`whitespace-nowrap rounded-xl px-2.5 py-2 text-sm font-semibold transition-colors ${
                 isActive(item.href) ? 'bg-sand-deep text-ink' : 'text-ink-soft hover:text-ink'
               }`}
             >
