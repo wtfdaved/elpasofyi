@@ -572,7 +572,7 @@ const CORE_PLACES: Place[] = [
       'The Saturday morning market is a local ritual, not a tourist stop.',
       'Weddings, brunches, and long lunches that turn into afternoons.',
     ],
-    note: 'It is in New Mexico, about 15 minutes from downtown. Confirm the farmers market season before going for it.',
+    note: 'It is in New Mexico, about 15 minutes from downtown. The Saturday farmers market is closed for the season and returns on January 23, 2027, running 9 a.m. to 1 p.m., per Ardovino\u2019s site in December 2026.',
     tags: ['patio', 'farmers market', 'new mexico', 'brunch'],
     canon: true,
   },

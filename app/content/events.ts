@@ -279,12 +279,13 @@ export const ANNUAL_EVENTS: AnnualEvent[] = [
   {
     slug: 'ardovinos-farmers-market',
     name: "Ardovino's Farmers Market",
-    window: 'Saturday mornings, in season',
+    window: 'Saturdays, 9 a.m. to 1 p.m., in season',
     month: 0,
     season: 'year-round',
-    where: "Ardovino's Desert Crossing, Sunland Park NM",
+    where: "Ardovino's Desert Crossing, 1 Ardovinos Dr., Sunland Park NM",
     what: 'Regional growers, bakers and makers on the patio at the state line. Go early, stay for breakfast.',
-    source: { label: "Ardovino's Desert Crossing", url: 'https://ardovinos.com' },
+    next: { start: '2027-01-23', detail: "Ardovino's says the market is closed for the season and opens its 27th season on Saturday, January 23, 2027, then runs Saturdays from 9 a.m. to 1 p.m." },
+    source: { label: "Ardovino's Desert Crossing \u2014 Farmers market", url: 'https://www.ardovinos.com/farmers-market' },
     tags: ['market', 'saturday', 'new mexico'],
   },
   {
