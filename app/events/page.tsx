@@ -3,15 +3,18 @@ import Link from 'next/link';
 import { ExternalLink } from 'lucide-react';
 import PageHero from '../components/PageHero';
 import HappeningNext from '../components/HappeningNext';
+import NewsCard from '../components/NewsCard';
 import { ANNUAL_EVENTS, EVENTS_VERIFIED, eventsByMonth, formatEventDate, upcomingEvents } from '../content/events';
 import { longDate } from '../lib/links';
 import { NEWS_SOURCES, SITE } from '../content/site';
 import { eventSchemas } from '../lib/eventschema';
+import { NEWS } from '../content/news';
+import { currentEventPosts, elPasoDay } from '../lib/weekend';
 
 export const metadata: Metadata = {
-  title: 'El Paso Events — The Annual Calendar',
+  title: 'El Paso Events — What\u2019s On and the Annual Calendar',
   description:
-    'The El Paso events that happen every year: the Sun Bowl, Plaza Classic Film Festival, Viva! El Paso, Chalk the Block, Amigo Airsho, Balloonfest and more, listed by season.',
+    'El Paso events: confirmed dates coming up, our checked event picks for the weeks ahead, and the annual calendar of the Sun Bowl, Plaza Classic, Viva! El Paso, Chalk the Block and more.',
   alternates: { canonical: '/events' },
 };
 
@@ -21,6 +24,7 @@ export const revalidate = 3600;
 export default function EventsPage() {
   const grouped = eventsByMonth();
   const upcomingCount = upcomingEvents().length;
+  const stories = currentEventPosts(NEWS, elPasoDay(new Date()));
 
   const schema = {
     '@context': 'https://schema.org',
@@ -40,8 +44,8 @@ export default function EventsPage() {
       ))}
       <PageHero
         eyebrow="Events"
-        title="What El Paso does every year"
-        dek="This is the annual calendar — the traditions the city organizes itself around. We list the window each one usually falls in rather than a date, because dates move and a wrong one wastes your weekend."
+        title="El Paso events"
+        dek="What is coming up, our checked picks for the weeks ahead, and the annual calendar of traditions the city organizes itself around. Annual events show the window they usually fall in until we confirm a date."
       >
         <div className="flex flex-wrap gap-3">
           <Link href="/this-weekend" className="btn-primary text-xs">
@@ -64,12 +68,38 @@ export default function EventsPage() {
                 <h2 className="mt-2 text-3xl">Coming up next</h2>
               </div>
               <p className="font-bold text-xs uppercase tracking-widest text-ink-faint">
-                Checked {longDate(EVENTS_VERIFIED)}
+                Updated {longDate(EVENTS_VERIFIED)}
               </p>
             </div>
             <HappeningNext limit={6} />
           </section>
         )}
+
+        {stories.length > 0 && (
+          <section className="mb-16">
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="eyebrow">Our event picks</p>
+                <h2 className="mt-2 text-3xl">Concerts, shows, hikes and more, checked with each organizer</h2>
+              </div>
+              <Link href="/news/category/events" className="text-sm font-bold text-teal hover:text-teal-deep">
+                All event stories
+              </Link>
+            </div>
+            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {stories.map((p) => (
+                <li key={p.slug}>
+                  <NewsCard post={p} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <div className="mb-8 flex items-center gap-4">
+          <h2 className="text-3xl">The annual calendar</h2>
+          <span className="h-px flex-1 bg-sand-line" />
+        </div>
 
         <p className="font-bold text-xs uppercase tracking-widest text-ink-faint">
           {ANNUAL_EVENTS.length} recurring events, all year
@@ -134,8 +164,12 @@ export default function EventsPage() {
           <Link href="/submit" className="text-sun underline underline-offset-4">
             Send us the details
           </Link>{' '}
-          and we will look at adding it. We list recurring events here; one-off happenings go in The
-          Dispatch.
+          and we will look at adding it. Recurring events go in the annual calendar; one-off happenings go
+          in our{' '}
+          <Link href="/news/category/events" className="text-sun underline underline-offset-4">
+            event stories
+          </Link>
+          .
         </div>
       </div>
     </>
