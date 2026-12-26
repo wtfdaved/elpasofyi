@@ -36,6 +36,13 @@ export async function generateMetadata({
       locale: 'es_MX',
       alternateLocale: ['en_US'],
       type: 'article',
+      images: [{ url: '/og-image.svg', width: 1200, height: 630, alt: 'elpaso.fyi' }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: guide.title,
+      description: guide.dek,
+      images: ['/og-image.svg'],
     },
   };
 }

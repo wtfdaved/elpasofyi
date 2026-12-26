@@ -97,7 +97,7 @@ export const VISITS: Record<string, Visit> = {
   'el-paso-zoo': {
     open: WED_SUN, slot: 'morning', hours: 3, kids: true, indoor: false,
     source: 'https://www.elpasozoo.org/visit/plan-your-visit',
-    note: 'Last admission is an hour before closing.',
+    note: 'Last admission is an hour before closing. The playground and carousel are closed for repairs.',
     // Closed Thanksgiving Day, Christmas Day and New Year's Day, per the zoo.
     closed: [XMAS, NEW_YEAR],
   },
@@ -155,6 +155,8 @@ export const VISITS: Record<string, Visit> = {
   'national-border-patrol-museum': {
     open: TUE_SAT, slot: 'any', hours: 1, kids: true, indoor: true,
     source: 'https://borderpatrolmuseum.com',
+    // Closed Dec 24-26 for Christmas and Dec 30-Jan 1 for New Year's, per the museum (checked Dec 26, 2026).
+    closed: ['12-24', XMAS, '12-26', '12-30', '12-31', NEW_YEAR],
   },
   'zin-valle-vineyards': {
     open: WED_SUN, slot: 'afternoon', hours: 1.5, kids: false, adults: true, indoor: false,
