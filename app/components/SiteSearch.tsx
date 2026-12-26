@@ -4,25 +4,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Search, X } from 'lucide-react';
 import type { SearchItem } from '../lib/searchindex';
+import { queryTerms, scoreItem } from '../lib/searchtext';
 
 const TYPES: SearchItem['type'][] = ['Eat & Drink', 'Things to Do', 'Guide', 'News', 'Event', 'Neighborhood', 'Stay', 'Page'];
-
-const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-
-/** Scores an item: a hit in the title counts most, a word start next, anywhere else least. */
-function score(item: SearchItem, terms: string[]): number {
-  const title = fold(item.title);
-  let total = 0;
-  for (const t of terms) {
-    if (title.startsWith(t)) total += 12;
-    else if (new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(title)) total += 8;
-    else if (title.includes(t)) total += 5;
-    else if (item.text.includes(` ${t}`) || item.text.startsWith(t)) total += 3;
-    else if (item.text.includes(t)) total += 1;
-    else return 0;
-  }
-  return total;
-}
 
 /** The search page: type and the results update as you go. The query lives in the URL so results can be shared. */
 export default function SiteSearch({ items, popular = [] }: { items: SearchItem[]; popular?: string[] }) {
@@ -44,11 +28,12 @@ export default function SiteSearch({ items, popular = [] }: { items: SearchItem[
     window.history.replaceState(null, '', s ? `?${s}` : window.location.pathname);
   }, [q]);
 
-  const terms = useMemo(() => fold(q).split(/\s+/).filter((t) => t.length > 1 || /\d/.test(t)), [q]);
+  const terms = useMemo(() => queryTerms(q), [q]);
   const hits = useMemo(() => {
     if (!terms.length) return [];
+    const phrase = terms.join(' ');
     return items
-      .map((it) => ({ it, s: score(it, terms) }))
+      .map((it) => ({ it, s: scoreItem(it, terms, phrase) }))
       .filter((x) => x.s > 0)
       .sort((a, b) => b.s - a.s)
       .map((x) => x.it);

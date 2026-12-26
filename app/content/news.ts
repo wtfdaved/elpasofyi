@@ -24,6 +24,12 @@ export interface NewsPost {
   /** picks: ids from partner-stays.ts shown as cards under the box. */
   stayBox?: { title: string; body: string; picks?: string[] };
   category: NewsCategory;
+  /**
+   * For event picks: the dates the post's events fall on, so This Weekend can
+   * lead with picks for that weekend and drop ones whose dates have passed.
+   * `broad` marks a season or month guide that belongs under "More picks".
+   */
+  covers?: { start: string; end?: string; broad?: boolean };
   /** Optional photo key from photos.ts for cards. Without one, a photo is picked by topic. */
   photo?: string;
   readMinutes: number;
@@ -63,6 +69,7 @@ const POSTS: NewsPost[] = [
     dek: 'SMU and UCLA kick off at noon on Thursday, December 31. How to see it in the stadium, at two free fan parties or on CBS channel 4, plus places to eat near UTEP before and after.',
     date: '2026-12-24',
     category: 'Events',
+    covers: { start: '2026-12-30', end: '2026-12-31' },
     readMinutes: 4,
     tags: ['sun bowl', 'football', 'game day', 'utep', 'kern place', 'food', 'new years eve'],
     related: ['getting-around-el-paso', 'first-48-hours-in-el-paso', 'weather-and-when-to-visit'],
@@ -146,6 +153,7 @@ const POSTS: NewsPost[] = [
     date: '2026-12-22',
     updated: '2026-12-25',
     category: 'Events',
+    covers: { start: '2026-12-26', end: '2027-01-03' },
     readMinutes: 3,
     tags: ['holidays', 'free', 'music', 'live music', 'sunland park', 'downtown', 'family', 'kids', 'dance', 'new year', 'winterfest', 'library', 'streetcar', 'ghost tour', 'history'],
     sources: [
@@ -200,6 +208,7 @@ const POSTS: NewsPost[] = [
     date: '2026-12-22',
     updated: '2026-12-24',
     category: 'Events',
+    covers: { start: '2026-12-22', end: '2027-03-19', broad: true },
     readMinutes: 4,
     tags: ['free', 'winter', 'things to do', 'winterfest', 'museum', 'downtown', 'family', 'outdoors'],
     related: ['free-things-to-do-in-el-paso', 'downtown-on-foot', 'el-paso-with-kids'],
@@ -249,6 +258,7 @@ const POSTS: NewsPost[] = [
     updated: '2026-12-26',
     date: '2026-12-21',
     category: 'Events',
+    covers: { start: '2027-01-01', end: '2027-01-31', broad: true },
     readMinutes: 4,
     tags: ['january', '2027', 'things to do', 'concerts', 'comedy', 'theater', 'symphony', 'basketball', 'utep', 'hiking', 'museum', 'downtown'],
     sources: [
@@ -330,6 +340,7 @@ const POSTS: NewsPost[] = [
     dek: 'Sugar cookie decorating and Pan Dulce Storytime at the library on December 22, a Santa Hike in the Franklin Mountains on Christmas morning, free pet adoptions at WinterFest, calmer hours at La Nube, a free salsa class at MACC, Zoo Winter Camp, a WE HIKE kickoff, and library hours and warming centers for the holidays.',
     date: '2026-12-21',
     category: 'Events',
+    covers: { start: '2026-12-22', end: '2027-01-02' },
     readMinutes: 4,
     tags: ['christmas', 'holidays', 'free', 'family', 'kids', 'hiking', 'franklin mountains', 'library', 'pets', 'dance', 'downtown'],
     sources: [
@@ -376,6 +387,7 @@ const POSTS: NewsPost[] = [
     updated: '2026-12-26',
     date: '2026-12-21',
     category: 'Events',
+    covers: { start: '2026-12-31' },
     readMinutes: 5,
     tags: ['sun bowl', 'football', 'parking', 'tickets', 'game day', 'utep', 'new years eve'],
     related: ['getting-around-el-paso', 'first-48-hours-in-el-paso', 'weather-and-when-to-visit'],
@@ -437,6 +449,7 @@ const POSTS: NewsPost[] = [
     updated: '2026-12-21',
     date: '2026-12-21',
     category: 'Events',
+    covers: { start: '2026-12-23', end: '2026-12-26' },
     readMinutes: 2,
     tags: ['free', 'music', 'jazz', 'wine', 'museum', 'history', 'downtown', 'upper valley'],
     sources: [
@@ -466,6 +479,7 @@ const POSTS: NewsPost[] = [
     date: '2026-12-21',
     updated: '2026-12-26',
     category: 'Events',
+    covers: { start: '2026-12-21', end: '2027-01-01' },
     readMinutes: 3,
     tags: ['christmas', 'holidays', 'new years', 'free', 'family', 'hiking', 'franklin mountains', 'downtown', 'coffee'],
     sources: [
@@ -510,6 +524,7 @@ const POSTS: NewsPost[] = [
     date: '2026-12-20',
     updated: '2026-12-24',
     category: 'Events',
+    covers: { start: '2026-12-21', end: '2027-01-03', broad: true },
     readMinutes: 2,
     tags: ['holidays', 'christmas', 'county', 'ascarate', 'lights', 'free', 'family'],
     sources: [
@@ -542,6 +557,7 @@ const POSTS: NewsPost[] = [
     date: '2026-12-20',
     updated: '2026-12-26',
     category: 'Events',
+    covers: { start: '2026-12-20', end: '2027-01-02' },
     readMinutes: 4,
     tags: ['christmas', 'holidays', 'downtown', 'winterfest', 'free', 'family', 'utep', 'museums'],
     sources: [
@@ -712,6 +728,7 @@ const POSTS: NewsPost[] = [
       picks: ['aloft-downtown', 'courtyard-downtown', 'doubletree-downtown'],
     },
     category: 'Events',
+    covers: { start: '2026-12-31', end: '2027-01-01' },
     readMinutes: 5,
     tags: ['new year', 'new years eve', 'sun bowl', 'downtown', 'nightlife', 'winterfest', 'family', 'first day hikes'],
     sources: [
@@ -813,6 +830,7 @@ const POSTS: NewsPost[] = [
     dek: 'The 93rd Old El Paso Sun Bowl has its teams and its halftime act. Here is what is set, why Meta\u2019s name is on it, and what fills the two weeks before kickoff.',
     date: '2026-12-18',
     category: 'Events',
+    covers: { start: '2026-12-18', end: '2026-12-31', broad: true },
     readMinutes: 4,
     tags: ['sun bowl', 'football', 'winterfest', 'downtown'],
     related: ['getting-around-el-paso', 'downtown-on-foot', 'first-48-hours-in-el-paso'],
