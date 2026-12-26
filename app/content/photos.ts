@@ -419,6 +419,25 @@ export const PHOTOS: Record<string, Photo> = {
     licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
     sourceUrl: "https://commons.wikimedia.org/wiki/File:La_Nube_building.jpg",
   },
+  'guides/moving-to-el-paso-fort-bliss': {
+    src: "/photos/guides/moving-to-el-paso-fort-bliss.webp",
+    alt: "The adobe walls of the Old Fort Bliss replica on post, with a tree and benches on the lawn in front",
+    width: 1200,
+    height: 626,
+    author: "PsyDor",
+    license: "CC BY-SA 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Old_Fort_Bliss_replica.jpg",
+  },
+  'guides/moving-to-el-paso-for-utep': {
+    src: "/photos/guides/moving-to-el-paso-for-utep.webp",
+    alt: "A UTEP campus building with Bhutanese-style tile bands over the windows, and benches in a desert garden",
+    width: 1200,
+    height: 801,
+    author: "Carol M. Highsmith",
+    license: "Public domain",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Building_on_the_campus_of_the_University_of_Texas-El_Paso_LCCN2014631178.tif",
+  },
 };
 
 export function getPhoto(key: string): Photo | undefined {
