@@ -111,3 +111,14 @@ test('Ordinary searches still work', () => {
   assert.ok(search('juarez').some((h) => h.href === '/guides/crossing-into-juarez'));
   assert.ok(search('tacos').length > 5);
 });
+
+test('The events page lists our current event stories, soonest first, and drops ended ones', async () => {
+  const { currentEventPosts } = await import('../app/lib/weekend.ts');
+  const now = currentEventPosts(NEWS, '2026-12-26').map((p) => p.slug);
+  assert.ok(now.includes('el-paso-events-dec-26-jan-3-2026'));
+  assert.ok(now.includes('new-years-eve-el-paso-2026'));
+  assert.ok(now.indexOf('new-years-eve-el-paso-2026') < now.indexOf('things-to-do-el-paso-january-2027'));
+  const later = currentEventPosts(NEWS, '2027-01-05').map((p) => p.slug);
+  assert.ok(!later.includes('new-years-eve-el-paso-2026'));
+  assert.ok(later.includes('things-to-do-el-paso-january-2027'));
+});

@@ -10,7 +10,8 @@
  * events page stay current as dates pass without anyone editing a page.
  */
 
-export const EVENTS_VERIFIED = '2026-09-21';
+/** The last day an event's details below were checked and changed (Fan Fiesta, Sun Bowl and Ardovino's market, Dec 25). */
+export const EVENTS_VERIFIED = '2026-12-25';
 
 export type Season = 'winter' | 'spring' | 'summer' | 'fall' | 'year-round';
 
