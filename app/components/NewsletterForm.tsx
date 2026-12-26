@@ -4,7 +4,32 @@ import { useId, useState } from 'react';
 import { Send } from 'lucide-react';
 import { subscribeToNewsletter } from '@/app/actions/newsletter';
 
-export default function NewsletterForm() {
+/** Text for the form. The server's own messages are English, so Spanish pages swap in their own. */
+const TEXT = {
+  en: {
+    label: 'Email address',
+    button: 'Subscribe',
+    join: 'Join The Weekend Drop',
+    fine: 'Free, and you can unsubscribe any time. See our',
+    privacy: 'Privacy Policy',
+    success: undefined,
+    fallback: undefined,
+    error: 'Something went wrong. Try again.',
+  },
+  es: {
+    label: 'Correo electrónico',
+    button: 'Suscribirme',
+    join: 'Únete a The Weekend Drop',
+    fine: 'Es gratis y puedes darte de baja cuando quieras. Lee nuestra',
+    privacy: 'Política de privacidad',
+    success: 'Ya estás en la lista. Busca The Weekend Drop en tu correo.',
+    fallback: 'Nuestro formulario tiene un problema. Puedes suscribirte en la página del boletín.',
+    error: 'Algo salió mal. Inténtalo de nuevo.',
+  },
+} as const;
+
+export default function NewsletterForm({ lang = 'en' }: { lang?: 'en' | 'es' }) {
+  const t = TEXT[lang];
   const inputId = useId();
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
@@ -24,7 +49,7 @@ export default function NewsletterForm() {
 
       if (result.success) {
         setStatus('success');
-        setMessage(result.message);
+        setMessage(t.success ?? result.message);
         setEmail('');
 
         // Reset after 5 seconds
@@ -34,7 +59,7 @@ export default function NewsletterForm() {
         }, 5000);
       } else {
         setStatus('error');
-        setMessage(result.message);
+        setMessage(lang === 'es' ? (result.fallbackUrl ? t.fallback ?? result.message : t.error) : result.message);
         setFallbackUrl(result.fallbackUrl);
 
         // A plain error clears after 5 seconds. When there is a backup signup link,
@@ -48,7 +73,7 @@ export default function NewsletterForm() {
       }
     } catch {
       setStatus('error');
-      setMessage('Something went wrong. Try again.');
+      setMessage(t.error);
 
       // Reset after 5 seconds
       setTimeout(() => {
@@ -62,7 +87,7 @@ export default function NewsletterForm() {
     <form onSubmit={handleSubmit} className="relative">
       <div className="flex flex-col sm:flex-row gap-3">
         <label htmlFor={inputId} className="sr-only">
-          Email address
+          {t.label}
         </label>
         <input
           id={inputId}
@@ -81,7 +106,7 @@ export default function NewsletterForm() {
           className="btn-primary whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Send aria-hidden className="w-4 h-4" />
-          <span className="sr-only sm:not-sr-only">Subscribe</span>
+          <span className="sr-only sm:not-sr-only">{t.button}</span>
         </button>
       </div>
 
@@ -104,7 +129,7 @@ export default function NewsletterForm() {
                 rel="noopener"
                 className="text-teal underline underline-offset-4"
               >
-                Join The Weekend Drop
+                {t.join}
               </a>
             </>
           )}
@@ -112,9 +137,9 @@ export default function NewsletterForm() {
       )}
       </div>
       <p className="mt-2 text-xs text-ink-faint">
-        Free, and you can unsubscribe any time. See our{' '}
+        {t.fine}{' '}
         <a href="/privacy" className="underline underline-offset-2 hover:text-ink">
-          Privacy Policy
+          {t.privacy}
         </a>
         .
       </p>
