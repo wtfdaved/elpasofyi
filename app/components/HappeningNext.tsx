@@ -73,7 +73,7 @@ export default function HappeningNext({
               href={event.source.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-sun hover:text-sun-deep"
+              className={`mt-3 inline-flex items-center gap-1.5 text-xs font-semibold ${dark ? 'text-gold hover:text-white' : 'text-sun hover:text-sun-deep'}`}
             >
               {event.source.label} <ExternalLink className="h-3 w-3" />
             </a>
