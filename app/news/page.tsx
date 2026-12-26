@@ -5,6 +5,9 @@ import NewsTabs from '../components/NewsTabs';
 import PageHero from '../components/PageHero';
 import ChangeLog from '../components/ChangeLog';
 import { NEWS, formatDate } from '../content/news';
+import { photoAt } from '../content/photos';
+import { postPhoto, postPhotoKey } from '../lib/newsphoto';
+import PhotoCredits from '../components/PhotoCredits';
 import { NEWS_SOURCES, SITE } from '../content/site';
 
 export const metadata: Metadata = {
@@ -16,6 +19,7 @@ export const metadata: Metadata = {
 
 export default function NewsPage() {
   const [lead, ...rest] = NEWS;
+  const leadPhoto = postPhoto(lead);
 
   const schema = {
     '@context': 'https://schema.org',
@@ -49,7 +53,19 @@ export default function NewsPage() {
         </div>
         <div className="grid gap-12 lg:grid-cols-[1fr_20rem]">
           <div>
-            <Link href={`/news/${lead.slug}`} className="card-hover group block p-8">
+            <Link href={`/news/${lead.slug}`} className="card-hover group block overflow-hidden">
+              {leadPhoto && (
+                <span className="relative block aspect-[16/9] overflow-hidden">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={photoAt(leadPhoto, 1280)}
+                    alt=""
+                    fetchPriority="high"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                </span>
+              )}
+              <div className="p-8">
               <div className="flex flex-wrap items-center gap-3 text-xs">
                 <span className="chip chip-active">{lead.category}</span>
                 <span className="font-bold uppercase tracking-wider text-ink-faint">
@@ -59,6 +75,7 @@ export default function NewsPage() {
               <h2 className="mt-5 text-3xl leading-tight group-hover:text-sun sm:text-4xl">{lead.title}</h2>
               <p className="mt-4 text-lg leading-relaxed text-ink-soft">{lead.dek}</p>
               <span className="mt-6 inline-block text-sm font-semibold text-sun">Read the dispatch →</span>
+              </div>
             </Link>
 
             <section className="mt-14">
@@ -74,9 +91,21 @@ export default function NewsPage() {
             </section>
 
             <ul className="mt-14 divide-y divide-sand-line border-t border-sand-line">
-              {rest.map((post) => (
+              {rest.map((post) => {
+                const photo = postPhoto(post);
+                return (
                 <li key={post.slug}>
-                  <Link href={`/news/${post.slug}`} className="group block py-7">
+                  <Link href={`/news/${post.slug}`} className="group flex items-start gap-5 py-7">
+                    {photo && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={photoAt(photo, 330)}
+                        alt=""
+                        loading="lazy"
+                        className="mt-1 h-20 w-28 shrink-0 rounded-xl object-cover sm:h-28 sm:w-40"
+                      />
+                    )}
+                    <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-3 text-[0.7rem]">
                       <span className="chip">{post.category}</span>
                       <span className="font-bold uppercase tracking-wider text-ink-faint">
@@ -85,10 +114,13 @@ export default function NewsPage() {
                     </div>
                     <h3 className="mt-3 text-2xl leading-snug group-hover:text-sun">{post.title}</h3>
                     <p className="mt-2 max-w-2xl text-ink-soft">{post.dek}</p>
+                    </div>
                   </Link>
                 </li>
-              ))}
+                );
+              })}
             </ul>
+            <PhotoCredits keys={[lead, ...rest].map(postPhotoKey)} className="mt-8" />
           </div>
 
           <aside className="lg:sticky lg:top-24 lg:self-start">
