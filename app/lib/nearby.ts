@@ -18,7 +18,7 @@ export function milesBetween(a: Pin, b: Pin): number {
 /** "0.3 mi", "2 mi" — short labels for a card. */
 export function milesLabel(mi: number): string {
   if (mi < 0.1) return 'Same block';
-  return mi < 1 ? `${mi.toFixed(1)} mi` : `${Math.round(mi)} mi`;
+  return mi < 0.95 ? `${mi.toFixed(1)} mi` : `${Math.round(mi)} mi`;
 }
 
 export interface Near<T> {
