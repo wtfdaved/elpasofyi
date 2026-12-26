@@ -47,6 +47,8 @@ export interface Visit {
   note?: string;
   /** Month-day dates ("12-25") it is closed every year, whatever the weekday. */
   closed?: string[];
+  /** Exact dates ("2026-12-30") it is closed once, for a holiday schedule that may change next year. */
+  closedOn?: string[];
   /** A note for one month-day date, shown in place of `note` that day. */
   dateNotes?: Record<string, string>;
 }
@@ -155,8 +157,8 @@ export const VISITS: Record<string, Visit> = {
   'national-border-patrol-museum': {
     open: TUE_SAT, slot: 'any', hours: 1, kids: true, indoor: true,
     source: 'https://borderpatrolmuseum.com',
-    // Closed Dec 24-26 for Christmas and Dec 30-Jan 1 for New Year's, per the museum (checked Dec 26, 2026).
-    closed: ['12-24', XMAS, '12-26', '12-30', '12-31', NEW_YEAR],
+    // Closed Dec 24-26 for Christmas and Dec 30-Jan 1 for New Year's this season, per the museum (checked Dec 26, 2026).
+    closedOn: ['2026-12-24', '2026-12-25', '2026-12-26', '2026-12-30', '2026-12-31', '2027-01-01'],
   },
   'zin-valle-vineyards': {
     open: WED_SUN, slot: 'afternoon', hours: 1.5, kids: false, adults: true, indoor: false,

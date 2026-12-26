@@ -262,9 +262,9 @@ function monthDay(iso: string): string {
   return iso.slice(5, 10);
 }
 
-/** Open on this weekday, and not on one of its yearly closed dates. */
-export function visitOpen(v: Visit | undefined, wd: number, md: string): boolean {
-  return !!v && v.open.includes(wd) && !v.closed?.includes(md);
+/** Open on this weekday, and not on one of its yearly or one-time closed dates. */
+export function visitOpen(v: Visit | undefined, wd: number, date: string): boolean {
+  return !!v && v.open.includes(wd) && !v.closed?.includes(monthDay(date)) && !v.closedOn?.includes(date);
 }
 
 function dateLabel(iso: string): string {
@@ -316,7 +316,9 @@ function hopLabel(fromKey: string | undefined, toKey: string): string | undefine
 
 interface Ctx {
   wd: number;
-  /** Month-day of the date being planned, for yearly closures. */
+  /** The date being planned, "2026-12-30". */
+  date: string;
+  /** Month-day of the date being planned, for yearly closures and date notes. */
   md: string;
   kids: boolean;
   usedThings: Set<string>;
@@ -328,7 +330,7 @@ function thingOk(slug: string, ctx: Ctx): Thing | undefined {
   const t = THINGS.find((x) => x.slug === slug);
   const v = VISITS[slug];
   if (!t || !v || ctx.usedThings.has(slug)) return undefined;
-  if (!visitOpen(v, ctx.wd, ctx.md)) return undefined;
+  if (!visitOpen(v, ctx.wd, ctx.date)) return undefined;
   if (ctx.kids && (v.adults || !v.kids)) return undefined;
   return t;
 }
@@ -396,7 +398,7 @@ function runTemplate(tpl: Template, date: string, input: PlanInput, used: { thin
   const kids = input.who === 'kids';
   const wantsNight = !kids && (input.likes.includes('nightlife') || input.who === 'friends');
   const md = monthDay(date);
-  const ctx: Ctx = { wd, md, kids, usedThings: new Set(used.things), usedPlaces: new Set(used.places) };
+  const ctx: Ctx = { wd, date, md, kids, usedThings: new Set(used.things), usedPlaces: new Set(used.places) };
   const stops: PlanStop[] = [];
   let filled = 0;
   let wanted = 0;
@@ -414,7 +416,7 @@ function runTemplate(tpl: Template, date: string, input: PlanInput, used: { thin
   for (const s of steps) {
     if (s.kind === 'sunset') {
       wanted++;
-      const slug = s.pick.find((x) => visitOpen(VISITS[x], wd, md) && (x === 'white-sands-national-park' || !ctx.usedThings.has(x)));
+      const slug = s.pick.find((x) => visitOpen(VISITS[x], wd, date) && (x === 'white-sands-national-park' || !ctx.usedThings.has(x)));
       if (!slug) continue;
       const t = THINGS.find((x) => x.slug === slug)!;
       const at = elPasoClock(sunsetOn(date));
