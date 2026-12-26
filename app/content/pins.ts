@@ -20,6 +20,18 @@ export const PINS_CHECKED = '2026-12-19';
 
 export const PINS: Record<string, Pin> = {
   // Added December 26, 2026 with the new places from Gemini's list: same geocoder, same rule.
+  'eat/787-coffee-alameda': { lat: 31.769490, lng: -106.430652, matched: "5038 ALAMEDA AVE, EL PASO, TX, 79905" },
+  'eat/rudys-bbq-east': { lat: 31.751347, lng: -106.344001, matched: "7970 GATEWAY BLVD E, EL PASO, TX, 79915" },
+  'eat/the-paleta-bar-west': { lat: 31.861748, lng: -106.558055, matched: "955 N RESLER DR, EL PASO, TX, 79912" },
+  'eat/grimaldis-pizzeria': { lat: 31.769766, lng: -106.372610, matched: "8889 GATEWAY BLVD W, EL PASO, TX, 79925" },
+  'eat/corner-bakery-cafe-airway': { lat: 31.784579, lng: -106.395611, matched: "1301 AIRWAY BLVD, EL PASO, TX, 79925" },
+  'eat/saltgrass-steak-house': { lat: 31.841251, lng: -106.569624, matched: "5030 N DESERT BLVD, EL PASO, TX, 79912" },
+  'eat/black-bear-diner-joe-battle': { lat: 31.788560, lng: -106.267631, matched: "3190 JOE BATTLE BLVD, EL PASO, TX, 79938" },
+  'eat/la-madeleine-fountains-at-farah': { lat: 31.769766, lng: -106.372610, matched: "8889 GATEWAY BLVD W, EL PASO, TX, 79925" },
+  'eat/pf-changs-fountains-at-farah': { lat: 31.769766, lng: -106.372610, matched: "8889 GATEWAY BLVD W, EL PASO, TX, 79925" },
+  'eat/kona-grill-el-paso': { lat: 31.769766, lng: -106.372610, matched: "8889 GATEWAY BLVD W, EL PASO, TX, 79925" },
+  'eat/ruths-chris-steak-house': { lat: 31.769766, lng: -106.372610, matched: "8889 GATEWAY BLVD W, EL PASO, TX, 79925" },
+  'eat/cheddars-scratch-kitchen-gateway': { lat: 31.723698, lng: -106.307489, matched: "11895 GATEWAY BLVD W, EL PASO, TX, 79936" },
   'eat/delicious-mexican-eatery': { lat: 31.805855, lng: -106.455048, matched: '3314 FORT BLVD, EL PASO, TX, 79930' },
   'eat/sunset-heights-coffee': { lat: 31.760158, lng: -106.502144, matched: "100 PORFIRIO DIAZ ST, EL PASO, TX, 79902" },
   'eat/distrito-sunset': { lat: 31.835779, lng: -106.575535, matched: "145 E SUNSET RD, EL PASO, TX, 79922" },
