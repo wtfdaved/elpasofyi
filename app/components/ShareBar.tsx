@@ -9,7 +9,20 @@ import { SITE } from '../content/site';
  * button, and plain links to Facebook, X, WhatsApp and email. Nothing loads
  * from those sites until someone taps, so no trackers ride along.
  */
-export default function ShareBar({ path, title, className = '' }: { path: string; title: string; className?: string }) {
+export default function ShareBar({
+  path,
+  title,
+  text,
+  label = 'Share',
+  className = '',
+}: {
+  path: string;
+  title: string;
+  /** A fuller line for the share message, such as "I voted for…". Falls back to the title. */
+  text?: string;
+  label?: string;
+  className?: string;
+}) {
   const [canShare, setCanShare] = useState(false);
   const [copied, setCopied] = useState(false);
   const url = `${SITE.url}${path}`;
@@ -30,20 +43,20 @@ export default function ShareBar({ path, title, className = '' }: { path: string
 
   const native = async () => {
     try {
-      await navigator.share({ title, url });
+      await navigator.share({ title, text: text ?? title, url });
     } catch {
       /* closed the sheet */
     }
   };
 
   const u = encodeURIComponent(url);
-  const t = encodeURIComponent(title);
+  const t = encodeURIComponent(text ?? title);
   const btn =
     'inline-flex h-9 items-center gap-1.5 rounded-full border border-sand-line bg-white px-3 text-xs font-bold text-ink-soft transition-colors hover:border-ink hover:text-ink';
 
   return (
     <div className={`flex flex-wrap items-center gap-2 ${className}`}>
-      <span className="mr-1 text-[0.7rem] font-bold uppercase tracking-[0.14em] text-ink-faint">Share</span>
+      <span className="mr-1 text-[0.7rem] font-bold uppercase tracking-[0.14em] text-ink-faint">{label}</span>
       {canShare && (
         <button type="button" onClick={native} className={btn}>
           <Share2 className="h-3.5 w-3.5" aria-hidden /> Share

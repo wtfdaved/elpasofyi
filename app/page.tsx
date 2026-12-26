@@ -140,6 +140,7 @@ export default function HomePage() {
                 { label: 'Where to stay', href: '/stay' },
                 { label: 'Plan a trip', href: '#plan' },
                 { label: 'News', href: '/news' },
+                { label: "Readers' Choice", href: '/vote' },
               ].map((c) => (
                 <li key={c.label} className="shrink-0">
                   <Link
