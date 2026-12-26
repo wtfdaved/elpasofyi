@@ -15,7 +15,7 @@ import {
   nominees,
   rcCategory,
   rcDateLabel,
-  rcPhase,
+  rcPhaseHere,
 } from '../../content/readers-choice';
 
 export const revalidate = 3600;
@@ -43,7 +43,7 @@ export default async function VoteCategoryPage({ params }: { params: Promise<{ c
   const cat = rcCategory(category);
   if (!cat) notFound();
 
-  const phase = rcPhase(elPasoToday());
+  const phase = rcPhaseHere(elPasoToday());
   const i = RC_LIVE.findIndex((c) => c.slug === cat.slug);
   const next = RC_LIVE[(i + 1) % RC_LIVE.length];
   const places = nominees(cat).map((p) => ({ slug: p.slug, name: p.name, kind: p.kind, area: p.area }));

@@ -15,7 +15,7 @@ import {
   RC_YEAR,
   nominees,
   rcDateLabel,
-  rcPhase,
+  rcPhaseHere,
 } from '../content/readers-choice';
 
 export const revalidate = 3600;
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
 };
 
 export default function VotePage() {
-  const phase = rcPhase(elPasoToday());
+  const phase = rcPhaseHere(elPasoToday());
   const cats = RC_LIVE.map((c) => ({ slug: c.slug, title: c.title, dek: c.dek, count: nominees(c).length }));
   const when =
     phase === 'before'

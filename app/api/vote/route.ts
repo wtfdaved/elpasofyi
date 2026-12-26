@@ -7,7 +7,7 @@ import {
   RC_SHOW_TOP,
   RC_YEAR,
   rcCategory,
-  rcPhase,
+  rcPhaseHere,
   standings,
   voteProblem,
 } from '@/app/content/readers-choice';
@@ -40,7 +40,7 @@ function sameSite(req: NextRequest): boolean {
  */
 export async function GET(req: NextRequest) {
   const today = elPasoToday();
-  const phase = rcPhase(today);
+  const phase = rcPhaseHere(today);
   const { ready } = storeConfig();
   const category = req.nextUrl.searchParams.get('category') || '';
   const device = req.nextUrl.searchParams.get('device') || '';
@@ -66,7 +66,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   const today = elPasoToday();
-  if (rcPhase(today) !== 'open') return json({ ok: false, error: 'Voting is not open right now.' }, 403);
+  if (rcPhaseHere(today) !== 'open') return json({ ok: false, error: 'Voting is not open right now.' }, 403);
   if (!storeConfig().ready) return json({ ok: false, error: 'Voting opens soon.' }, 503);
   if (!sameSite(req)) return json({ ok: false, error: 'Bad request.' }, 400);
 

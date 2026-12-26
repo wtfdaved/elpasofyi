@@ -142,3 +142,12 @@ export const RC_RULES = [
   `To keep it fair, each network can cast only ${RC_NETWORK_CAP} votes per category per day, and votes from bots or scripts are thrown out.`,
   `Winners are named ${RC_WINNERS_WHEN}.`,
 ];
+
+/**
+ * The phase the site acts on. Previews open voting early so the ballot can be
+ * tested before launch; their votes go to separate test keys (see votestore.ts).
+ */
+export function rcPhaseHere(today: string, vercelEnv = process.env.VERCEL_ENV): RcPhase {
+  const phase = rcPhase(today);
+  return phase === 'before' && vercelEnv !== 'production' ? 'open' : phase;
+}

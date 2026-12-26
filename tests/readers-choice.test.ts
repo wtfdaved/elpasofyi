@@ -79,3 +79,10 @@ test('a nominee knows which ballots it is on', () => {
   const p = nominees(cat)[0];
   assert.ok(ballotsFor(p.slug).some((c) => c.slug === cat.slug));
 });
+
+test('previews can vote before opening day, the live site cannot', async () => {
+  const { rcPhaseHere } = await import('../app/content/readers-choice.ts');
+  assert.equal(rcPhaseHere('2026-12-01', 'preview'), 'open');
+  assert.equal(rcPhaseHere('2026-12-01', 'production'), 'before');
+  assert.equal(rcPhaseHere('2027-02-01', 'preview'), 'closed');
+});
