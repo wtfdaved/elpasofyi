@@ -7,6 +7,7 @@ import NewsCard from '../components/NewsCard';
 import PhotoCredits from '../components/PhotoCredits';
 import ShareBar from '../components/ShareBar';
 import WeekendDropSignup from '../components/WeekendDropSignup';
+import SubscribeCalendar from '../components/SubscribeCalendar';
 import { upcomingEvents } from '../content/events';
 import { NEWS } from '../content/news';
 import { eventSchemas } from '../lib/eventschema';
@@ -145,7 +146,9 @@ export default function ThisWeekendPage() {
           </section>
         )}
 
-        <div className="mt-16 grid gap-6 lg:grid-cols-2">
+        <SubscribeCalendar className="mt-16" />
+
+        <div className="mt-6 grid gap-6 lg:grid-cols-2">
           <div className="rounded-xl2 border border-sand-line bg-white p-7">
             <h2 className="text-2xl">Running something this weekend?</h2>
             <p className="mt-2 text-ink-soft">Send us the details and we will check it and look at adding it.</p>

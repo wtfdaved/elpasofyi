@@ -17,6 +17,7 @@ import {
   Route,
   Search,
   Sparkles,
+  Sun,
   Trophy,
   Utensils,
   X,
@@ -33,6 +34,8 @@ const ICONS: Record<string, LucideIcon> = {
   '/do': MountainSnow,
   '/stay': BedDouble,
   '/this-weekend': Sparkles,
+  '/best': Trophy,
+  '/today': Sun,
   '/events': CalendarDays,
   '/news': Newspaper,
   '/guides': BookOpen,
@@ -238,7 +241,7 @@ export default function SiteHeader() {
               {/* Everything else, as compact rows two across. */}
               <div>
                 <p className="mb-1.5 px-1 text-[11px] font-bold uppercase tracking-[0.12em] text-ink-faint">More to explore</p>
-                <ul className="grid grid-cols-2 gap-x-2 gap-y-1 sm:grid-cols-3 sm:gap-x-3 lg:grid-cols-6">
+                <ul className="grid grid-cols-2 gap-x-2 gap-y-1 sm:grid-cols-4 sm:gap-x-3">
                   {rest.map((item) => {
                     const Icon = ICONS[item.href];
                     const active = isActive(item.href);

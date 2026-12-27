@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ExternalLink } from 'lucide-react';
 import PageHero from '../components/PageHero';
 import HappeningNext from '../components/HappeningNext';
+import SubscribeCalendar from '../components/SubscribeCalendar';
 import NewsCard from '../components/NewsCard';
 import { ANNUAL_EVENTS, EVENTS_VERIFIED, eventsByMonth, formatEventDate, upcomingEvents } from '../content/events';
 import { longDate } from '../lib/links';
@@ -74,6 +75,7 @@ export default function EventsPage() {
             <HappeningNext limit={6} />
           </section>
         )}
+        <SubscribeCalendar className="mb-16" />
 
         {stories.length > 0 && (
           <section className="mb-16">

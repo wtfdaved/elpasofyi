@@ -9,6 +9,8 @@ import { GUIDES_ES, esSlugFor } from './content/guides-es';
 import { NEWS, NEWS_CATEGORIES } from './content/news';
 import { CATEGORY_SLUGS } from './lib/newsphoto';
 import { RC_LIVE } from './content/readers-choice';
+import { BEST_LISTS, listSize } from './content/best-lists';
+import { FAQ_CHECKED } from './content/faq';
 
 /**
  * lastModified comes from real dates in the content: when a list was last
@@ -42,6 +44,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'weekly' as const,
       priority: 0.6,
       ...withDate(newest(NEWS.filter((p) => p.category === c).map((p) => p.updated ?? p.date))),
+    })),
+    { url: `${base}/today`, changeFrequency: 'daily', priority: 0.8 },
+    { url: `${base}/sunset`, changeFrequency: 'daily', priority: 0.6 },
+    { url: `${base}/faq`, changeFrequency: 'monthly', priority: 0.7, ...withDate(FAQ_CHECKED) },
+    { url: `${base}/best`, changeFrequency: 'weekly', priority: 0.8, ...withDate(EAT_CHECKED) },
+    ...BEST_LISTS.filter((l) => listSize(l) >= 3).map((l) => ({
+      url: `${base}/best/${l.slug}`,
+      changeFrequency: 'weekly' as const,
+      priority: 0.7,
+      ...withDate(l.group === 'do' ? THINGS_VERIFIED : EAT_CHECKED),
     })),
     { url: `${base}/guides`, changeFrequency: 'monthly', priority: 0.8, ...withDate(guidesDate) },
     { url: `${base}/neighborhoods`, changeFrequency: 'monthly', priority: 0.8 },

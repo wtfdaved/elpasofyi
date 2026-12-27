@@ -1,5 +1,6 @@
 'use client';
 
+import PrintButton from '../components/PrintButton';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { ArrowRight, CalendarCheck, Footprints, Info, Navigation } from 'lucide-react';
@@ -41,6 +42,7 @@ export default function PlanView() {
           Each day stays in one part of town, so you spend your time there and not in the car. Tap the heart on anything you
           want to keep, and it lands in your trip.
         </p>
+        <PrintButton label="Print this plan" className="mt-4" />
 
         {notes.length > 0 && (
           <ul className="mt-6 space-y-2 rounded-xl2 border border-sand-line bg-teal-soft p-5">

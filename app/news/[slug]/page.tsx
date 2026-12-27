@@ -12,6 +12,8 @@ import EventList from '../../components/EventList';
 import BookingBox from '../../components/BookingBox';
 import { PartnerStayPicks } from '../../components/PartnerStays';
 import WeekendDropSignup from '../../components/WeekendDropSignup';
+import ReadAlongSignup from '../../components/ReadAlongSignup';
+import PrintButton from '../../components/PrintButton';
 import { NEWS, formatDate, getPost, type NewsPost } from '../../content/news';
 import { GUIDES, type Guide } from '../../content/guides';
 import { SITE } from '../../content/site';
@@ -146,7 +148,10 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
           </div>
           <h1 className="mt-5 text-4xl leading-tight sm:text-5xl">{post.title}</h1>
           <p className="mt-4 text-lg leading-relaxed text-ink-soft">{post.dek}</p>
-          <ShareBar path={`/news/${post.slug}`} title={post.title} className="mt-6" />
+          <div className="mt-6 flex flex-wrap items-center gap-4">
+            <ShareBar path={`/news/${post.slug}`} title={post.title} />
+            <PrintButton label="Print" />
+          </div>
         </header>
 
         <PagePhoto photo={photo} priority />
@@ -213,6 +218,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
         </div>
 
         <WeekendDropSignup className="mt-10 max-w-prose" />
+        <ReadAlongSignup />
 
         <section className="mt-16 border-t border-sand-line pt-10">
           <h2 className="text-2xl">Related guides</h2>

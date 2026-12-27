@@ -63,6 +63,8 @@ export const NAV: { label: string; href: string; blurb: string }[] = [
   { label: 'Plan a Trip', href: '/plan', blurb: 'A day-by-day plan in a minute' },
   { label: 'Eat & Drink', href: '/eat', blurb: 'Tex-Mex, tacos, bars, breweries, coffee' },
   { label: 'Things to Do', href: '/do', blurb: 'Mountains, missions, museums, ballgames' },
+  { label: 'Best of El Paso', href: '/best', blurb: 'Best tacos, brunch, bars, free things' },
+  { label: 'Today', href: '/today', blurb: 'Weather, border waits and what is on' },
   { label: 'Where to Stay', href: '/stay', blurb: 'Downtown hotels worth booking' },
   { label: 'This Weekend', href: '/this-weekend', blurb: 'What is on, Friday to Sunday' },
   { label: 'Events', href: '/events', blurb: 'The annual calendar, month by month' },
@@ -79,6 +81,8 @@ export const HEADER_NAV = ['/this-weekend', '/eat', '/do', '/stay', '/plan', '/n
 export const SECONDARY_NAV: { label: string; href: string }[] = [
   { label: "Readers' Choice", href: '/vote' },
   { label: 'My Trip', href: '/trip' },
+  { label: 'El Paso FAQ', href: '/faq' },
+  { label: 'Sunset times', href: '/sunset' },
   { label: 'About', href: '/about' },
   { label: 'Get a featured spot', href: '/featured' },
   { label: 'Free badge for listed places', href: '/badge' },

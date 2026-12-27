@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowRight, BadgeCheck, ChevronDown, Dices, HandPlatter, MapPin, Scale } from 'lucide-react';
 import PageHero from '../components/PageHero';
 import SponsorSlot from '../components/SponsorSlot';
+import BestListLinks from '../components/BestListLinks';
 import EatFinder, { type FinderPlace } from '../components/EatFinder';
 import { inline } from '../components/Prose';
 import { CITYWIDE, CRAVINGS, EAT_AREAS, MUST_TRIES, eatFaqs, type EatArea } from '../content/eat-guide';
@@ -204,6 +205,7 @@ export default function EatPage() {
         <SponsorSlot page="eat" className="mb-10" />
 
         <EatFinder places={finderPlaces} cravings={cravings} areas={areas} />
+        <BestListLinks groups={['food', 'area']} className="mt-12" />
 
         {/* The dishes to come for */}
         <section id="must-try" className="mt-16 scroll-mt-24 border-t border-sand-line pt-12" aria-labelledby="must-try-h">

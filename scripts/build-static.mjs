@@ -42,6 +42,9 @@ writeFileSync(
   `/_next/static/*
   Cache-Control: public, max-age=31536000, immutable
 
+/events/calendar.ics
+  Content-Type: text/calendar; charset=utf-8
+
 /events/calendar/:slug
   Content-Type: text/calendar; charset=utf-8
   Content-Disposition: attachment; filename=":slug.ics"

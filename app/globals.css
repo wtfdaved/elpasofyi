@@ -188,3 +188,32 @@ input[type='search']::-webkit-search-decoration {
   width: 0;
   height: 0;
 }
+
+/* "Sort by closest to me" on the Best of El Paso lists: when on, a list split by
+   part of town becomes one grid so the closest card can come first. */
+.near-on:has([data-near-group]) {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+@media (min-width: 640px) {
+  .near-on:has([data-near-group]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .near-on:has([data-near-group]) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.near-on [data-near-group],
+.near-on [data-near-group] > ul { display: contents; }
+.near-on [data-near-group] > h2 { display: none; }
+
+/* Printing a guide, a plan or a listing: just the page, in black on white. */
+@media print {
+  header.sticky, footer.bg-dusk, nav[aria-label='Breadcrumb'], [data-no-print], .no-print { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+  a { color: #000 !important; text-decoration: none !important; }
+  main a[href^='http']::after { content: ' (' attr(href) ')'; font-size: 0.75em; word-break: break-all; }
+  .card-hover, .rounded-card, .rounded-xl2 { box-shadow: none !important; break-inside: avoid; }
+  img { max-height: 3in; object-fit: cover; }
+  section { break-inside: auto; }
+  h1, h2, h3 { break-after: avoid; }
+}

@@ -1,5 +1,6 @@
 'use client';
 
+import PrintButton from '../components/PrintButton';
 import Link from 'next/link';
 import { MapPin } from 'lucide-react';
 import SaveButton from '../components/SaveButton';
@@ -33,6 +34,7 @@ export default function TripView() {
 
   return (
     <div>
+      <PrintButton label="Print my trip" className="mb-6" />
       {groups.map((g) => {
         const list = items.filter((i) => i.group === g.id);
         if (!list.length) return null;

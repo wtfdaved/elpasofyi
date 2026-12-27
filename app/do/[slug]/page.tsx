@@ -11,6 +11,8 @@ import { SITE } from '../../content/site';
 import PagePhoto from '../../components/PagePhoto';
 import { getPhoto } from '../../content/photos';
 import { longDate, mapsUrl, prettyHost } from '../../lib/links';
+import { listsForThing } from '../../content/best-lists';
+import PrintButton from '../../components/PrintButton';
 
 export function generateStaticParams() {
   return THINGS.map((t) => ({ slug: t.slug }));
@@ -74,6 +76,7 @@ export default async function ThingPage({ params }: { params: Promise<{ slug: st
           <div className="mt-6 flex flex-wrap items-center gap-4">
             <SaveButton id={`do/${thing.slug}`} name={thing.name} />
             <ShareBar path={`/do/${thing.slug}`} title={thing.name} />
+            <PrintButton label="Print" />
           </div>
         </header>
 
@@ -180,6 +183,20 @@ export default async function ThingPage({ params }: { params: Promise<{ slug: st
                 </Link>
               ))}
             </div>
+          </section>
+        )}
+        {listsForThing(thing).length > 0 && (
+          <section className="mt-12 border-t border-sand-line pt-8" aria-labelledby="lists-h">
+            <h2 id="lists-h" className="text-xl">On these lists</h2>
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {listsForThing(thing).map((l) => (
+                <li key={l.slug}>
+                  <Link href={`/best/${l.slug}`} className="chip hover:border-sun hover:text-sun">
+                    {l.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </section>
         )}
       </article>

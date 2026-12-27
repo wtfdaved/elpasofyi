@@ -28,6 +28,8 @@ import { getPhoto } from '../../content/photos';
 import { SITE } from '../../content/site';
 import { directionsUrl, longDate, mapsUrl, prettyHost, stay22NearUrl, telHref } from '../../lib/links';
 import { milesLabel, nearbyFor } from '../../lib/nearby';
+import { listsForPlace } from '../../content/best-lists';
+import PrintButton from '../../components/PrintButton';
 
 export function generateStaticParams() {
   return PLACES.map((p) => ({ slug: p.slug }));
@@ -115,6 +117,7 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
   const state = stateOf(place);
   const address = fullAddress(place);
   const near = nearbyFor(place);
+  const onLists = listsForPlace(place);
   const hood = neighborhoodFor(place);
   const checked = checkedOn(place);
   const nearSlugs = new Set(near?.eat.map((n) => n.item.slug) ?? []);
@@ -235,6 +238,7 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
           <div className="mt-5 flex flex-wrap items-center gap-4">
             <SaveButton id={`eat/${place.slug}`} name={place.name} />
             <ShareBar path={`/eat/${place.slug}`} title={place.name} />
+            <PrintButton label="Print" />
           </div>
           {rcPhase(elPasoToday()) !== 'closed' && ballotsFor(place.slug).length > 0 && (
             <p className="mt-4 text-sm text-ink-soft">
@@ -537,6 +541,20 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
                 </Link>
               </div>
             )}
+          </section>
+        )}
+        {onLists.length > 0 && (
+          <section className="mt-12 border-t border-sand-line pt-8" aria-labelledby="lists-h">
+            <h2 id="lists-h" className="text-xl">On these lists</h2>
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {onLists.map((l) => (
+                <li key={l.slug}>
+                  <Link href={`/best/${l.slug}`} className="chip hover:border-sun hover:text-sun">
+                    {l.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </section>
         )}
       </article>

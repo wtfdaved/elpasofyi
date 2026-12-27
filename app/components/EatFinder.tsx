@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import NearMeButton from './NearMeButton';
+import { awayLabel, milesApart, useNearMe } from '../lib/use-near-me';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { Check, ChevronDown, Dices, ExternalLink, Map as MapIcon, RotateCcw, Share2, Shuffle, SlidersHorizontal, Sparkles, UtensilsCrossed } from 'lucide-react';
@@ -248,7 +250,13 @@ export default function EatFinder({
 
   const extraCount = (price !== 'any' ? 1 : 0) + (area !== 'all' ? 1 : 0) + extras.length;
   const touched = want || when !== 'any' || price !== 'any' || area !== 'all' || extras.length > 0;
-  const rest = matches.filter((p) => p.slug !== pick);
+  const near = useNearMe();
+  const milesTo = (p: FinderPlace) =>
+    near.me && p.lat !== undefined && p.lng !== undefined ? milesApart(near.me, { lat: p.lat, lng: p.lng }) : undefined;
+  const unsorted = matches.filter((p) => p.slug !== pick);
+  const rest = near.me
+    ? [...unsorted].sort((a, b) => (milesTo(a) ?? Infinity) - (milesTo(b) ?? Infinity))
+    : unsorted;
   const shown = all ? rest : rest.slice(0, SHOW);
   const spots: EatSpot[] = useMemo(
     () => matches.flatMap((p) => (p.lat !== undefined && p.lng !== undefined ? [{ slug: p.slug, name: p.name, lat: p.lat, lng: p.lng }] : [])),
@@ -415,6 +423,7 @@ export default function EatFinder({
                   {picked ? 'Or choose one yourself' : `${matches.length} ${matches.length === 1 ? 'place fits' : 'places fit'}`}
                   {area !== 'all' ? ` in ${areaName(area)}` : ''}
                 </h3>
+                <NearMeButton status={near.status} far={near.far} onAsk={near.ask} onOff={near.off} className="w-full" />
               </div>
               <ul className="mt-4 grid gap-3 md:grid-cols-2">
                 {shown.map((p) => (
@@ -422,6 +431,7 @@ export default function EatFinder({
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-bold">
                       <span className="uppercase tracking-wide text-sun">{p.area ? areaName(p.area) : 'All over town'}</span>
                       <span className="text-ink-faint">· {p.kind}</span>
+                      {milesTo(p) !== undefined && <span className="text-teal">· {awayLabel(milesTo(p) as number)}</span>}
                       <span className="ml-auto text-ink-faint">{p.price}</span>
                     </div>
                     <Link href={`/eat/${p.slug}`} className="mt-1 font-extrabold leading-snug text-ink hover:text-teal">
