@@ -1,0 +1,14 @@
+# Cloudflare Pages settings for elpaso.fyi. See CLOUDFLARE.md.
+# Secrets (Upstash and beehiiv keys) are set on the Pages project, never here.
+name = "elpasofyi"
+pages_build_output_dir = "out"
+compatibility_date = "2025-09-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Test addresses (any branch but main): voting opens early and writes to test keys.
+[vars]
+SITE_ENV = "preview"
+
+# The live site.
+[env.production.vars]
+SITE_ENV = "production"

@@ -146,8 +146,9 @@ export const RC_RULES = [
 /**
  * The phase the site acts on. Previews open voting early so the ballot can be
  * tested before launch; their votes go to separate test keys (see votestore.ts).
+ * Vercel sets VERCEL_ENV; the Cloudflare build and functions set SITE_ENV.
  */
-export function rcPhaseHere(today: string, vercelEnv = process.env.VERCEL_ENV): RcPhase {
+export function rcPhaseHere(today: string, vercelEnv = process.env.VERCEL_ENV || process.env.SITE_ENV): RcPhase {
   const phase = rcPhase(today);
   return phase === 'before' && vercelEnv !== 'production' ? 'open' : phase;
 }
