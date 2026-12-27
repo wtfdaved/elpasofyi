@@ -34,6 +34,26 @@ export const SITE = {
     googleSiteVerification: 'wCigvL6X9K2tXwysHGCK5V7EeChAH-DMhCGmuPNzEEQ',
   },
   /**
+   * Google AdSense, the same publisher account as webdesks.app. client loads the
+   * AdSense tag on every page (and public/ads.txt names the same publisher), so
+   * Google can check the site and, once approved, run Auto ads. Each slot is the
+   * numeric ID of a display ad unit made in AdSense after approval; an empty slot
+   * draws nothing, so the page shows no empty boxes before then. Leave client
+   * empty to turn AdSense off everywhere. Never load it on a page about cannabis
+   * or dispensaries (AdSense policy).
+   */
+  adsense: {
+    client: 'ca-pub-8626644983261966',
+    slots: {
+      /** Inside guides, after the intro and again before the end. */
+      guide: '',
+      /** News stories, after the story. */
+      news: '',
+      /** Best of El Paso lists, between the list and the links under it. */
+      list: '',
+    },
+  },
+  /**
    * Stay22 affiliate account. aid tags our hotel links; lmaId turns on their
    * LetMeAllez script, which credits outbound links to booking sites. Leave a
    * value empty to turn it off.
@@ -84,6 +104,7 @@ export const SECONDARY_NAV: { label: string; href: string }[] = [
   { label: 'El Paso FAQ', href: '/faq' },
   { label: 'Sunset times', href: '/sunset' },
   { label: 'About', href: '/about' },
+  { label: 'Contact', href: '/contact' },
   { label: 'Get a featured spot', href: '/featured' },
   { label: 'Free badge for listed places', href: '/badge' },
   { label: 'Submit an event or place', href: '/submit' },

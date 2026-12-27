@@ -6,6 +6,7 @@ import PageHero from '../../components/PageHero';
 import Breadcrumbs from '../../components/Breadcrumbs';
 import SaveButton from '../../components/SaveButton';
 import ShareBar from '../../components/ShareBar';
+import AdSlot from '../../components/AdSlot';
 import NearMeSort from '../../components/NearMeSort';
 import ReadAlongSignup from '../../components/ReadAlongSignup';
 import { BEST_LISTS, byZone, getList, listSize, placesFor, thingsFor, type BestList } from '../../content/best-lists';
@@ -155,6 +156,8 @@ export default async function BestListPage({ params }: { params: Promise<{ slug:
             </ul>
           )}
         </div>
+
+        <AdSlot place="list" className="mt-12" />
 
         <div className="mt-12 grid gap-8 border-t border-sand-line pt-8 md:grid-cols-2">
           <section>

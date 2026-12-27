@@ -64,6 +64,7 @@ export const metadata: Metadata = {
     canonical: '/',
     types: { 'application/rss+xml': [{ url: '/feed.xml', title: 'The Dispatch — elpaso.fyi' }] },
   },
+  ...(SITE.adsense.client ? { other: { 'google-adsense-account': SITE.adsense.client } } : {}),
   ...(SITE.tracking.googleSiteVerification
     ? { verification: { google: SITE.tracking.googleSiteVerification } }
     : {}),
@@ -74,20 +75,36 @@ const GTM_ID = SITE.tracking.gtmId;
 const LMA_ID = SITE.stay22.lmaId;
 
 /**
- * Google Consent Mode v2. In the EEA, the UK and Switzerland, Analytics starts
- * with cookies off until the visitor says yes in the cookie banner
- * (components/CookieChoices.tsx). Everywhere else it runs as before, and the
- * footer's "Cookie choices" button lets anyone turn it off. The site shows no
- * ads, so the ad signals stay off everywhere.
+ * Google Consent Mode v2, set in <head> before Analytics or AdSense load.
+ *
+ * - EEA, UK and Switzerland: Analytics and ad cookies start off. Analytics
+ *   waits for a yes in our cookie banner (components/CookieChoices.tsx). Ads
+ *   there need Google's own certified consent message, which AdSense shows by
+ *   itself once it is turned on in AdSense > Privacy & messaging; until then
+ *   Google shows only limited, non-personalised ads.
+ * - Everywhere else: on by default. "Decline" in Cookie choices turns Analytics
+ *   and ad cookies off, and a browser that sends Global Privacy Control gets
+ *   non-personalised ads only (Texas and other state privacy laws).
  */
 const CONSENT_REGIONS = [
   'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT',
   'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE',
   'IS', 'LI', 'NO', 'GB', 'CH',
 ];
-const CONSENT_DEFAULTS = `gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', region: ${JSON.stringify(CONSENT_REGIONS)}, wait_for_update: 500 });
-gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
-try { var c = localStorage.getItem('${CONSENT_KEY}'); if (c === 'granted' || c === 'denied') gtag('consent', 'update', { analytics_storage: c }); } catch (e) {}`;
+const ADSENSE_CLIENT = SITE.adsense.client as string;
+
+const CONSENT_HEAD = `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', region: ${JSON.stringify(CONSENT_REGIONS)}, wait_for_update: 500 });
+gtag('consent', 'default', { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted' });
+try { var c = localStorage.getItem('${CONSENT_KEY}');
+  if (c === 'granted') gtag('consent', 'update', { analytics_storage: 'granted' });
+  if (c === 'denied') gtag('consent', 'update', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+} catch (e) {}
+try { if (navigator.globalPrivacyControl === true) {
+  gtag('consent', 'update', { ad_user_data: 'denied', ad_personalization: 'denied' });
+  (window.adsbygoogle = window.adsbygoogle || []).requestNonPersonalizedAds = 1;
+} } catch (e) {}`;
 
 const organizationSchema = {
   '@context': 'https://schema.org',
@@ -107,6 +124,19 @@ const organizationSchema = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={jakarta.variable}>
+      <head>
+        {/* Consent defaults first, so Analytics and AdSense both start with the right choice. */}
+        <script dangerouslySetInnerHTML={{ __html: CONSENT_HEAD }} />
+        {/* defer, not async: React would hoist an async tag above the consent defaults,
+            while a deferred one always runs after them. */}
+        {ADSENSE_CLIENT && (
+          <script
+            defer
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
+            crossOrigin="anonymous"
+          />
+        )}
+      </head>
       <body className="flex min-h-screen flex-col bg-sand font-sans text-ink">
         {GTM_ID && (
           <noscript>
@@ -151,7 +181,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             <Script id="ga4" strategy="afterInteractive">
               {`window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
-${CONSENT_DEFAULTS}
 gtag('js', new Date());
 gtag('config', '${GA_ID}');`}
             </Script>

@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { ExternalLink } from 'lucide-react';
 import Breadcrumbs from '../../components/Breadcrumbs';
 import ShareBar from '../../components/ShareBar';
+import AdSlot from '../../components/AdSlot';
 import { CATEGORY_SLUGS, postPhoto } from '../../lib/newsphoto';
 import PagePhoto from '../../components/PagePhoto';
 import { shareImage } from '../../content/photos';
@@ -165,6 +166,8 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
             <EventList events={post.events} />
           </div>
         )}
+
+        <AdSlot place="news" className="mt-10" />
 
         {post.stayBox && (
           <div className="mt-10 max-w-prose">
