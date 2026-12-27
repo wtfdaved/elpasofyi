@@ -9,6 +9,7 @@ import WeekendDropSignup from './WeekendDropSignup';
 import ReadAlongSignup from './ReadAlongSignup';
 import Breadcrumbs from './Breadcrumbs';
 import ShareBar from './ShareBar';
+import AdSlot from './AdSlot';
 import PrintButton from './PrintButton';
 import type { Guide } from '../content/guides';
 import { SITE } from '../content/site';
@@ -182,6 +183,8 @@ export default function GuideArticle({
         </div>
       )}
 
+      <AdSlot place="guide" className="mt-10" />
+
       {guide.stops.length > 0 && (
         <section className="mt-14">
           <h2 className="text-2xl">{kind === 'list' ? t.list : t.route}</h2>
@@ -205,6 +208,8 @@ export default function GuideArticle({
           </ol>
         </section>
       )}
+
+      {guide.stops.length > 0 && <AdSlot place="guide" className="mt-12" />}
 
       {guide.swaps && guide.swaps.length > 0 && (
         <section className="mt-12 max-w-prose rounded-card border-l-4 border-sage bg-white p-6">

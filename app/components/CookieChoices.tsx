@@ -7,9 +7,10 @@ import { CONSENT_KEY, EUROPE_TZ } from '../lib/consent';
 /**
  * Cookie choices.
  *
- * Google Analytics starts with cookies off for visitors in the EEA, the UK and
+ * Google Analytics and ad cookies start off for visitors in the EEA, the UK and
  * Switzerland (Consent Mode defaults in app/layout.tsx), and the Stay22 booking
- * script waits for a yes there too. This banner asks those visitors once, and the
+ * script waits for a yes there too. Ad consent in Europe comes from Google's own
+ * certified message, not this banner; "Decline" here turns ad cookies off anywhere. This banner asks those visitors once, and the
  * footer's "Cookie choices" button reopens it for anyone. The answer is kept in
  * localStorage under CONSENT_KEY and sent to Google as a consent update.
  *
@@ -74,7 +75,16 @@ export default function CookieChoices() {
     try {
       localStorage.setItem(CONSENT_KEY, choice);
     } catch {}
-    window.gtag?.('consent', 'update', { analytics_storage: choice });
+    // A yes here turns on Analytics only. Ad cookies follow the defaults in
+    // app/layout.tsx (and Google's own consent message in Europe); a no turns
+    // them off as well.
+    window.gtag?.(
+      'consent',
+      'update',
+      choice === 'denied'
+        ? { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' }
+        : { analytics_storage: 'granted' },
+    );
     if (choice === 'granted') window.epfyiLoadStay22?.();
     setOpen(false);
     const back = opener.current;
@@ -100,7 +110,8 @@ export default function CookieChoices() {
       <h2 className="text-base font-bold">Cookie choices</h2>
       <p className="mt-1 text-sm leading-relaxed text-ink-soft">
         We use Google Analytics to count visits, and Stay22 to credit hotel bookings made through our
-        links. They only set cookies if you say yes. There are no ads on this site.{' '}
+        links. They only set cookies if you say yes. Google, which shows the ads here, asks about ad
+        cookies separately, and Decline turns those off too.{' '}
         <Link href="/privacy#cookies" className="font-semibold text-teal underline underline-offset-2">
           Privacy Policy
         </Link>

@@ -54,6 +54,7 @@ export function buildSearchIndex(): SearchItem[] {
     { type: 'Page', title: 'This weekend', href: '/this-weekend', line: 'What is on this weekend', text: words('this weekend events things to do tonight saturday sunday') },
     { type: 'Page', title: 'Border wait times', href: '/border-wait-times', line: 'Live waits at every El Paso crossing', text: words('border wait times bridge juarez bota ysleta pdn santa teresa tornillo cbp') },
     { type: 'Page', title: 'Submit an event or place', href: '/submit', line: 'Tell us what we are missing', text: words('submit event add listing suggest place correction') },
+    { type: 'Page', title: 'Contact', href: '/contact', line: 'How to reach the editors', text: words('contact email editors correction tip reach us') },
     { type: 'Page', title: 'Get featured', href: '/featured', line: 'A labeled sponsor card for your business', text: words('featured sponsor advertise business listing') },
   );
   for (const p of PLACES)

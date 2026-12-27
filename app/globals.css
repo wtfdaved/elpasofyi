@@ -217,3 +217,11 @@ input[type='search']::-webkit-search-decoration {
   section { break-inside: auto; }
   h1, h2, h3 { break-after: avoid; }
 }
+
+/* Google AdSense: a unit Google could not fill hides with its label (components/AdSlot.tsx). */
+.epfyi-ad:has(ins.adsbygoogle[data-ad-status='unfilled']) {
+  display: none;
+}
+@media print {
+  .epfyi-ad, ins.adsbygoogle, .google-auto-placed { display: none !important; }
+}
