@@ -78,3 +78,8 @@ test('FAQ answers link only to pages that exist', () => {
     if (item.source) assert.ok(item.source.url.startsWith('https://'));
   }
 });
+
+test('every part of town on /eat has its own list', async () => {
+  const { AREA_LISTS } = await import('../app/content/best-lists.ts');
+  assert.equal(AREA_LISTS.length, 6);
+});
