@@ -46,7 +46,7 @@ export function networkKey(ip: string, day: string): string {
 
 const TWO_DAYS = 60 * 60 * 48;
 
-export type CastResult = 'ok' | 'already' | 'capped';
+export type CastResult = 'ok' | 'already' | 'capped' | 'retry';
 
 /**
  * The whole vote as one Redis script, so it happens all at once or not at all.
@@ -56,6 +56,11 @@ export type CastResult = 'ok' | 'already' | 'capped';
  *
  * Same order as before: the network cap first, then the one-per-browser-per-day
  * lock, and only then the tally.
+ *
+ * Redis doesn't undo earlier writes when a script hits an error partway, so if
+ * the tally step itself fails, the script takes back the lock and the network
+ * count it just added and answers 'retry'. The reader is asked to try again
+ * instead of being locked out for the day with no vote counted.
  * KEYS: network counter, browser lock, category tally. ARGV: cap, seconds to keep, place.
  */
 export const CAST_SCRIPT = `
@@ -66,7 +71,12 @@ if not redis.call('SET', KEYS[2], ARGV[3], 'NX', 'EX', ARGV[2]) then
   redis.call('DECR', KEYS[1])
   return 'already'
 end
-redis.call('HINCRBY', KEYS[3], ARGV[3], 1)
+local counted = redis.pcall('HINCRBY', KEYS[3], ARGV[3], 1)
+if type(counted) == 'table' and counted.err then
+  redis.call('DEL', KEYS[2])
+  redis.call('DECR', KEYS[1])
+  return 'retry'
+end
 return 'ok'
 `;
 
@@ -87,7 +97,7 @@ export async function castVote(opts: {
   const tallyKey = `${base}:tally:${opts.category}`;
 
   const [result] = await pipeline([['EVAL', CAST_SCRIPT, 3, netKey, devKey, tallyKey, opts.cap, TWO_DAYS, opts.place]]);
-  if (result === 'ok' || result === 'already' || result === 'capped') return result;
+  if (result === 'ok' || result === 'already' || result === 'capped' || result === 'retry') return result;
   throw new Error('store error');
 }
 
