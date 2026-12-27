@@ -62,10 +62,15 @@ const config: Config = {
           '0%': { opacity: '0' },
           '100%': { opacity: '1' },
         },
+        menuIn: {
+          '0%': { opacity: '0', transform: 'translateY(-6px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
       },
       animation: {
         rise: 'rise 0.6s ease-out both',
         fadeIn: 'fadeIn 0.8s ease-out both',
+        menuIn: 'menuIn 160ms ease-out both',
       },
     },
   },
