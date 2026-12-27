@@ -1,9 +1,11 @@
-'use server';
+/**
+ * The Weekend Drop signup. Both hosts call this: Vercel through
+ * app/api/newsletter/route.ts and Cloudflare through functions/api/newsletter.ts.
+ */
+import { SITE } from '../content/site';
+import { BEEHIIV_API, beehiivConfig } from './beehiiv';
 
-import { SITE } from '@/app/content/site';
-import { BEEHIIV_API, beehiivConfig } from '@/app/lib/beehiiv';
-
-type Result = {
+export type SignupResult = {
   success: boolean;
   message: string;
   /** Set when the signup could not go through here, so the form can link to beehiiv. */
@@ -13,14 +15,13 @@ type Result = {
 const SUCCESS = 'You are on the list. Look out for The Weekend Drop.';
 const FALLBACK = 'Our signup box is having trouble. You can join on our newsletter page instead.';
 
-function fallback(reason: string, detail?: unknown): Result {
-  // The reason goes to the server log (Vercel → Logs), never to the visitor.
+function fallback(reason: string, detail?: unknown): SignupResult {
+  // The reason goes to the server log (the host's function logs), never to the visitor.
   console.error(`Newsletter signup failed: ${reason}`, detail ?? '');
   return { success: false, message: FALLBACK, fallbackUrl: SITE.newsletterSignupUrl };
 }
 
-export async function subscribeToNewsletter(formData: FormData): Promise<Result> {
-  const email = formData.get('email');
+export async function subscribeToNewsletter(email: unknown): Promise<SignupResult> {
   if (!email || typeof email !== 'string' || !email.includes('@')) {
     return { success: false, message: 'Please enter a valid email address.' };
   }

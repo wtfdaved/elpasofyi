@@ -20,6 +20,9 @@ const day = (iso: string) => new Date(`${iso}T12:00:00Z`);
 const newest = (dates: (string | undefined)[]) =>
   dates.filter((d): d is string => Boolean(d)).sort().reverse()[0];
 
+// Built once per deploy (the Cloudflare build needs this said out loud).
+export const dynamic = 'force-static';
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = SITE.url;
   const newsDate = newest(NEWS.map((post) => post.updated ?? post.date));

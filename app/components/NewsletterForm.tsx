@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState } from 'react';
 import { Send } from 'lucide-react';
-import { subscribeToNewsletter } from '@/app/actions/newsletter';
+import type { SignupResult } from '@/app/lib/newsletter';
 
 /** Text for the form. The server's own messages are English, so Spanish pages swap in their own. */
 const TEXT = {
@@ -51,10 +51,13 @@ export default function NewsletterForm({ lang = 'en' }: { lang?: 'en' | 'es' }) 
     setFallbackUrl(undefined);
 
     try {
-      const formData = new FormData();
-      formData.append('email', email);
-
-      const result = await subscribeToNewsletter(formData);
+      const res = await fetch('/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      if (!res.ok) throw new Error(`signup answered ${res.status}`);
+      const result = (await res.json()) as SignupResult;
 
       if (result.success) {
         setStatus('success');

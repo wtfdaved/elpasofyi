@@ -1,0 +1,61 @@
+# Builds the Cloudflare version of elpaso.fyi and puts it on Cloudflare Pages.
+# Free: GitHub Actions costs nothing on a public repo, and Pages direct uploads
+# do not use Cloudflare's monthly build allowance. See CLOUDFLARE.md.
+#
+# Does nothing until the repo has two secrets (Settings → Secrets and variables
+# → Actions): CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+name: Cloudflare Pages
+
+on:
+  push:
+    branches: [main, cloudflare-move]
+  schedule:
+    # Every day just after midnight in El Paso (07:05 UTC), so "this weekend",
+    # today's events and Readers' Choice open and close on the right day.
+    - cron: '5 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # main is the live site; every other branch is a test address.
+      SITE_ENV: ${{ github.ref_name == 'main' && 'production' || 'preview' }}
+    steps:
+      - name: Skip until Cloudflare is connected
+        id: ready
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "Cloudflare secrets are not set yet, so nothing was deployed."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.ready.outputs.go == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.ready.outputs.go == 'true'
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+        if: steps.ready.outputs.go == 'true'
+      - run: npm test
+        if: steps.ready.outputs.go == 'true'
+      - run: npm run build:static
+        if: steps.ready.outputs.go == 'true'
+      - name: Make the Pages project the first time
+        if: steps.ready.outputs.go == 'true'
+        run: npx --yes wrangler@4 pages project create elpasofyi --production-branch main || true
+      - name: Deploy
+        if: steps.ready.outputs.go == 'true'
+        run: npx --yes wrangler@4 pages deploy --project-name elpasofyi --branch "${{ github.ref_name }}" --commit-hash "${{ github.sha }}"

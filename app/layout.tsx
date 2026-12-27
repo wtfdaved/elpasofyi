@@ -132,7 +132,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </main>
         <SiteFooter />
         <CookieChoices />
-        <Analytics />
+        {/* Vercel's own analytics only works on Vercel; Google Analytics below runs on both hosts. */}
+        {process.env.VERCEL ? <Analytics /> : null}
         {GTM_ID && (
           <Script id="gtm" strategy="afterInteractive">
             {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':

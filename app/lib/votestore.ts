@@ -14,7 +14,9 @@ import { createHmac } from 'node:crypto';
 export function storeConfig() {
   const url = (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '').trim().replace(/\/$/, '');
   const token = (process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '').trim();
-  const env = process.env.VERCEL_ENV === 'production' ? 'prod' : 'test';
+  // Vercel sets VERCEL_ENV; on Cloudflare, wrangler.toml sets SITE_ENV for the live site.
+  const live = process.env.VERCEL_ENV === 'production' || process.env.SITE_ENV === 'production';
+  const env = live ? 'prod' : 'test';
   return { url, token, ready: Boolean(url && token), prefix: `rc:${env}` };
 }
 
