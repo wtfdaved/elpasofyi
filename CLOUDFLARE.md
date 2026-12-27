@@ -59,8 +59,12 @@ vote tally), `preview` on test addresses (test tally, voting open early).
 
 ## Switching the domain
 
-Only after the test address checks out. Cloudflare needs the domain's DNS
-(free): add elpaso.fyi as a site in Cloudflare, copy every existing record
-(mail included), change the nameservers at the registrar, then add elpaso.fyi
-and www under the Pages project → Custom domains. To go back, point the DNS at
+Only after the test address checks out. elpaso.fyi is registered through
+Cloudflare, so its DNS is already there and no nameservers move. In the Pages
+project → Custom domains, add elpaso.fyi and www.elpaso.fyi; Cloudflare swaps
+the DNS records from Vercel to Pages. To go back, point those records at
 Vercel again.
+
+Settings added on the Pages project change only new deployments, so after
+adding or changing a secret, run the workflow again (Actions → Cloudflare
+Pages → Run workflow, or re-run the latest run).
