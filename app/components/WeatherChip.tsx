@@ -71,7 +71,7 @@ export default function WeatherChip() {
         aria-expanded={open}
         aria-controls="weather-panel"
         aria-label={`El Paso weather: ${now.tempF}°F${now.text ? `, ${now.text}` : ''}. Show forecast`}
-        className={`inline-flex min-h-[40px] animate-fadeIn whitespace-nowrap items-center gap-1.5 rounded-xl border px-2 text-sm sm:px-2.5 font-bold text-ink transition-colors ${
+        className={`inline-flex h-11 animate-fadeIn whitespace-nowrap items-center gap-1.5 rounded-xl border px-2 text-sm sm:px-2.5 font-bold text-ink transition-colors ${
           open ? 'border-ink bg-white' : 'border-sand-line hover:border-ink'
         }`}
       >
