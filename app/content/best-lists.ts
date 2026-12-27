@@ -250,7 +250,7 @@ const AREA_SLUGS: Record<string, string> = {
   west: 'restaurants-west-side',
   east: 'restaurants-east-side',
   northeast: 'restaurants-northeast',
-  lowervalley: 'restaurants-lower-valley',
+  valley: 'restaurants-lower-valley',
 };
 
 const AREA_SEO: Record<string, string> = {
@@ -259,7 +259,7 @@ const AREA_SEO: Record<string, string> = {
   west: 'Best Restaurants on the West Side of El Paso',
   east: 'Best Restaurants on the East Side of El Paso',
   northeast: 'Best Restaurants in Northeast El Paso',
-  lowervalley: 'Best Restaurants in the Lower Valley, El Paso',
+  valley: 'Best Restaurants in the Lower Valley, El Paso',
 };
 
 export const AREA_LISTS: FoodList[] = EAT_AREAS.filter((a) => AREA_SLUGS[a.key]).map((a) => ({
