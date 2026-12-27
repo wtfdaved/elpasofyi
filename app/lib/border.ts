@@ -62,6 +62,8 @@ export type BorderReport = {
   crossings: Crossing[];
   /** When CBP last wrote the feed, as CBP gives it, e.g. "12/23/2026 at 21:23:31". */
   updated: string;
+  /** When this site fetched the feed (ISO), so a page can tell an old copy from a fresh one. */
+  fetchedAt?: string;
 };
 
 type Raw = Record<string, unknown>;
@@ -183,7 +185,8 @@ export async function getBorderWaits(): Promise<BorderReport | null> {
       signal: AbortSignal.timeout(8000),
     });
     if (!res.ok) return null;
-    return parseBorderFeed(await res.json());
+    const report = parseBorderFeed(await res.json());
+    return report ? { ...report, fetchedAt: new Date().toISOString() } : null;
   } catch {
     return null;
   }

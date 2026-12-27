@@ -55,4 +55,14 @@ writeFileSync(
 `,
 );
 
+// Only the /api addresses run as functions. Everything else (pages, pictures,
+// feeds, redirects) is served straight from out/ and never counts toward the
+// free plan's daily function limit. Without this file Cloudflare works the
+// list out from functions/, and any function at the top of that folder would
+// make every page view a function call.
+writeFileSync(
+  join(root, 'out', '_routes.json'),
+  `${JSON.stringify({ version: 1, include: ['/api/*'], exclude: [] }, null, 2)}\n`,
+);
+
 console.log(`Static build ready in out/ with ${lines.length} redirects.`);

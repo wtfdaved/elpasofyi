@@ -4,12 +4,13 @@ import { Droplets } from 'lucide-react';
 import WeatherIcon from '../components/WeatherIcon';
 import { mtClock, shortDay, WEATHER_SOURCE, type WeatherReport } from '../lib/weather';
 import { useLiveReport } from '../lib/use-live';
+import { MAX_AGE } from '../lib/freshness';
 
 const LIVE = '/api/weather/full';
 
 /** The reading at the airport, or today's forecast when there is no reading. */
 export function WeatherNowCard({ initial }: { initial: WeatherReport | null }) {
-  const report = useLiveReport<WeatherReport>(LIVE, initial);
+  const { report } = useLiveReport<WeatherReport>(LIVE, initial, MAX_AGE.weather);
   return (
     <>
       {report && report.now.tempF !== null && (
@@ -55,7 +56,7 @@ export function WeatherNowCard({ initial }: { initial: WeatherReport | null }) {
 
 /** The next 7 days from the NWS. */
 export function WeatherWeek({ initial }: { initial: WeatherReport | null }) {
-  const report = useLiveReport<WeatherReport>(LIVE, initial);
+  const { report, status } = useLiveReport<WeatherReport>(LIVE, initial, MAX_AGE.weather);
   return (
     <section aria-labelledby="week">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
@@ -105,8 +106,12 @@ export function WeatherWeek({ initial }: { initial: WeatherReport | null }) {
             </li>
           ))}
         </ol>
+      ) : status === 'checking' ? (
+        <div className="card p-6 text-ink-soft" role="status">
+          Getting the latest forecast from the National Weather Service…
+        </div>
       ) : (
-        <div className="card p-6 text-ink-soft">
+        <div className="card p-6 text-ink-soft" role="status">
           The forecast isn’t loading right now. The National Weather Service has it on{' '}
           <a
             href={WEATHER_SOURCE.url}

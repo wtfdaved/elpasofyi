@@ -20,7 +20,10 @@ builds on Vercel.
   | `/api/newsletter`, `/api/newsletter/status` | The Weekend Drop signup on beehiiv |
 
 - `/weather` and `/border-wait-times` load fresh numbers in the browser from the
-  `full` addresses, so a ready-made page never shows old waits for long.
+  `full` addresses. A copy baked into the page that is older than 2 hours
+  (weather) or 30 minutes (border waits) is never shown: the page says it is
+  getting the latest numbers, and if they don't load it says so and links the
+  NWS or CBP page instead (`app/lib/freshness.ts`, `app/lib/use-live.ts`).
 - Badges, the RSS feed and the event calendar files are made at build time.
 - Redirects come from `redirects.json` (both hosts). The build writes
   `out/_redirects` and `out/_headers` from it.
@@ -31,7 +34,11 @@ builds on Vercel.
 ## Free plan limits that matter
 
 - 100,000 function calls a day (only the `/api` addresses count; pages and
-  pictures are free). Past that, the functions answer with an error until
+  pictures are free). The build writes `out/_routes.json` so only `/api/*`
+  runs as a function, and the one middleware lives in `functions/api/`, not
+  at the top of `functions/`, so it never runs on a page view. The header's
+  weather spot asks `/api/weather` once per visitor every 5 minutes (the
+  browser keeps the answer that long). Past that, the functions answer with an error until
   midnight UTC. The free plan has no card on file, so there is nothing to bill.
 - 10 ms of computing per function call. The functions only pass data along, so
   they stay well under it.

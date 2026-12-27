@@ -68,6 +68,8 @@ export type WeatherReport = {
   days: WeatherDay[];
   /** When the NWS last updated the forecast (ISO). */
   updated: string;
+  /** When this site fetched it from the NWS (ISO), so a page can tell an old copy from a fresh one. */
+  fetchedAt?: string;
 };
 
 /** Pick an icon from the NWS's own short wording, e.g. "Mostly Sunny" or "Chance Showers And Thunderstorms". */
@@ -201,6 +203,7 @@ export async function getWeather(): Promise<WeatherReport | null> {
     },
     days,
     updated: forecast?.properties?.updateTime ?? forecast?.properties?.generatedAt ?? new Date().toISOString(),
+    fetchedAt: new Date(nowMs).toISOString(),
   };
 }
 

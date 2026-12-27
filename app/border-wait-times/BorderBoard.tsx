@@ -3,6 +3,7 @@
 import { Car, ExternalLink, Footprints } from 'lucide-react';
 import { CBP_SOURCE, type BorderReport, type Crossing, type LaneWait } from '../lib/border';
 import { useLiveReport } from '../lib/use-live';
+import { MAX_AGE } from '../lib/freshness';
 
 const LANE_LABEL: Record<LaneWait['kind'], string> = {
   standard: 'General',
@@ -77,7 +78,7 @@ function CrossingCard({ c }: { c: Crossing }) {
 }
 
 export default function BorderBoard({ initial }: { initial: BorderReport | null }) {
-  const report = useLiveReport<BorderReport>('/api/border/full', initial);
+  const { report, status } = useLiveReport<BorderReport>('/api/border/full', initial, MAX_AGE.border);
   return (
     <>
       {report ? (
@@ -93,8 +94,12 @@ export default function BorderBoard({ initial }: { initial: BorderReport | null 
             ))}
           </div>
         </>
+      ) : status === 'checking' ? (
+        <div className="max-w-prose rounded-xl2 border border-sand-line bg-white p-6" role="status">
+          <p className="font-extrabold text-ink">Getting the latest wait times from CBP…</p>
+        </div>
       ) : (
-        <div className="max-w-prose rounded-xl2 border border-sand-line bg-white p-6">
+        <div className="max-w-prose rounded-xl2 border border-sand-line bg-white p-6" role="status">
           <p className="font-extrabold text-ink">We could not get the wait times from CBP just now.</p>
           <p className="mt-2 text-sm leading-relaxed text-ink-soft">
             Rather than guess, we show nothing. CBP&rsquo;s own page has the current numbers for every crossing.
