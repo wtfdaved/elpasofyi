@@ -8,6 +8,7 @@ import { CATEGORY_SLUGS, postPhoto } from '../../lib/newsphoto';
 import PagePhoto from '../../components/PagePhoto';
 import { shareImage } from '../../content/photos';
 import Prose from '../../components/Prose';
+import EventList from '../../components/EventList';
 import BookingBox from '../../components/BookingBox';
 import { PartnerStayPicks } from '../../components/PartnerStays';
 import WeekendDropSignup from '../../components/WeekendDropSignup';
@@ -153,6 +154,12 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
         <div className="mt-10">
           <Prose body={post.body} />
         </div>
+
+        {post.events && post.events.length > 0 && (
+          <div className="mt-8">
+            <EventList events={post.events} />
+          </div>
+        )}
 
         {post.stayBox && (
           <div className="mt-10 max-w-prose">

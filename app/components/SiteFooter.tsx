@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Instagram, Music2, Mail } from 'lucide-react';
 import { NAV, SECONDARY_NAV, SITE } from '../content/site';
 import MountainRange from './MountainRange';
+import { LogoMark } from './Logo';
 import { CookieChoicesButton } from './CookieChoices';
 
 export default function SiteFooter() {
@@ -12,8 +13,11 @@ export default function SiteFooter() {
       <div className="container-custom py-16">
         <div className="grid gap-10 md:grid-cols-4">
           <div className="md:col-span-2">
-            <p className="font-heading text-2xl font-bold">
-              elpaso<span className="text-sun">.</span>fyi
+            <p className="flex items-center gap-3 font-heading text-2xl font-bold">
+              <LogoMark className="h-10 w-10" ring />
+              <span>
+                elpaso<span className="text-sun">.</span>fyi
+              </span>
             </p>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/70">
               An independent guide to El Paso, Texas. Written here, updated constantly, and built

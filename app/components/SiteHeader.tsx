@@ -7,6 +7,7 @@ import { Menu, Search, X } from 'lucide-react';
 import { HEADER_NAV, NAV } from '../content/site';
 import TripLink from './TripLink';
 import WeatherChip from './WeatherChip';
+import { LogoMark, Wordmark } from './Logo';
 
 export default function SiteHeader() {
   const [open, setOpen] = useState(false);
@@ -22,9 +23,9 @@ export default function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 border-b border-sand-line bg-sand/95 backdrop-blur">
       <div className="container-custom flex h-16 items-center justify-between gap-3 sm:gap-6">
-        <Link href="/" className="flex items-center gap-2 text-lg font-extrabold tracking-tight text-ink sm:text-xl">
-          <span aria-hidden className="inline-block h-7 w-7 rounded-lg bg-sun" />
-          elpaso.fyi
+        <Link href="/" aria-label="elpaso.fyi home" className="flex shrink-0 items-center gap-2 text-lg sm:text-xl">
+          <LogoMark className="h-8 w-8" />
+          <Wordmark />
         </Link>
 
         <nav className="hidden items-center gap-0.5 xl:flex" aria-label="Primary">

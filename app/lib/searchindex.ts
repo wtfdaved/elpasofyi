@@ -65,7 +65,7 @@ export function buildSearchIndex(): SearchItem[] {
   for (const g of GUIDES_ES)
     items.push({ type: 'Guide', title: g.title, href: `/es/guides/${g.slug}`, line: `En español · ${g.dek}`, text: words(g.title, 'espanol spanish', g.dek) });
   for (const p of NEWS)
-    items.push({ type: 'News', title: p.title, href: `/news/${p.slug}`, line: `${p.category} · ${formatDate(p.date)}`, text: words(p.title, p.tags, p.category, p.dek), names: words(storyNames(p.body)) });
+    items.push({ type: 'News', title: p.title, href: `/news/${p.slug}`, line: `${p.category} · ${formatDate(p.date)}`, text: words(p.title, p.tags, p.category, p.dek), names: words(storyNames(p.body), (p.events ?? []).flatMap((e) => [e.name, e.place ?? ''])) });
   for (const n of NEIGHBORHOODS)
     items.push({ type: 'Neighborhood', title: n.name, href: `/neighborhoods/${n.slug}`, line: n.oneLiner, text: words(n.name, n.side, n.knownFor, n.oneLiner) });
   for (const s of STAYS)
