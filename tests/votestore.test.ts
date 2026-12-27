@@ -75,6 +75,21 @@ test('if the answer is lost after saving, the vote still counts exactly once', {
   assert.deepEqual(await tallyOf(c), { p: 1 });
 });
 
+test('if the tally step fails inside the save, the lock and network count are undone and the voter is asked to retry', { skip }, async () => {
+  const c = fresh();
+  const tallyKey = `rc:test:2026:tally:${c}`;
+  // A tally key of the wrong type makes HINCRBY fail after the lock is already set.
+  await fake.redis(['SET', tallyKey, 'not-a-hash']);
+  assert.equal(await vote(c, 'device-ffff1111', 'p', '192.0.2.9', 1), 'retry');
+  assert.deepEqual(await voted(c, 'device-ffff1111'), {}, 'browser must not be marked as voted');
+  const netKeys = (await fake.redis(['KEYS', `rc:test:2026:net:${DAY}:${c}:*`])) as string[];
+  for (const k of netKeys) assert.equal(Number(await fake.redis(['GET', k])), 0, 'network allowance given back');
+  await fake.redis(['DEL', tallyKey]);
+  // Cap of 1: the retry still fits, so the failed try did not use it up.
+  assert.equal(await vote(c, 'device-ffff1111', 'p', '192.0.2.9', 1), 'ok');
+  assert.deepEqual(await tallyOf(c), { p: 1 });
+});
+
 test('outside the live site, every key is written under rc:test', { skip }, async () => {
   const c = fresh();
   await vote(c, 'device-eeee1111', 'p');

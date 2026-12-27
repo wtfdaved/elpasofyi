@@ -89,6 +89,7 @@ export async function votePost(req: Request) {
     const result = await castVote({ year: RC_YEAR, day: today, category, place, device, ip: clientIp(req), cap: RC_NETWORK_CAP });
     if (result === 'already') return json({ ok: false, already: true, error: 'You already voted in this category today. Come back tomorrow.' }, 409);
     if (result === 'capped') return json({ ok: false, error: 'This network has hit today\u2019s limit for this category. Try again tomorrow.' }, 429);
+    if (result === 'retry') return json({ ok: false, error: 'Your vote didn\u2019t go through. Please try again.' }, 503);
     return json({ ok: true });
   } catch {
     return json({ ok: false, error: 'Something went wrong. Try again in a minute.' }, 502);
