@@ -229,7 +229,10 @@ export const THINGS: Thing[] = [
       'The Chihuahuan Desert Gardens are part of the museum’s own collection.',
       'The museum also runs UTEP’s Bhutanese Lhakhang exhibit, on its own schedule.',
     ],
-    planning: ['Closed on holidays and on UTEP home football game days.'],
+    planning: [
+      'Closed on holidays and on UTEP home football game days.',
+      'The museum and the Lhakhang are closed for UTEP’s winter break from December 23, 2026 through January 4, 2027. The desert gardens outside stay open dawn to dusk.',
+    ],
     cost: 'Free',
     tags: ['free', 'museum', 'utep', 'gardens'],
   },

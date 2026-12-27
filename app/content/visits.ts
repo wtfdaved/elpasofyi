@@ -16,7 +16,7 @@ export const OPEN_DAYS_CHECKED = '2026-12-19';
  * When the holiday closures in `closed` and `dateNotes` were last read off
  * each place's own page.
  */
-export const CLOSED_DATES_CHECKED = '2026-12-23';
+export const CLOSED_DATES_CHECKED = '2026-12-27';
 
 /** Christmas Day and New Year's Day, as month-day keys. */
 const XMAS = '12-25';
@@ -119,6 +119,8 @@ export const VISITS: Record<string, Visit> = {
   'mexican-american-cultural-center': {
     open: WED_SUN, slot: 'any', hours: 1, kids: true, indoor: true,
     source: 'https://www.epmacc.org/plan-your-visit',
+    // A City museum: the City's Dec 23, 2026 holiday schedule closes it on Dec 25 and Jan 1.
+    closed: [XMAS, NEW_YEAR],
   },
   'el-paso-holocaust-museum': {
     open: TUE_SAT, slot: 'afternoon', hours: 1, kids: false, indoor: true,
@@ -143,6 +145,13 @@ export const VISITS: Record<string, Visit> = {
     open: MON_SAT, slot: 'afternoon', hours: 1.5, kids: true, indoor: true,
     source: 'https://www.utep.edu/centennial-museum',
     note: 'The museum also closes on UTEP home football game days. The desert gardens outside are open dawn to dusk.',
+    // The museum and the Lhakhang are closed Dec 23, 2026 through Jan 4, 2027 for winter break,
+    // per the banner on utep.edu/centennial-museum (checked Dec 27, 2026). The gardens stay dawn to dusk.
+    closedOn: [
+      '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27',
+      '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01',
+      '2027-01-02', '2027-01-03', '2027-01-04',
+    ],
   },
   'utep-miners': {
     open: ALL, slot: 'any', hours: 1, kids: true, indoor: false,
