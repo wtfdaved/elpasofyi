@@ -31,6 +31,7 @@ function Mark({ size }: { size: number }) {
     <div style={{ display: 'flex', width: size, height: size, borderRadius: size * 0.22, overflow: 'hidden' }}>
       <svg width={size} height={size} viewBox="0 0 64 64">
         <rect width="64" height="64" fill={MARK.sky} />
+        <path d={MARK.backRidgePath} fill={MARK.backRidge} />
         <path d={MARK.ridgePath} fill={MARK.ridge} />
         <path d={MARK.starPath} fill={MARK.star} />
       </svg>
@@ -44,13 +45,13 @@ function Ridge({ width, height }: { width: number; height: number }) {
     <svg width={width} height={height} viewBox="0 0 1440 220" preserveAspectRatio="none" style={{ position: 'absolute', left: 0, bottom: 0 }}>
       <path
         d="M0 220 L0 168 L150 120 L280 158 L430 66 L560 140 L700 96 L860 152 L1000 104 L1150 158 L1290 122 L1440 164 L1440 220 Z"
-        fill="#E2571E"
-        opacity="0.35"
+        fill="#0B6B6A"
+        opacity="0.55"
       />
       <path
         d="M0 220 L0 196 L170 164 L330 198 L500 146 L660 192 L820 158 L980 200 L1140 168 L1300 202 L1440 180 L1440 220 Z"
-        fill="#E2571E"
-        opacity="0.7"
+        fill="#B5462A"
+        opacity="0.8"
       />
     </svg>
   );

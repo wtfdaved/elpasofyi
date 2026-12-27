@@ -8,7 +8,40 @@
  *
  * Adding a post: append an object here. Newest first is handled by sorting.
  * `body` supports plain paragraphs, "## " headings, and "- " list items.
+ *
+ * Weekend and "things to do" posts: keep `body` to a short intro and put each
+ * event in `events`. The page groups them by day, gives every event its own
+ * card (time, place, price, a line or two, and a link to the event's own page),
+ * adds a row of day buttons at the top, and folds days that have passed. Link
+ * only a page that opens and is that event's own listing; leave `link` out
+ * rather than guess one.
  */
+
+/** One event in a weekend or "things to do" post. */
+export interface PostEvent {
+  /** ISO date it happens, YYYY-MM-DD. With `until`, the first day of a run. */
+  day: string;
+  /** Last day of a run (an exhibit, a display). Runs show under "All week" at the top. */
+  until?: string;
+  /** Shown instead of the day on a run's card, e.g. "Weekdays through Thursday, December 31". */
+  when?: string;
+  name: string;
+  /** e.g. "6 to 10 p.m." */
+  time?: string;
+  place?: string;
+  /** Our own page for the place, e.g. /do/san-jacinto-plaza. */
+  placeHref?: string;
+  /** e.g. "Free", "$25", "No price listed". */
+  price?: string;
+  /** One or two short sentences. Inline **bold** and [links](/do/x) work. */
+  details?: string;
+  /** Short extra lines, such as a lineup by night or the hikes on offer. */
+  more?: string[];
+  /** The event's own page, checked to open and to be that event's listing. */
+  link?: { url: string; label: string };
+  /** A tag shown on the card, e.g. "Last chance", "Adults only", "Family". */
+  flag?: string;
+}
 
 export type NewsCategory = 'Dispatch' | 'Food' | 'Outdoors' | 'Events' | 'Site Update';
 
@@ -34,6 +67,8 @@ export interface NewsPost {
   photo?: string;
   readMinutes: number;
   body: string[];
+  /** Events shown as day-by-day cards after the body. See the note at the top. */
+  events?: PostEvent[];
   tags: string[];
   /** Hand-picked guide slugs for the "Related guides" box. When set, these replace the tag-based picks. */
   related?: string[];
@@ -242,45 +277,209 @@ const POSTS: NewsPost[] = [
       { label: 'El Paso Museum of Art \u2014 Visit', url: 'https://epma.art/visit' },
     ],
     body: [
-      '**Updated December 26:** we added three guided First Day Hikes at Hueco Tanks on January 1, and the last days of two El Paso Museum of Art shows that close on January 3, America, The Beautiful and Connie Arismendi\u2019s A Borderlands Elegy. On December 25 we added the rest of WinterFest\u2019s Holiday Fiestas lineup at San Jacinto Plaza for December 27, December 31 and January 1, the Mountain of Gold exhibit at the Museum of History, and the free holiday movies at the Plaza Theatre on December 26. On December 24 we added the Haunted Brothel Tour downtown on December 26, WinterFest Holiday Fiestas at San Jacinto Plaza on December 26, a free board game day at the Sergio Troncoso library on December 28, and two WinterFest events on January 2: morning cartoons at the Enrique Moreno library and a cookies and cocoa streetcar ride.',
-      'Four more picks for the days after Christmas, each checked with its own listing on December 22. For more, see our [plans through January 2](/news/el-paso-events-dec-22-jan-2-2026) and our [free things to do this winter](/news/free-things-to-do-in-el-paso-this-winter).',
-      '## Weekdays through Thursday, December 31: the holiday model train downtown',
-      'Sunflower Bank runs its holiday model train display at its downtown branch, 201 E. Main, Suite 200, Monday through Friday from 11:30 a.m. to 2:30 p.m. It\u2019s free and open to the public. It\u2019s closed on December 25, and the bank says its locations close at noon on December 24, so call the branch at (915) 881-6702 before you go that day.',
-      '## Saturday, December 26: WinterFest Holiday Fiestas at San Jacinto Plaza',
-      'WinterFest\u2019s Holiday Fiestas bring Mariachi Alba De Mexico and Banda Jerezana to the stage at [San Jacinto Plaza](/do/san-jacinto-plaza), 114 W. Mills Ave., in front of the Lagartos sculpture. WinterFest lists Holiday Fiestas from 6 to 10 p.m. on Fridays, Saturdays and Sundays. The WinterFest lights are on at the plaza every night from 5 to 11 p.m.',
-      'The same stage has more Holiday Fiestas shows through the new year. WinterFest\u2019s page doesn\u2019t list a price for any of them.',
-      '- **Sunday, December 27, 6 to 10 p.m.:** B-Flat Karaoke, Siluetas and Grupo Elocuencia.',
-      '- **Thursday, December 31:** Click Band and La Conquistadora. WinterFest hasn\u2019t posted times for New Year\u2019s Eve, so check its Holiday Fiestas page before you go.',
-      '- **Friday, January 1, 6 to 10 p.m.:** Polly Harris Senior Dance, Paint Velvets and Legado Special.',
-      '- **Saturday, January 2 and Sunday, January 3:** WinterFest hasn\u2019t named the acts yet.',
-      '## Saturday, December 26: free holiday movies at the Plaza Theatre',
-      'The Plaza Theatre shows Frozen at 3 p.m. and Die Hard, rated R, at 6 p.m. Plaza Classic says admission is free and no tickets are needed. The rest of the bowl-week movie nights are in our [Sun Bowl week post](/news/sun-bowl-week-smu-ucla-khalid).',
-      '## Monday, December 28: New Year\u2019s Week Board Game Day',
-      'The Sergio Troncoso Branch Library, 9321 Alameda Ave., sets out classic board games from 1 to 3 p.m. WinterFest lists it as free and for all ages.',
-      '## Saturday, December 26: Extremo Tropical at Franklin\u2019s Lounge',
-      'Extremo Tropical plays Franklin\u2019s Lounge, 1200 Futurity Drive in Sunland Park, New Mexico, from 8:30 p.m. to midnight. The listing says admission is free.',
-      '## Saturday, December 26: the Painted Ladies Haunted Brothel Tour downtown',
-      'Ghosts915, run by the Paso Del Norte Paranormal Society, leads a two-hour walking tour of downtown\u2019s old red-light district from 7 to 9 p.m. Meet at the Wigwam Museum, 110 E. San Antonio Ave., by 6:30 p.m. It costs $25 a person. Ghosts915 says the tour is for adults only because of its content, which covers murder, adultery and prostitution. Those times come from Visit El Paso\u2019s listing, and Ghosts915\u2019s own tour page doesn\u2019t give a start time, so confirm the meeting time when you buy your ticket through Ghosts915.',
-      '## Sunday, December 27: Mariachi Trio Mexico De Noche at Franklin\u2019s Lounge',
-      'Mariachi Trio Mexico De Noche plays the same lounge from 5 to 6:30 p.m. The listing doesn\u2019t give a price, so call (575) 874-5213 before you go.',
-      '## Friday, January 1: First Day Hikes at Hueco Tanks',
-      'Rangers and volunteers at [Hueco Tanks State Park & Historic Site](/do/hueco-tanks), 6900 Hueco Tanks Rd., lead three guided hikes on New Year\u2019s morning. Reservations are required by phone at (915) 857-1135. The tour fee is waived with the entrance permit, which is $7 for ages 13 and up, and pets can\u2019t come on the tours.',
-      '- **Strenuous, 9 a.m.:** 4 miles or more over at least three hours, on steep, slick rock. Ages 13 and up only.',
-      '- **Moderate, 10 a.m.:** about 2 miles on uneven, steep ground.',
-      '- **Easy, 10:30 a.m.:** a wheelchair accessible stroll that works for young kids and strollers.',
-      'The Franklin Mountains First Day Hikes are in our [New Year\u2019s Eve guide](/news/new-years-eve-el-paso-2026).',
-      '## Saturday, January 2: Saturday Morning Cartoons and Hot Chocolate',
-      'The Enrique Moreno Library, 7380 Alameda Ave., shows Saturday morning cartoons with hot chocolate at 9:15 a.m. WinterFest lists it on Saturdays through January 2 and doesn\u2019t give a price.',
-      '## Saturday, January 2: Cookies & Cocoa Read & Ride on the streetcar',
-      'Ride Streetcar Unit 1511 from 6 to 7 p.m., boarding at the Arts District Stop, 501 N. Oregon St., in front of the Main Library. WinterFest says cookies and cocoa are served at the Main Library from 5:30 p.m. while supplies last. It doesn\u2019t give a price.',
-      '## Sunday, January 3: a free beginner country 2-step class',
-      'El Paso Ballroom Dance Academy, 7220 N. Mesa St., teaches a free beginner country 2-step class from 4 to 5 p.m. The listing calls it a free class for beginners.',
-      '## All week: Mountain of Gold at the Museum of History',
-      'The [El Paso Museum of History](/do/el-paso-museum-of-history), 510 N. Santa Fe St., has Mountain of Gold, its exhibit on East and Southeast Asian cultures in El Paso del Norte from the 1880s to the 1980s, up through Sunday, March 14, 2027. The museum is open Wednesday to Saturday from 10 a.m. to 6 p.m. and Sunday from 11 a.m. to 3 p.m. It closes on City holidays, so plan on it being closed on New Year\u2019s Day.',
-      '## Last chance, through Sunday, January 3: America, The Beautiful at the Museum of Art',
-      'The [El Paso Museum of Art](/do/el-paso-museum-of-art), One Arts Festival Plaza, closes America, The Beautiful: Selections from the Zoe Diaz Collection on January 3. The show in the Peter and Margaret de Wetter Gallery marks the 250th anniversary of U.S. independence with work by Mexican American, Chicano and other contemporary artists looking at recent national history from the border. It includes El Paso artists Adriana Corral, Gaspar Enriquez and Luis A. Jim\u00e9nez Jr., along with Mel Chin, Vincent Valdez and Kathy Vargas. The museum is open Wednesday to Saturday from 10 a.m. to 6 p.m. and Sunday from 11 a.m. to 3 p.m., and closed Mondays, Tuesdays and major holidays. Its page doesn\u2019t say whether it opens on New Year\u2019s Day, so plan around January 1.',
-      '## Last chance, through Sunday, January 3: Connie Arismendi\u2019s A Borderlands Elegy at the Museum of Art',
-      'The same museum also closes Connie Arismendi: A Borderlands Elegy, Victoria / San Antonio in the Robert Hilary Hoy III Gallery on January 3. The multimedia artist\u2019s two installations honor migrants who died crossing the border after being left in tractor-trailers, in Victoria in 2003 and in San Antonio in 2022. The museum says the work sets out to give back the names and lives that news coverage often left out. The hours are the same as above.',
+      '**Updated December 26:** we added three guided First Day Hikes at Hueco Tanks on January 1, and the last days of two El Paso Museum of Art shows that close on January 3.',
+      'Our picks for the days after Christmas through January 3, each checked with its own listing. Tap a day to jump to it, and tap an event\u2019s name to open its own page. For more, see our [plans through January 2](/news/el-paso-events-dec-22-jan-2-2026) and our [free things to do this winter](/news/free-things-to-do-in-el-paso-this-winter).',
+    ],
+    events: [
+      {
+        day: '2026-12-26',
+        until: '2026-12-31',
+        when: 'Weekdays through Thursday, December 31',
+        name: 'The holiday model train downtown',
+        time: '11:30 a.m. to 2:30 p.m.',
+        place: 'Sunflower Bank, 201 E. Main, Suite 200',
+        price: 'Free',
+        details: 'Sunflower Bank runs its holiday model train display at its downtown branch, Monday through Friday. It\u2019s open to the public and closed on December 25.',
+        link: { url: 'https://www.sunflowerbank.com/holiday-train-display', label: 'Sunflower Bank\u2019s train page' },
+        flag: 'Family',
+      },
+      {
+        day: '2026-12-26',
+        until: '2027-01-03',
+        when: 'Through Sunday, January 3',
+        name: 'America, The Beautiful: Selections from the Zoe Diaz Collection',
+        time: 'Wednesday to Saturday 10 a.m. to 6 p.m., Sunday 11 a.m. to 3 p.m.',
+        place: 'El Paso Museum of Art, One Arts Festival Plaza',
+        placeHref: '/do/el-paso-museum-of-art',
+        details: 'The show in the Peter and Margaret de Wetter Gallery marks the 250th anniversary of U.S. independence with work by Mexican American, Chicano and other contemporary artists looking at recent national history from the border. It includes El Paso artists Adriana Corral, Gaspar Enriquez and Luis A. Jim\u00e9nez Jr., along with Mel Chin, Vincent Valdez and Kathy Vargas.',
+        more: ['The museum is closed Mondays, Tuesdays and major holidays. Its page doesn\u2019t say whether it opens on New Year\u2019s Day, so plan around January 1.'],
+        link: { url: 'https://epma.art/art/exhibitions/america-the-beautiful-selections-from-the-zoe-diaz-collection', label: 'Exhibit page' },
+        flag: 'Last chance',
+      },
+      {
+        day: '2026-12-26',
+        until: '2027-01-03',
+        when: 'Through Sunday, January 3',
+        name: 'Connie Arismendi: A Borderlands Elegy, Victoria / San Antonio',
+        time: 'Same hours as the museum',
+        place: 'El Paso Museum of Art, One Arts Festival Plaza',
+        placeHref: '/do/el-paso-museum-of-art',
+        details: 'In the Robert Hilary Hoy III Gallery, the multimedia artist\u2019s two installations honor migrants who died crossing the border after being left in tractor-trailers, in Victoria in 2003 and in San Antonio in 2022. The museum says the work sets out to give back the names and lives that news coverage often left out.',
+        link: { url: 'https://epma.art/art/exhibitions/connie-arismendi-a-borderlands-elegy-victoria-san-antonio', label: 'Exhibit page' },
+        flag: 'Last chance',
+      },
+      {
+        day: '2026-12-26',
+        until: '2027-03-14',
+        when: 'All week, through March 14, 2027',
+        name: 'Mountain of Gold at the Museum of History',
+        time: 'Wednesday to Saturday 10 a.m. to 6 p.m., Sunday 11 a.m. to 3 p.m.',
+        place: 'El Paso Museum of History, 510 N. Santa Fe St.',
+        placeHref: '/do/el-paso-museum-of-history',
+        details: 'The museum\u2019s exhibit on East and Southeast Asian cultures in El Paso del Norte from the 1880s to the 1980s. It closes on City holidays, so plan on it being closed on New Year\u2019s Day.',
+        link: { url: 'https://epmuseumofhistory.org/exhibitions/current/exhibit/57', label: 'Exhibit page' },
+      },
+      {
+        day: '2026-12-26',
+        name: 'WinterFest Holiday Fiestas: Mariachi Alba De Mexico and Banda Jerezana',
+        time: '6 to 10 p.m.',
+        place: 'San Jacinto Plaza, 114 W. Mills Ave.',
+        placeHref: '/do/san-jacinto-plaza',
+        price: 'No price listed',
+        details: 'On the stage in front of the Lagartos sculpture. The WinterFest lights are on at the plaza every night from 5 to 11 p.m.',
+        link: { url: 'https://epwinterfest.com/holiday-fiestas', label: 'WinterFest lineup' },
+      },
+      {
+        day: '2026-12-26',
+        name: 'Free holiday movies at the Plaza Theatre',
+        time: 'Frozen at 3 p.m., Die Hard (rated R) at 6 p.m.',
+        place: 'Plaza Theatre',
+        placeHref: '/do/plaza-theatre',
+        price: 'Free, no tickets needed',
+        details: 'The rest of the bowl-week movie nights are in our [Sun Bowl week post](/news/sun-bowl-week-smu-ucla-khalid).',
+        link: { url: 'https://plazaclassic.com/news/holiday-movies-return-to-winterfest-more-movies-more-locations', label: 'Plaza Classic announcement' },
+      },
+      {
+        day: '2026-12-26',
+        name: 'Extremo Tropical at Franklin\u2019s Lounge',
+        time: '8:30 p.m. to midnight',
+        place: 'Franklin\u2019s Lounge, 1200 Futurity Drive, Sunland Park, NM',
+        price: 'Free',
+      },
+      {
+        day: '2026-12-26',
+        name: 'The Painted Ladies Haunted Brothel Tour',
+        time: '7 to 9 p.m., meet by 6:30 p.m.',
+        place: 'Wigwam Museum, 110 E. San Antonio Ave.',
+        price: '$25 a person',
+        details: 'Ghosts915, run by the Paso Del Norte Paranormal Society, leads a two-hour walk through downtown\u2019s old red-light district. The tour covers murder, adultery and prostitution.',
+        more: ['The times come from Visit El Paso\u2019s listing, and Ghosts915\u2019s own page doesn\u2019t give a start time, so confirm the meeting time when you buy your ticket through Ghosts915.'],
+        link: { url: 'https://www.ghosts915.org/haunted-brothel-tour', label: 'Ghosts915 tour page' },
+        flag: 'Adults only',
+      },
+      {
+        day: '2026-12-27',
+        name: 'WinterFest Holiday Fiestas: B-Flat Karaoke, Siluetas and Grupo Elocuencia',
+        time: '6 to 10 p.m.',
+        place: 'San Jacinto Plaza, 114 W. Mills Ave.',
+        placeHref: '/do/san-jacinto-plaza',
+        price: 'No price listed',
+        link: { url: 'https://epwinterfest.com/holiday-fiestas', label: 'WinterFest lineup' },
+      },
+      {
+        day: '2026-12-27',
+        name: 'Mariachi Trio Mexico De Noche at Franklin\u2019s Lounge',
+        time: '5 to 6:30 p.m.',
+        place: 'Franklin\u2019s Lounge, 1200 Futurity Drive, Sunland Park, NM',
+        price: 'No price listed',
+        details: 'The listing doesn\u2019t give a price, so call (575) 874-5213 before you go.',
+        link: { url: 'https://visitelpaso.com/events/mariachi-trio-mexico-de-noche-2026-12-27', label: 'Visit El Paso listing' },
+      },
+      {
+        day: '2026-12-28',
+        name: 'New Year\u2019s Week Board Game Day',
+        time: '1 to 3 p.m.',
+        place: 'Sergio Troncoso Branch Library, 9321 Alameda Ave.',
+        price: 'Free',
+        details: 'The library sets out classic board games. WinterFest lists it as free and for all ages.',
+        link: { url: 'https://epwinterfest.com/special-events', label: 'WinterFest special events' },
+        flag: 'Family',
+      },
+      {
+        day: '2026-12-31',
+        name: 'WinterFest Holiday Fiestas: Click Band and La Conquistadora',
+        time: 'Time not posted yet',
+        place: 'San Jacinto Plaza, 114 W. Mills Ave.',
+        placeHref: '/do/san-jacinto-plaza',
+        price: 'No price listed',
+        details: 'WinterFest hasn\u2019t posted times for New Year\u2019s Eve, so check its Holiday Fiestas page before you go.',
+        link: { url: 'https://epwinterfest.com/holiday-fiestas', label: 'WinterFest lineup' },
+      },
+      {
+        day: '2027-01-01',
+        name: 'First Day Hikes at Hueco Tanks',
+        time: '9, 10 and 10:30 a.m.',
+        place: 'Hueco Tanks State Park & Historic Site, 6900 Hueco Tanks Rd.',
+        placeHref: '/do/hueco-tanks',
+        price: '$7 entrance permit for ages 13 and up, tour fee waived',
+        details: 'Rangers and volunteers lead three guided hikes on New Year\u2019s morning. Reservations are required by phone at (915) 857-1135, and pets can\u2019t come on the tours.',
+        more: [
+          '**Strenuous, 9 a.m.:** 4 miles or more over at least three hours, on steep, slick rock. Ages 13 and up only.',
+          '**Moderate, 10 a.m.:** about 2 miles on uneven, steep ground.',
+          '**Easy, 10:30 a.m.:** a wheelchair accessible stroll that works for young kids and strollers.',
+          'The Franklin Mountains First Day Hikes are in our [New Year\u2019s Eve guide](/news/new-years-eve-el-paso-2026).',
+        ],
+        link: { url: 'https://tpwd.texas.gov/calendar/hueco-tanks/2026-first-day-hikes', label: 'Texas Parks and Wildlife page' },
+        flag: 'Reserve ahead',
+      },
+      {
+        day: '2027-01-01',
+        name: 'WinterFest Holiday Fiestas: Polly Harris Senior Dance, Paint Velvets and Legado Special',
+        time: '6 to 10 p.m.',
+        place: 'San Jacinto Plaza, 114 W. Mills Ave.',
+        placeHref: '/do/san-jacinto-plaza',
+        price: 'No price listed',
+        link: { url: 'https://epwinterfest.com/holiday-fiestas', label: 'WinterFest lineup' },
+      },
+      {
+        day: '2027-01-02',
+        name: 'Saturday Morning Cartoons and Hot Chocolate',
+        time: '9:15 a.m.',
+        place: 'Enrique Moreno Library, 7380 Alameda Ave.',
+        price: 'No price listed',
+        details: 'WinterFest lists it on Saturdays through January 2.',
+        link: { url: 'https://epwinterfest.com/special-events', label: 'WinterFest special events' },
+        flag: 'Family',
+      },
+      {
+        day: '2027-01-02',
+        name: 'Cookies & Cocoa Read & Ride on the streetcar',
+        time: '6 to 7 p.m.',
+        place: 'Arts District Stop, 501 N. Oregon St., in front of the Main Library',
+        price: 'No price listed',
+        details: 'Ride Streetcar Unit 1511. WinterFest says cookies and cocoa are served at the Main Library from 5:30 p.m. while supplies last.',
+        link: { url: 'https://epwinterfest.com/special-events', label: 'WinterFest special events' },
+        flag: 'Family',
+      },
+      {
+        day: '2027-01-02',
+        name: 'WinterFest Holiday Fiestas',
+        time: '6 to 10 p.m.',
+        place: 'San Jacinto Plaza, 114 W. Mills Ave.',
+        placeHref: '/do/san-jacinto-plaza',
+        price: 'No price listed',
+        details: 'WinterFest hasn\u2019t named the acts yet.',
+        link: { url: 'https://epwinterfest.com/holiday-fiestas', label: 'WinterFest lineup' },
+      },
+      {
+        day: '2027-01-03',
+        name: 'A free beginner country 2-step class',
+        time: '4 to 5 p.m.',
+        place: 'El Paso Ballroom Dance Academy, 7220 N. Mesa St.',
+        price: 'Free',
+        details: 'The listing calls it a free class for beginners.',
+        link: { url: 'https://visitelpaso.com/events/free-country-2-step-class-2027-01-03', label: 'Visit El Paso listing' },
+      },
+      {
+        day: '2027-01-03',
+        name: 'WinterFest Holiday Fiestas',
+        time: '6 to 10 p.m.',
+        place: 'San Jacinto Plaza, 114 W. Mills Ave.',
+        placeHref: '/do/san-jacinto-plaza',
+        price: 'No price listed',
+        details: 'WinterFest hasn\u2019t named the acts yet. Sunday, January 3 is the last night of WinterFest.',
+        link: { url: 'https://epwinterfest.com/holiday-fiestas', label: 'WinterFest lineup' },
+      },
     ],
   },
   {

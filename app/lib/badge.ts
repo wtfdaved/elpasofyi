@@ -83,14 +83,31 @@ export const BADGE_COLORS = {
   dark: { bg: '#17201F', border: '#17201F', eyebrow: '#E0A43B', word: '#FFFFFF' },
 } as const;
 
-/** The site's mark (the favicon): night sky, the Franklins, and the Star on the Mountain. */
+/**
+ * The site's mark (header logo, favicon, app icon, badges): the night sky of
+ * the dark sections, the Franklins in the site's teal and terracotta, and the
+ * Star on the Mountain in gold. Colors are the palette in tailwind.config.ts.
+ */
 export const MARK = {
-  sky: '#25324A',
-  ridge: '#E2571E',
+  sky: '#17201F',
+  backRidge: '#0B6B6A',
+  ridge: '#B5462A',
   star: '#E0A43B',
-  ridgePath: 'M0 64 L0 44 L14 36 L26 44 L38 26 L50 42 L64 34 L64 64 Z',
-  starPath: 'M38 8 L41 16 L49 16.5 L42.5 21.5 L45 29.5 L38 24.5 L31 29.5 L33.5 21.5 L27 16.5 L35 16 Z',
+  backRidgePath: 'M0 64 L0 41 L12 34 L22 40 L34 23 L46 37 L56 31 L64 36 L64 64 Z',
+  ridgePath: 'M0 64 L0 51 L14 44 L28 52 L42 42 L54 49 L64 45 L64 64 Z',
+  starPath: 'M34 6 L35.8 11 L41.1 11.2 L36.9 14.5 L38.4 19.6 L34 16.6 L29.6 19.6 L31.1 14.5 L26.9 11.2 L32.2 11 Z',
 } as const;
+
+/** The mark as a stand-alone 64 x 64 SVG (public/favicon.svg is this file). */
+export function markSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect width="64" height="64" rx="14" fill="${MARK.sky}"/>
+  <path d="${MARK.backRidgePath}" fill="${MARK.backRidge}"/>
+  <path d="${MARK.ridgePath}" fill="${MARK.ridge}"/>
+  <path d="${MARK.starPath}" fill="${MARK.star}"/>
+</svg>
+`;
+}
 
 /**
  * The web badge as a stand-alone SVG file. It is shown through an <img> tag on
@@ -108,6 +125,7 @@ export function webBadgeSvg(theme: BadgeTheme): string {
     <clipPath id="m"><rect width="64" height="64" rx="14"/></clipPath>
     <g clip-path="url(#m)">
       <rect width="64" height="64" fill="${MARK.sky}"/>
+      <path d="${MARK.backRidgePath}" fill="${MARK.backRidge}"/>
       <path d="${MARK.ridgePath}" fill="${MARK.ridge}"/>
       <path d="${MARK.starPath}" fill="${MARK.star}"/>
     </g>
