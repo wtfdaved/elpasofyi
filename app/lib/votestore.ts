@@ -49,9 +49,28 @@ const TWO_DAYS = 60 * 60 * 48;
 export type CastResult = 'ok' | 'already' | 'capped';
 
 /**
- * Records one vote. Order matters: the network cap is checked first, then the
- * one-per-browser-per-day lock, and only then is the tally changed.
+ * The whole vote as one Redis script, so it happens all at once or not at all.
+ * It used to be three separate requests: if the last one (the tally) failed,
+ * the browser was already locked, so the voter was told "you already voted"
+ * on retry and the vote was never counted.
+ *
+ * Same order as before: the network cap first, then the one-per-browser-per-day
+ * lock, and only then the tally.
+ * KEYS: network counter, browser lock, category tally. ARGV: cap, seconds to keep, place.
  */
+export const CAST_SCRIPT = `
+local n = redis.call('INCR', KEYS[1])
+redis.call('EXPIRE', KEYS[1], ARGV[2])
+if n > tonumber(ARGV[1]) then return 'capped' end
+if not redis.call('SET', KEYS[2], ARGV[3], 'NX', 'EX', ARGV[2]) then
+  redis.call('DECR', KEYS[1])
+  return 'already'
+end
+redis.call('HINCRBY', KEYS[3], ARGV[3], 1)
+return 'ok'
+`;
+
+/** Records one vote in a single step (see CAST_SCRIPT). */
 export async function castVote(opts: {
   year: number;
   day: string;
@@ -65,21 +84,11 @@ export async function castVote(opts: {
   const base = `${prefix}:${opts.year}`;
   const netKey = `${base}:net:${opts.day}:${opts.category}:${networkKey(opts.ip, opts.day)}`;
   const devKey = `${base}:dev:${opts.day}:${opts.category}:${opts.device}`;
+  const tallyKey = `${base}:tally:${opts.category}`;
 
-  const [count] = await pipeline([
-    ['INCR', netKey],
-    ['EXPIRE', netKey, TWO_DAYS],
-  ]);
-  if (Number(count) > opts.cap) return 'capped';
-
-  const [locked] = await pipeline([['SET', devKey, opts.place, 'NX', 'EX', TWO_DAYS]]);
-  if (locked !== 'OK') {
-    await pipeline([['DECR', netKey]]);
-    return 'already';
-  }
-
-  await pipeline([['HINCRBY', `${base}:tally:${opts.category}`, opts.place, 1]]);
-  return 'ok';
+  const [result] = await pipeline([['EVAL', CAST_SCRIPT, 3, netKey, devKey, tallyKey, opts.cap, TWO_DAYS, opts.place]]);
+  if (result === 'ok' || result === 'already' || result === 'capped') return result;
+  throw new Error('store error');
 }
 
 /** What this browser already voted for today, by category. */
