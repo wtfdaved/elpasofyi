@@ -116,18 +116,14 @@ function fold(line: string): string {
   return out.join('\r\n');
 }
 
-export function icsFor(event: AnnualEvent, now: Date = new Date()): string | null {
+/** One event's VEVENT lines, or null when it has no confirmed date. */
+function veventLines(event: AnnualEvent, now: Date): string[] | null {
   if (!event.next) return null;
   const span = calendarSpan(event.next);
   const when = span.allDay
     ? [`DTSTART;VALUE=DATE:${compact(span.start)}`, `DTEND;VALUE=DATE:${compact(span.endExclusive)}`]
     : [`DTSTART:${utcStamp(span.start)}`, `DTEND:${utcStamp(span.end)}`];
-  const lines = [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    'PRODID:-//elpaso.fyi//Events//EN',
-    'CALSCALE:GREGORIAN',
-    'METHOD:PUBLISH',
+  return [
     'BEGIN:VEVENT',
     `UID:${event.slug}-${event.next.start}@elpaso.fyi`,
     `DTSTAMP:${utcStamp(now)}`,
@@ -137,7 +133,48 @@ export function icsFor(event: AnnualEvent, now: Date = new Date()): string | nul
     `DESCRIPTION:${esc(details(event))}`,
     `URL:${event.source?.url ?? `${SITE.url}/events`}`,
     'END:VEVENT',
+  ];
+}
+
+const HEAD = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//elpaso.fyi//Events//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+
+export function icsFor(event: AnnualEvent, now: Date = new Date()): string | null {
+  const ev = veventLines(event, now);
+  if (!ev) return null;
+  return [...HEAD, ...ev, 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n';
+}
+
+/** Where the whole calendar lives, for "subscribe" links. */
+export const FEED_PATH = '/events/calendar.ics';
+
+/**
+ * Every event with a confirmed date that has not ended, as one calendar people
+ * can subscribe to. Calendar apps check it again on their own, so new dates
+ * show up without anyone doing anything.
+ */
+export function icsFeed(events: AnnualEvent[], now: Date = new Date()): string {
+  const today = now.toLocaleDateString('en-CA', { timeZone: ZONE });
+  const live = events.filter((e) => e.next && (e.next.end ?? e.next.start) >= today);
+  const lines = [
+    ...HEAD,
+    'X-WR-CALNAME:El Paso events (elpaso.fyi)',
+    'X-WR-CALDESC:Confirmed dates for El Paso events\\, from elpaso.fyi',
+    `X-WR-TIMEZONE:${ZONE}`,
+    'REFRESH-INTERVAL;VALUE=DURATION:P1D',
+    'X-PUBLISHED-TTL:P1D',
+    ...live.flatMap((e) => veventLines(e, now) ?? []),
     'END:VCALENDAR',
   ];
   return lines.map(fold).join('\r\n') + '\r\n';
+}
+
+/** Subscribe links: Apple and Outlook open webcal://, Google takes the address as a cid. */
+export function subscribeLinks(): { webcal: string; google: string; https: string } {
+  const host = SITE.url.replace(/^https?:\/\//, '');
+  const webcal = `webcal://${host}${FEED_PATH}`;
+  return {
+    webcal,
+    google: `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`,
+    https: `${SITE.url}${FEED_PATH}`,
+  };
 }

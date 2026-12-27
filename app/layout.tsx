@@ -57,7 +57,9 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
   icons: {
     icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }],
+    apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180' }],
   },
+  appleWebApp: { capable: true, title: 'elpaso.fyi', statusBarStyle: 'default' },
   alternates: {
     canonical: '/',
     types: { 'application/rss+xml': [{ url: '/feed.xml', title: 'The Dispatch — elpaso.fyi' }] },

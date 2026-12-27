@@ -60,6 +60,7 @@ export default function NewsletterForm({ lang = 'en' }: { lang?: 'en' | 'es' }) 
       const result = (await res.json()) as SignupResult;
 
       if (result.success) {
+        window.dispatchEvent(new Event('epfyi:newsletter-joined'));
         setStatus('success');
         setMessage(t.success ?? result.message);
         setEmail('');

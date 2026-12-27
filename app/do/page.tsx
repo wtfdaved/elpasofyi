@@ -2,9 +2,11 @@ import type { Metadata } from 'next';
 import PageHero from '../components/PageHero';
 import SponsorSlot from '../components/SponsorSlot';
 import BookingBox from '../components/BookingBox';
+import BestListLinks from '../components/BestListLinks';
 import DoBrowser from '../components/DoBrowser';
 import { THINGS, THINGS_VERIFIED } from '../content/things-to-do';
 import { SITE } from '../content/site';
+import { PINS } from '../content/pins';
 import { longDate } from '../lib/links';
 
 // A sponsor card shows only inside its paid dates, so check the date every hour.
@@ -45,7 +47,13 @@ export default function DoPage() {
 
       <div className="container-custom py-14">
         <SponsorSlot page="do" className="mb-10" />
-        <DoBrowser things={THINGS} />
+        <BestListLinks groups={['do']} className="mb-10" />
+        <DoBrowser
+          things={THINGS}
+          pins={Object.fromEntries(
+            THINGS.flatMap((t) => (PINS[`do/${t.slug}`] ? [[t.slug, { lat: PINS[`do/${t.slug}`].lat, lng: PINS[`do/${t.slug}`].lng }]] : [])),
+          )}
+        />
         <div className="mt-14 grid gap-5 md:grid-cols-2">
           <BookingBox kind="tours" campaign="do_index" />
           <BookingBox kind="cars" campaign="do_index" />

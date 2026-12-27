@@ -6,8 +6,10 @@ import BookingBox from './BookingBox';
 import TourPicks from './TourPicks';
 import VisitorGuideCard, { VISITOR_GUIDE_SLUGS } from './VisitorGuideCard';
 import WeekendDropSignup from './WeekendDropSignup';
+import ReadAlongSignup from './ReadAlongSignup';
 import Breadcrumbs from './Breadcrumbs';
 import ShareBar from './ShareBar';
+import PrintButton from './PrintButton';
 import type { Guide } from '../content/guides';
 import { SITE } from '../content/site';
 import { getPhoto } from '../content/photos';
@@ -158,11 +160,10 @@ export default function GuideArticle({
         </div>
         <h1 className="mt-5 text-4xl sm:text-5xl">{guide.title}</h1>
         <p className="mt-4 text-lg leading-relaxed text-ink-soft">{guide.dek}</p>
-        <ShareBar
-          path={english ? `/guides/${baseSlug}` : `/es/guides/${guide.slug}`}
-          title={guide.title}
-          className="mt-6"
-        />
+        <div className="mt-6 flex flex-wrap items-center gap-4">
+          <ShareBar path={english ? `/guides/${baseSlug}` : `/es/guides/${guide.slug}`} title={guide.title} />
+          <PrintButton label={english ? 'Print or save as PDF' : 'Imprimir o guardar como PDF'} />
+        </div>
       </header>
 
       <PagePhoto photo={getPhoto(`guides/${baseSlug}`)} />
@@ -291,6 +292,7 @@ export default function GuideArticle({
       )}
       {otherLink && <div className="mt-10 max-w-prose">{otherLink}</div>}
       <WeekendDropSignup lang={lang} className="mt-14 max-w-prose" />
+      <ReadAlongSignup lang={lang} />
     </article>
   );
 }

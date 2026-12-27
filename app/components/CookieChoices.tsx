@@ -87,6 +87,7 @@ export default function CookieChoices() {
   return (
     <section
       aria-label="Cookie choices"
+      data-cookie-banner
       onKeyDown={(e) => {
         if (e.key === 'Escape' && opener.current) {
           setOpen(false);

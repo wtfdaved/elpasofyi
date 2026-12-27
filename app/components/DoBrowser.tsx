@@ -5,8 +5,12 @@ import Link from 'next/link';
 import { MapPin, Search, X } from 'lucide-react';
 import { ZONE_ORDER, type Zone } from '../content/places';
 import { DO_LABELS, type DoCategory, type Thing } from '../content/things-to-do';
+import NearMeButton from './NearMeButton';
+import { awayLabel, milesApart, useNearMe, type Spot } from '../lib/use-near-me';
 
-export default function DoBrowser({ things }: { things: Thing[] }) {
+export default function DoBrowser({ things, pins = {} }: { things: Thing[]; pins?: Record<string, Spot> }) {
+  const near = useNearMe();
+  const milesTo = (t: Thing) => (near.me && pins[t.slug] ? milesApart(near.me, pins[t.slug]) : undefined);
   const [category, setCategory] = useState<DoCategory | 'all'>('all');
   const [zone, setZone] = useState<Zone | 'all'>('all');
   const [query, setQuery] = useState('');
@@ -23,7 +27,7 @@ export default function DoBrowser({ things }: { things: Thing[] }) {
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return things.filter((thing) => {
+    const hits = things.filter((thing) => {
       if (category !== 'all' && thing.category !== category) return false;
       if (zone !== 'all' && thing.zone !== zone && thing.zone !== 'Citywide') return false;
       if (!q) return true;
@@ -32,7 +36,11 @@ export default function DoBrowser({ things }: { things: Thing[] }) {
         .toLowerCase()
         .includes(q);
     });
-  }, [things, category, zone, query]);
+    if (!near.me) return hits;
+    const me = near.me;
+    const d = (t: Thing) => (pins[t.slug] ? milesApart(me, pins[t.slug]) : Infinity);
+    return [...hits].sort((a, b) => d(a) - d(b));
+  }, [things, category, zone, query, near.me, pins]);
 
   const filtered = category !== 'all' || zone !== 'all' || query.trim() !== '';
 
@@ -96,6 +104,8 @@ export default function DoBrowser({ things }: { things: Thing[] }) {
         </div>
       </div>
 
+      <NearMeButton status={near.status} far={near.far} onAsk={near.ask} onOff={near.off} className="mt-4" />
+
       <div className="mt-6 flex items-center gap-3">
         <p className="font-bold text-xs uppercase tracking-widest text-ink-faint">
           {shown.length} {shown.length === 1 ? 'thing to do' : 'things to do'}
@@ -133,6 +143,9 @@ export default function DoBrowser({ things }: { things: Thing[] }) {
               <h3 className="mt-4 text-xl leading-snug">{thing.name}</h3>
               <p className="mt-1 flex items-center gap-1.5 text-xs text-ink-faint">
                 <MapPin className="h-3.5 w-3.5 shrink-0" /> {thing.area}
+                {milesTo(thing) !== undefined && (
+                  <span className="font-semibold text-teal">· {awayLabel(milesTo(thing) as number)}</span>
+                )}
               </p>
               <p className="mt-3 flex-1 text-sm leading-relaxed text-ink-soft">{thing.blurb}</p>
               <span className="mt-5 text-sm font-semibold text-sun">Read more →</span>

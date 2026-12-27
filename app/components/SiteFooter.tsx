@@ -4,6 +4,7 @@ import { NAV, SECONDARY_NAV, SITE } from '../content/site';
 import MountainRange from './MountainRange';
 import { LogoMark } from './Logo';
 import { CookieChoicesButton } from './CookieChoices';
+import InstallApp from './InstallApp';
 
 export default function SiteFooter() {
   return (
@@ -34,6 +35,7 @@ export default function SiteFooter() {
                 <Mail className="h-5 w-5" />
               </a>
             </div>
+            <InstallApp tone="dark" className="mt-6" />
           </div>
 
           <div>
