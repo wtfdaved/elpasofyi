@@ -6,6 +6,7 @@ import Breadcrumbs from '../components/Breadcrumbs';
 import ShareBar from '../components/ShareBar';
 import WeekendDropSignup from '../components/WeekendDropSignup';
 import { DATE_TEAM, SPORTS_CHECKED, TEAMS, upcomingHomeDates } from '../content/sports';
+import GameDayAlertBox from '../components/GameDayAlertBox';
 import { getVenue } from '../content/venues';
 import { elPasoDay } from '../lib/weekend';
 import { longDate } from '../lib/links';
@@ -68,6 +69,7 @@ export default function SportsPage() {
                         <dd className="inline text-ink-soft">{t.ticketsLine}</dd>
                       </div>
                     </dl>
+                    {t.alert && <GameDayAlertBox alert={t.alert} className="mt-4" />}
                     {t.notes.length > 0 && (
                       <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-ink-soft">
                         {t.notes.map((n) => (

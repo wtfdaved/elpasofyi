@@ -18,7 +18,40 @@ export interface VenueFact {
   text: string;
 }
 
+/** A one-event notice that overrides a venue's usual rules, like the Sun Bowl game. */
+export interface GameDayAlert {
+  title: string;
+  items: string[];
+  /** Our full guide to that event. */
+  href: string;
+  linkLabel: string;
+  /** What the venue's usual rules below are, so nobody mixes them up. */
+  usualLabel: string;
+  sources: { label: string; url: string }[];
+}
+
+/** Checked Dec 28, 2026 against the Sun Bowl Association's 2026 fan guide, stadium policies and parking pages. */
+export const SUN_BOWL_2026_ALERT: GameDayAlert = {
+  title: 'Going to the Sun Bowl on December 31? Its rules are different',
+  items: [
+    'Parking passes are sold ahead only, until 5 p.m. on Wednesday, December 30. None are sold on game day.',
+    'The Schuster Avenue garage is reserved parking you buy ahead, not free overflow. Free parking is in the SC5 lot, on the inner campus and on side streets where the signs allow it.',
+    'If you leave the stadium after kickoff, you can\u2019t come back in.',
+    'No outside food or drink. Bottles and formula for infants are allowed.',
+  ],
+  href: '/news/sun-bowl-2026-game-day-guide',
+  linkLabel: 'Our Sun Bowl game-day guide',
+  usualLabel: 'The rest of this page is UTEP\u2019s regular-season football rules.',
+  sources: [
+    { label: 'Sun Bowl Association \u2014 2026 Fan Guide (PDF)', url: 'https://sun-bowl-association-production.s3.amazonaws.com/documents/files/000/000/092/original/FINAL_web_version_Fan_guide_2026.pdf' },
+    { label: 'Sun Bowl Association \u2014 Stadium policies', url: 'https://sunbowl.org/plan-your-game-day/stadium-policies' },
+    { label: 'Sun Bowl Association \u2014 Parking and tailgating', url: 'https://sunbowl.org/plan-your-game-day/parking-and-tailgating' },
+  ],
+};
+
 export interface Venue {
+  /** A notice for one big event whose rules differ from the usual ones. */
+  alert?: GameDayAlert;
   slug: string;
   name: string;
   /** Short name for cards and links. */
@@ -203,6 +236,7 @@ export const VENUES: Venue[] = [
   {
     slug: 'sun-bowl-stadium',
     name: 'Sun Bowl Stadium',
+    alert: SUN_BOWL_2026_ALERT,
     short: 'Sun Bowl Stadium',
     kind: 'College football stadium',
     area: 'UTEP',
@@ -218,7 +252,7 @@ export const VENUES: Venue[] = [
     ],
     parking: [
       'Single-game parking is paid by card at each lot entrance. Paid options include the Sun Bowl Garage and several surface lots around the stadium.',
-      'UTEP lists free lots too, including the Schuster Garage on the south side for overflow and lot SB10 on the north side for accessible parking, with a free shuttle from SB10 to near the north entrance. Lot names change by game, so check UTEP\u2019s game-day guide.',
+      'For UTEP games, UTEP lists free lots too, including the Schuster Garage on the south side for overflow and lot SB10 on the north side for accessible parking, with a free shuttle from SB10 to near the north entrance. Lot names change by game, so check UTEP\u2019s game-day guide.',
     ],
     tickets: [...UTEP_TICKETS, 'The Sun Bowl game itself is run by the Sun Bowl Association, which sells through Ticketmaster from sunbowl.org.'],
     access: ['Free accessible parking is in SB10, with the shuttle. Accessible seating is spread around the bowl.'],
