@@ -119,6 +119,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <head>
+        {/* Impact's site check reads this exact tag (name + value), as Impact gave it. */}
+        {SITE.tracking.impactSiteVerification && (
+          <meta name="impact-site-verification" {...({ value: SITE.tracking.impactSiteVerification } as Record<string, string>)} />
+        )}
         {/* The site's font ships with the site (app/fonts.css), so builds never download it. */}
         <link rel="preload" href="/fonts/plus-jakarta-sans-latin-v1.woff2" as="font" type="font/woff2" crossOrigin="" />
         {/* Consent defaults first, so Analytics and AdSense both start with the right choice. */}
