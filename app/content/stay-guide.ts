@@ -244,6 +244,8 @@ export const STAY_FOR_GUIDE: Record<string, { href: string; line: string }> = {
   'getting-around-el-paso': { href: '/stay#airport', line: 'Flying in late or out early? Several airport hotels run a free shuttle.' },
   'el-paso-with-kids': { href: '/stay#rentals', line: 'Suites with pools and whole houses with yards, sorted by how many they sleep.' },
   'weather-and-when-to-visit': { href: '/stay', line: 'Which part of town suits your trip, and the hotels and houses we would book there.' },
+  'el-paso-airport-guide': { href: '/stay#airport', line: 'Early flight? The airport-area hotels are minutes from the terminal, and several run a free shuttle.' },
+  'hidden-gems-el-paso': { href: '/stay#downtown', line: 'Half of these stops are downtown or a short drive from it, so a downtown hotel puts you closest.' },
   'new-to-el-paso': { href: '/stay#airport', line: 'Still house hunting? The airport and Fort Bliss hotels have kitchens for longer stays.' },
 };
 

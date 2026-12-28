@@ -10,6 +10,7 @@ import ReadAlongSignup from './ReadAlongSignup';
 import Breadcrumbs from './Breadcrumbs';
 import ShareBar from './ShareBar';
 import AdSlot from './AdSlot';
+import SponsorSlot from './SponsorSlot';
 import PrintButton from './PrintButton';
 import type { Guide } from '../content/guides';
 import { SITE } from '../content/site';
@@ -26,7 +27,7 @@ const EAT_FOR_GUIDE: Record<string, { href: string; line: string }> = {
 };
 
 /** Guides where a rental car is the next thing a reader needs. Keyed by the English slug. */
-const CAR_GUIDES = ['first-48-hours-in-el-paso', 'getting-around-el-paso', 'mountain-day', 'day-trips-from-el-paso'];
+const CAR_GUIDES = ['first-48-hours-in-el-paso', 'getting-around-el-paso', 'el-paso-airport-guide', 'mountain-day', 'day-trips-from-el-paso'];
 
 /** Guides that get the general Viator tours card, for readers who would rather not drive. */
 const TOUR_BOX_GUIDES: Record<string, { title: string; body: string }> = {
@@ -210,6 +211,7 @@ export default function GuideArticle({
       )}
 
       {guide.stops.length > 0 && <AdSlot place="guide" className="mt-12" />}
+      {english && <SponsorSlot page="guides" className="mt-12 max-w-prose" />}
 
       {guide.swaps && guide.swaps.length > 0 && (
         <section className="mt-12 max-w-prose rounded-card border-l-4 border-sage bg-white p-6">

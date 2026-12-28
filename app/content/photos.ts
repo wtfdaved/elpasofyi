@@ -445,6 +445,11 @@ export const PHOTOS: Record<string, Photo> = {
 
 Object.assign(PHOTOS, POST_PHOTOS);
 
+// Guides added Dec 28, 2026 that lead with a photo already on the site.
+PHOTOS['guides/hidden-gems-el-paso'] = PHOTOS['do/plaza-theatre'];
+PHOTOS['guides/dog-friendly-el-paso'] = PHOTOS['do/chamizal-national-memorial'];
+PHOTOS['guides/el-paso-airport-guide'] = PHOTOS['do/scenic-drive-overlook'];
+
 export function getPhoto(key: string): Photo | undefined {
   return PHOTOS[key];
 }

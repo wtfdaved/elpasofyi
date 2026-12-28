@@ -26,7 +26,11 @@ export default function NeighborhoodsPage() {
         eyebrow="Neighborhoods"
         title="How El Paso breaks down"
         dek="Twenty-five miles of city along the base of a mountain range, with a second country across the river and a third state fifteen minutes west. Here is what is where, and why it matters."
-      />
+      >
+        <Link href="/neighborhoods/match" className="btn-primary">
+          Not sure? Find your match in 3 questions
+        </Link>
+      </PageHero>
 
       <div className="container-custom py-14">
         <div className="grid gap-6 md:grid-cols-2">
