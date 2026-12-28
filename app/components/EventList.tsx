@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { CalendarDays, ChevronDown, Clock, ExternalLink, MapPin, Ticket } from 'lucide-react';
 import type { PostEvent } from '../content/news';
 import { inline } from './Prose';
+import StayNearLink from './StayNearLink';
+import { hotelsNearPlace } from '../lib/event-stays';
 
 const RUNS = 'all-week';
 
@@ -95,6 +97,10 @@ function EventCard({ e }: { e: PostEvent }) {
           {e.link.label} <ExternalLink className="h-3.5 w-3.5" aria-hidden />
         </a>
       )}
+      {(() => {
+        const href = hotelsNearPlace(e.placeHref, 'event_post_card');
+        return href ? <StayNearLink href={href} label="Hotels nearby" className="mt-3 self-start" /> : null;
+      })()}
     </li>
   );
 }

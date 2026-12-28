@@ -88,6 +88,13 @@ export function stay22NearUrl(lat: number, lng: number, campaign: string): strin
   return `https://www.stay22.com/allez/booking?${q.toString()}`;
 }
 
+/** Hotels around a street address on Booking.com, through our Stay22 ID (same search as stay22CityUrl, for one address). */
+export function stay22AddressUrl(address: string, campaign: string): string | undefined {
+  if (!SITE.stay22.aid) return undefined;
+  const q = new URLSearchParams({ aid: SITE.stay22.aid, address, campaign });
+  return `https://www.stay22.com/allez/booking?${q.toString()}`;
+}
+
 /** Driving directions to a place in Google Maps, on any device. */
 export function directionsUrl(name: string, address?: string, city = 'El Paso', state = 'TX'): string {
   const dest = [name, address, `${city}, ${state}`].filter(Boolean).join(', ');

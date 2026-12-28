@@ -1,6 +1,8 @@
 import { CalendarDays, ExternalLink } from 'lucide-react';
 import { formatEventDate, upcomingEvents, type UpcomingEvent } from '../content/events';
 import AddToCalendar from './AddToCalendar';
+import StayNearLink from './StayNearLink';
+import { HOTEL_LINK_NOTE, hotelsNearEvent } from '../lib/event-stays';
 
 export function countdown(daysAway: number, happeningNow: boolean): string {
   if (happeningNow) return 'Happening now';
@@ -79,8 +81,15 @@ export default function HappeningNext({
             </a>
           )}
           <AddToCalendar event={event} dark={dark} />
+          {(() => {
+            const stay = hotelsNearEvent(event.slug);
+            return stay ? <StayNearLink href={stay.href} dark={dark} className="mt-3" /> : null;
+          })()}
         </li>
       ))}
+      {upcoming.some(({ event }) => hotelsNearEvent(event.slug)) && (
+        <li className={`list-none text-xs sm:col-span-full ${dark ? 'text-white/60' : 'text-ink-faint'}`}>{HOTEL_LINK_NOTE}</li>
+      )}
     </ul>
   );
 }
