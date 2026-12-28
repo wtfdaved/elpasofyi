@@ -257,6 +257,7 @@ export const STAY_FOR_NEIGHBORHOOD: Record<string, string> = {
   'kern-place': '/stay#utep',
   'west-side-upper-valley': '/stay#west-side',
   'five-points-manhattan-heights': '/stay#airport',
+  northeast: '/stay#airport',
   'east-side': '/stay#east-side',
   'lower-valley-mission-valley': '/stay#east-side',
   'across-the-line': '/stay#sunland-park',
