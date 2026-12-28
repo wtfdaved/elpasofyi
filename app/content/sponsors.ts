@@ -1,5 +1,6 @@
 /**
- * Paid sponsor cards on /eat and /do (the $49-a-month featured spot, see /featured).
+ * Paid sponsor cards on /eat, /do, every guide page and every Best of El Paso list
+ * (the $49-a-month featured spot, see /featured). One sponsor per section at a time.
  *
  * A card shows only while today, in El Paso time (America/Denver), falls inside
  * an entry's paid range, start and end dates included. When no entry is live,
@@ -10,7 +11,7 @@
  *
  * Safety checks. A card shows only when its entry passes every check below;
  * otherwise the page keeps the house card (run `npm test` to see what failed):
- *   - name and blurb are not blank, and page is 'eat' or 'do'
+ *   - name and blurb are not blank, and page is 'eat', 'do', 'guides' or 'best'
  *   - href is a working https link to a real web address
  *   - start and end are real dates, start is the 1st of a month and end is the
  *     last day of a month (the spot is sold by the full calendar month)
@@ -30,7 +31,8 @@
  *   },
  */
 
-export type SponsorPage = 'eat' | 'do';
+/** eat: /eat. do: /do. guides: every English guide page. best: every /best list. */
+export type SponsorPage = 'eat' | 'do' | 'guides' | 'best';
 
 export interface Sponsor {
   /** Business name, as it should appear on the card. */
@@ -51,7 +53,7 @@ export interface Sponsor {
 
 export const SPONSORS: Sponsor[] = [];
 
-const PAGES: readonly SponsorPage[] = ['eat', 'do'];
+const PAGES: readonly SponsorPage[] = ['eat', 'do', 'guides', 'best'];
 
 /** Today's date in El Paso, as YYYY-MM-DD. */
 export function elPasoToday(now: Date = new Date()): string {
@@ -97,7 +99,7 @@ export function sponsorProblems(s: Sponsor): string[] {
   const problems: string[] = [];
   if (blank(s.name)) problems.push('name is blank');
   if (blank(s.blurb)) problems.push('blurb is blank');
-  if (!PAGES.includes(s.page)) problems.push(`page must be 'eat' or 'do'`);
+  if (!PAGES.includes(s.page)) problems.push(`page must be 'eat', 'do', 'guides' or 'best'`);
   if (!isGoodLink(s.href)) problems.push('href is not a working https link');
   if (s.linkLabel !== undefined && blank(s.linkLabel)) problems.push('linkLabel is blank');
   const startOk = isRealDate(s.start);

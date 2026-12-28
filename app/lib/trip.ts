@@ -51,5 +51,32 @@ export function useTrip() {
 
   const clear = useCallback(() => write([]), []);
 
-  return { ids, ready, has: (id: string) => ids.includes(id), toggle, clear };
+  /** Adds every id not already saved, keeping the saved order first. */
+  const addAll = useCallback((more: string[]) => {
+    const cur = read();
+    write([...cur, ...more.filter((id) => !cur.includes(id))]);
+  }, []);
+
+  return { ids, ready, has: (id: string) => ids.includes(id), toggle, clear, addAll };
+}
+
+/** The longest list a share link carries, so a link stays short enough to text. */
+export const SHARE_MAX = 40;
+
+/** A share link for a list of saved ids: /trip?list=do/la-nube,eat/l-and-j-cafe */
+export function shareUrl(base: string, ids: string[]): string {
+  return `${base}/trip?list=${ids.slice(0, SHARE_MAX).map(encodeURIComponent).join(',')}`;
+}
+
+/** The ids in a share link's ?list= value, keeping only ones that look like listing ids. */
+export function parseShared(search: string, known: (id: string) => boolean): string[] {
+  const raw = new URLSearchParams(search).get('list');
+  if (!raw) return [];
+  const out: string[] = [];
+  for (const part of raw.split(',')) {
+    const id = part.trim();
+    if (/^(do|eat)\/[a-z0-9-]+$/.test(id) && known(id) && !out.includes(id)) out.push(id);
+    if (out.length >= SHARE_MAX) break;
+  }
+  return out;
 }

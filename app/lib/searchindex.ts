@@ -7,6 +7,8 @@ import { NEIGHBORHOODS } from '../content/neighborhoods';
 import { STAYS } from '../content/stays';
 import { ANNUAL_EVENTS, formatEventDate, type ConfirmedDate } from '../content/events';
 import { NAV } from '../content/site';
+import { VENUES } from '../content/venues';
+import { TEAMS } from '../content/sports';
 import { normalize } from './searchtext';
 
 export type SearchItem = {
@@ -56,7 +58,14 @@ export function buildSearchIndex(): SearchItem[] {
     { type: 'Page', title: 'Submit an event or place', href: '/submit', line: 'Tell us what we are missing', text: words('submit event add listing suggest place correction') },
     { type: 'Page', title: 'Contact', href: '/contact', line: 'How to reach the editors', text: words('contact email editors correction tip reach us') },
     { type: 'Page', title: 'Get featured', href: '/featured', line: 'A labeled sponsor card for your business', text: words('featured sponsor advertise business listing') },
+    { type: 'Page', title: 'The Weekend Drop', href: '/newsletter', line: 'A free weekly email of things to do', text: words('newsletter weekend drop email subscribe sign up weekly') },
+    { type: 'Page', title: 'El Paso quiz', href: '/quiz', line: 'How El Paso are you?', text: words('quiz trivia game test how el paso are you') },
+    { type: 'Page', title: 'Find your neighborhood', href: '/neighborhoods/match', line: 'Three questions, one part of town', text: words('neighborhood quiz match where to stay which part of town area') },
   );
+  for (const v of VENUES)
+    items.push({ type: 'Page', title: v.name, href: `/venues/${v.slug}`, line: 'Bag rules, parking and tickets', text: words(v.name, v.short, v.kind, v.area, 'venue bag policy clear bag parking tickets box office', v.address) });
+  for (const t of TEAMS)
+    items.push({ type: 'Page', title: t.name, href: `/sports#${t.id}`, line: `${t.sport} · ${t.venueName}`, text: words(t.name, t.sport, t.level, 'schedule tickets home games season') });
   for (const p of PLACES)
     items.push({ type: 'Eat & Drink', title: p.name, href: `/eat/${p.slug}`, line: `${p.kind} · ${p.area} · ${p.price}`, text: words(p.name, p.kind, p.area, p.tags, p.blurb) });
   for (const t of THINGS)
