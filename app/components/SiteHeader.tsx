@@ -11,6 +11,7 @@ import {
   ChevronRight,
   CloudSun,
   MapPinned,
+  Medal,
   Menu,
   MountainSnow,
   Newspaper,
@@ -18,6 +19,7 @@ import {
   Search,
   Sparkles,
   Sun,
+  Ticket,
   Trophy,
   Utensils,
   X,
@@ -28,7 +30,7 @@ import TripLink from './TripLink';
 import WeatherChip from './WeatherChip';
 import { LogoMark, Wordmark } from './Logo';
 
-const ICONS: Record<string, LucideIcon> = {
+export const ICONS: Record<string, LucideIcon> = {
   '/plan': Route,
   '/eat': Utensils,
   '/do': MountainSnow,
@@ -42,7 +44,12 @@ const ICONS: Record<string, LucideIcon> = {
   '/neighborhoods': Building2,
   '/map': MapPinned,
   '/weather': CloudSun,
+  '/sports': Medal,
+  '/venues': Ticket,
 };
+
+/** Every menu row needs an icon; a NAV entry added without one falls back to this instead of crashing the menu. */
+const iconFor = (href: string): LucideIcon => ICONS[href] ?? ChevronRight;
 
 /** The four sections most visitors come for get big tiles; Plan a Trip gets the wide card above them. */
 const LEAD = '/plan';
@@ -113,7 +120,7 @@ export default function SiteHeader() {
   const current = (href: string) => (isActive(href) ? ('page' as const) : undefined);
 
   const lead = byHref(LEAD);
-  const LeadIcon = ICONS[LEAD];
+  const LeadIcon = iconFor(LEAD);
   const rest = NAV.filter((item) => item.href !== LEAD && !TILES.includes(item.href));
 
   return (
@@ -206,7 +213,7 @@ export default function SiteHeader() {
               <ul className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
                 {TILES.map((href) => {
                   const item = byHref(href);
-                  const Icon = ICONS[href];
+                  const Icon = iconFor(href);
                   const active = isActive(href);
                   return (
                     <li key={href}>
@@ -243,7 +250,7 @@ export default function SiteHeader() {
                 <p className="mb-1.5 px-1 text-[11px] font-bold uppercase tracking-[0.12em] text-ink-faint">More to explore</p>
                 <ul className="grid grid-cols-2 gap-x-2 gap-y-1 sm:grid-cols-4 sm:gap-x-3">
                   {rest.map((item) => {
-                    const Icon = ICONS[item.href];
+                    const Icon = iconFor(item.href);
                     const active = isActive(item.href);
                     return (
                       <li key={item.href}>
