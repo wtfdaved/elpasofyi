@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import { Plus_Jakarta_Sans } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
 import Script from 'next/script';
+import './fonts.css';
 import './globals.css';
 import SiteHeader from './components/SiteHeader';
 import SiteFooter from './components/SiteFooter';
@@ -9,12 +9,6 @@ import CookieChoices from './components/CookieChoices';
 import { CONSENT_KEY, EUROPE_TZ } from './lib/consent';
 import { SITE } from './content/site';
 
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
-  variable: '--font-jakarta',
-  display: 'swap',
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -123,8 +117,10 @@ const organizationSchema = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={jakarta.variable}>
+    <html lang="en">
       <head>
+        {/* The site's font ships with the site (app/fonts.css), so builds never download it. */}
+        <link rel="preload" href="/fonts/plus-jakarta-sans-latin-v1.woff2" as="font" type="font/woff2" crossOrigin="" />
         {/* Consent defaults first, so Analytics and AdSense both start with the right choice. */}
         <script dangerouslySetInnerHTML={{ __html: CONSENT_HEAD }} />
         {/* defer, not async: React would hoist an async tag above the consent defaults,

@@ -176,7 +176,7 @@ export const VISITS: Record<string, Visit> = {
   'white-sands-national-park': {
     open: ALL, slot: 'allday', hours: 8, kids: true, indoor: false,
     source: 'https://www.nps.gov/whsa/planyourvisit/hours.htm',
-    note: 'Missile tests next door can close the park road for up to three hours. The park asks visitors to check its closure page the day before.',
+    note: 'Missile tests next door can close the park road for up to three hours. The park asks visitors to check its closure page the day before. Drive or arrange your own ride: no public transportation serves the park, rideshares generally won\u2019t pick you up there, and there is no electric car charging, so arrive fully charged.',
     // Open daily except Thanksgiving and Christmas Day, per nps.gov.
     closed: [XMAS],
   },

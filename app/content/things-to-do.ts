@@ -443,7 +443,9 @@ export const THINGS: Thing[] = [
     planning: [
       'The park sits inside a missile range and closes for tests — check the closure schedule the morning you go.',
       'Full Moon Nights and ranger sunset strolls are worth timing a trip around.',
+      'Plan your own ride there and back. The Park Service says no public transportation serves the park, and rideshares generally will not pick you up there. There is no electric car charging in the park, so arrive fully charged.',
     ],
+    website: 'https://www.nps.gov/whsa/',
     cost: 'National park entry fee',
     tags: ['day trip', 'new mexico', 'sunset', 'family'],
     canon: true,

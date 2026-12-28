@@ -437,6 +437,7 @@ export const GUIDES: Guide[] = [
       '- **Missile tests:** the park sits next to White Sands Missile Range and closes for periods during missile tests. Check the park closure page the morning you go.',
       '- **Sledding:** bring your own sled, or buy one from White Sands Trading Company, the park\u2019s concessioner.',
       '- **Bring:** everything you need for the day, and take out everything you bring in.',
+      '- **Plan your ride there and back:** the Park Service says no public transportation serves the park, and rideshare services will drop you off but generally will not pick you up there, so drive or arrange your own ride. The park has no electric car charging, so charge fully before you go; Las Cruces has more chargers than Alamogordo. See the [park\u2019s directions page](https://www.nps.gov/whsa/planyourvisit/directions.htm).',
       '- **When to go:** the park gets about 330 sunny days a year. Daytime temperatures average 97\u00b0F in summer and 60\u00b0F in winter, and most of the rain falls from early July to mid-October.',
       '## Carlsbad Caverns National Park',
       '**Getting there:** the park is 145 miles northeast of El Paso; the Park Service lists the drive at 151 miles. Follow U.S. 62/180 and turn north at White\u2019s City onto the park road. It is the longest drive here, so leave early.',
