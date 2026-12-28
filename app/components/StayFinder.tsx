@@ -57,7 +57,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   return (
     <fieldset className="mt-5 min-w-0 first:mt-0">
       <legend className="text-sm font-extrabold text-ink">{label}</legend>
-      <div className="-mx-5 mt-2 flex snap-x scroll-px-5 gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+      <div className="no-scrollbar -mx-5 mt-2 flex snap-x scroll-px-5 gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
         {children}
       </div>
     </fieldset>
@@ -292,7 +292,7 @@ export default function StayFinder({
 
         <div className="min-w-0">
           <StayAreaMap areas={counted} landmarks={landmarks} selected={area} onSelect={pickArea} />
-          <div className="-mx-5 mt-3 flex snap-x scroll-px-5 gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Parts of town">
+          <div className="no-scrollbar -mx-5 mt-3 flex snap-x scroll-px-5 gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Parts of town">
             <Pill on={area === 'all'} onClick={() => pickArea('all')}>
               All of El Paso · {fits.length}
             </Pill>
