@@ -241,7 +241,7 @@ export const GUIDES: Guide[] = [
     length: 'Explainer',
     bestFor: 'Visitors without a car, new residents, anyone flying in',
     season: 'Year-round',
-    checked: '2026-12-18',
+    checked: '2026-12-27',
     tags: ['transit', 'airport', 'border', 'practical'],
     intro: [
       'El Paso stretches about 25 miles along the Franklin Mountains, and most of our guides assume a car. But downtown, UTEP, the airport and the main corridors are all on transit, and the bridge to Ju\u00e1rez is a walk from downtown.',
@@ -250,11 +250,11 @@ export const GUIDES: Guide[] = [
     stops: [],
     body: [
       '## From the airport',
-      '- **Sun Metro Route 33** runs daily between El Paso International Airport and the Five Points Transit Center, with stops including Loretto Academy and Bassett Place. It does not run on city holidays.',
-      '- **The Montana Brio** rapid-transit line has a station at the airport.',
+      '- **Sun Metro Route 50 and the Montana Brio** are the two lines Sun Metro\u2019s own route list puts under Airport Routes. Route 50 runs daily along Montana Avenue to the Five Points Transit Center, and the Montana Brio rapid-transit line has a station at the airport. Check [Sun Metro\u2019s routes and schedules](https://sunmetro.net/routes/routes) for current times before you ride.',
+      '- **Route 33:** the airport\u2019s own transportation page still lists it, but Sun Metro\u2019s Route 33 page shows it running between Five Points and El Paso Community College\u2019s Valle Verde campus, with no airport stop listed. Go by Sun Metro.',
       '- **Taxis** are licensed by the city and wait outside baggage claim around the clock.',
       '## Brio: the fast buses',
-      'Brio is Sun Metro\u2019s rapid-transit network. It runs on four corridors named for the streets they follow: **Mesa**, the first line, opened in 2014; **Dyer**, toward the Northeast, and **Alameda**, toward Mission Valley, both opened in 2018; and **Montana**, toward the East Side by way of the airport, opened in 2022.',
+      'Brio is Sun Metro\u2019s rapid-transit network. It runs on four corridors named for the streets they follow: **Mesa**, the first line, opened in 2014; **Dyer**, toward the Northeast, and **Alameda**, toward Mission Valley, both opened in 2018; and **Montana**, toward the East Side by way of the airport, opened in 2022 and added its airport station in 2023.',
       '## The streetcar',
       'The El Paso Streetcar runs a 4.8-mile route in two loops through uptown and downtown. It connects UTEP, the ballpark, hospitals, government buildings, historic neighborhoods and the international bridge, and you can transfer to Sun Metro buses and Brio. Check [Sun Metro\u2019s streetcar page](https://sunmetro.net/streetcar/streetcar-route) for the current schedule and fares.',
       '## Walking to Ju\u00e1rez',
@@ -268,6 +268,9 @@ export const GUIDES: Guide[] = [
       'I-10 runs the length of the city. [Transmountain Road](/do/transmountain-road) crosses the Franklin Mountains between the West Side and the Northeast, and it is worth driving once just for the view.',
     ],
     sources: [
+      { label: 'Sun Metro \u2014 Routes and schedules (Airport Routes: 50 and Montana Brio)', url: 'https://sunmetro.net/routes/routes' },
+      { label: 'Sun Metro \u2014 Route 50, Montana', url: 'https://transit.sunmetro.net/route50.html' },
+      { label: 'Sun Metro \u2014 Route 33, Trowbridge', url: 'https://transit.sunmetro.net/route33.html' },
       { label: 'El Paso International Airport \u2014 Buses and taxis', url: 'https://www.elpasointernationalairport.com/parking-and-transportation/transportation/buses-and' },
       { label: 'City of El Paso \u2014 Airport Brio station advisory, May 2023', url: 'https://elpasotexas.gov/assets/Press-Releases/2023.05.16-MEDIA-ADVISORY_Sun-Metro-Hosting-Ribbon-Cutting-Ceremony-for-New-AIrport-Brio-Station.pdf' },
       { label: 'Wikipedia \u2014 Sun Metro Brio', url: 'https://en.wikipedia.org/wiki/Sun_Metro_Brio' },

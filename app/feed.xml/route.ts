@@ -1,5 +1,7 @@
 import { NEWS } from '../content/news';
 import { SITE } from '../content/site';
+import { NEWS_PUBLISHED_AT } from '../content/news-times';
+import { feedLastUpdated, postPublished } from '../lib/feed-dates';
 
 /** RSS 2.0 for The Dispatch, newest 30 posts, so readers and apps can follow along. */
 export const revalidate = 3600;
@@ -7,9 +9,8 @@ export const revalidate = 3600;
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 
-const rfc822 = (iso: string) => new Date(`${iso}T12:00:00-07:00`).toUTCString();
-
 export function GET() {
+  const now = new Date();
   const items = NEWS.slice(0, 30)
     .map((p) => {
       const url = `${SITE.url}/news/${p.slug}`;
@@ -18,7 +19,7 @@ export function GET() {
         `      <title>${esc(p.title)}</title>`,
         `      <link>${url}</link>`,
         `      <guid isPermaLink="true">${url}</guid>`,
-        `      <pubDate>${rfc822(p.date)}</pubDate>`,
+        `      <pubDate>${postPublished(p, NEWS_PUBLISHED_AT, now).toUTCString()}</pubDate>`,
         `      <category>${esc(p.category)}</category>`,
         `      <description>${esc(p.dek)}</description>`,
         '    </item>',
@@ -34,7 +35,7 @@ export function GET() {
     <atom:link href="${SITE.url}/feed.xml" rel="self" type="application/rss+xml" />
     <description>${esc('What is going on in El Paso, Texas: weekly event picks, food news and explainers.')}</description>
     <language>en-us</language>
-    <lastBuildDate>${rfc822(NEWS[0].updated ?? NEWS[0].date)}</lastBuildDate>
+    <lastBuildDate>${feedLastUpdated(NEWS, NEWS_PUBLISHED_AT, now).toUTCString()}</lastBuildDate>
 ${items}
   </channel>
 </rss>

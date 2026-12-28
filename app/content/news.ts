@@ -150,6 +150,7 @@ const POSTS: NewsPost[] = [
     title: 'Texas Parks and Wildlife will weigh handing off the old Wyler tramway',
     dek: 'On January 28 the state parks commission considers transferring the original tramway on Ranger Peak, closed since 2018. Crown Castle, which keeps communications equipment up there, says it is willing to take it. Comments are open until January 27.',
     date: '2026-12-26',
+    updated: '2026-12-27',
     category: 'Outdoors',
     readMinutes: 2,
     tags: ['wyler tramway', 'franklin mountains', 'state parks'],
@@ -158,7 +159,7 @@ const POSTS: NewsPost[] = [
     ],
     body: [
       'The old Wyler Aerial Tramway may soon stop being the state\u2019s problem. Texas Parks and Wildlife staff are asking the parks commission, at its meeting on Thursday, January 28, 2027, to let the department give up about 2 acres at Franklin Mountains State Park and grant two easements, an aerial one over about 3 acres plus access and parking, so that another owner can take over the original tramway.',
-      'The draft resolution names Crown Castle, the company that already leases the tramway for communications equipment on Ranger Peak, and says it has offered to buy the tramway and maintain it for its own use. Nothing is approved yet: it is item 12 on the commission\u2019s agenda.',
+      'The draft resolution names Crown Castle, the company that already leases the tramway for communications equipment on Ranger Peak, and says it has expressed a willingness to acquire the tramway and maintain it for its own use. The proposal gives no price or other terms. Nothing is approved yet: it is item 12 on the commission\u2019s agenda.',
       '## Why the state wants out',
       'The tramway was built in 1959, Texas Parks and Wildlife has run it since 2001, and it has been closed to the public since 2018 after an engineering study raised safety concerns. The department now calls the original hardware obsolete and beyond repair, and says owning it is a liability.',
       'This is not the end of riding up Ranger Peak. Texas Parks and Wildlife is building a new tramway to replace the old one, and hasn\u2019t given an opening date. Our [tramway explainer](/news/wyler-tramway-rebuild) has the background on that project.',

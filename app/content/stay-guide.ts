@@ -111,9 +111,9 @@ export const STAY_AREAS: StayArea[] = [
     name: 'Airport',
     heading: 'Near the El Paso airport: best for early flights and Fort Bliss',
     bestFor: 'Early flights, Fort Bliss, long stays',
-    around: 'Hotel shuttles, Brio and Route 33',
+    around: 'Hotel shuttles, Brio and Route 50',
     intro:
-      'El Paso International Airport sits in the middle of the city, between downtown and Fort Bliss, so the hotels around it are a good base for a short trip, a move to the post or a stay of a week or more. Several of them run a free airport shuttle, and the Montana Brio line and Sun Metro Route 33 both stop at the airport.',
+      'El Paso International Airport sits in the middle of the city, between downtown and Fort Bliss, so the hotels around it are a good base for a short trip, a move to the post or a stay of a week or more. Several of them run a free airport shuttle, and the Montana Brio line and Sun Metro Route 50 both stop at the airport.',
     goodFor: [
       'A flight before sunrise or a late arrival',
       'A Fort Bliss move or visit, with kitchens and laundry for longer stays',
@@ -215,7 +215,7 @@ export function stayFaqs(minutes: number): StayFaq[] {
     },
     {
       q: 'Do I need a car in El Paso?',
-      a: 'Not if you stay downtown or near UTEP and keep to the middle of the city: the streetcar links the two, and the Brio buses and Route 33 reach the airport. For the Franklin Mountains, the Mission Trail or a day trip to White Sands you will want one. See [Getting around El Paso](/guides/getting-around-el-paso).',
+      a: 'Not if you stay downtown or near UTEP and keep to the middle of the city: the streetcar links the two, and the Montana Brio and Route 50 reach the airport. For the Franklin Mountains, the Mission Trail or a day trip to White Sands you will want one. See [Getting around El Paso](/guides/getting-around-el-paso).',
     },
     {
       q: 'Which El Paso hotels allow pets?',
