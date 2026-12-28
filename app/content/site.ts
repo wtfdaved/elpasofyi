@@ -32,8 +32,6 @@ export const SITE = {
     gtmId: '',
     gaMeasurementId: 'G-38Y1BJER5R',
     googleSiteVerification: 'wCigvL6X9K2tXwysHGCK5V7EeChAH-DMhCGmuPNzEEQ',
-    /** Impact (Ticketmaster affiliate program) site verification, from David, Dec 28, 2026. */
-    impactSiteVerification: '68474ea8-72f7-4060-94e2-1b5e8015fd0e',
   },
   /**
    * Google AdSense, the same publisher account as webdesks.app. client loads the
