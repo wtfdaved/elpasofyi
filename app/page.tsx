@@ -21,7 +21,7 @@ import { upcomingEvents } from './content/events';
 import { postPhotoKey } from './lib/newsphoto';
 import { getPhoto, photoAt } from './content/photos';
 import { SITE } from './content/site';
-import { allMapPins } from './lib/mappins';
+import { allMapPins, mapCounts } from './lib/mappins';
 
 // Regenerate hourly so the "coming up" list does not go stale.
 export const revalidate = 3600;
@@ -33,7 +33,7 @@ const TILES: { label: string; href: string; photo: string; line: string }[] = [
   { label: 'Day Trips', href: '/guides/day-trips-from-el-paso', photo: 'do/white-sands-national-park', line: 'White Sands, Mesilla, Guadalupe' },
   { label: 'Where to Stay', href: '/stay', photo: 'stay/hotel-paso-del-norte', line: 'Downtown hotels worth booking' },
   { label: 'Neighborhoods', href: '/neighborhoods', photo: 'neighborhoods/kern-place', line: 'Block by block' },
-  { label: 'The Map', href: '/map', photo: 'do/transmountain-road', line: 'Every listing, pinned' },
+  { label: 'The Map', href: '/map', photo: 'do/transmountain-road', line: 'Mapped places, plus directions' },
   { label: 'Border Wait Times', href: '/border-wait-times', photo: 'guides/crossing-into-juarez', line: 'Live, from CBP' },
   { label: 'All Guides', href: '/guides', photo: 'guides/getting-around-el-paso', line: '' },
 ];
@@ -86,7 +86,9 @@ export default function HomePage() {
           ? `${THINGS.length} things, from hikes to museums`
           : t.href === '/guides'
             ? `${GUIDES.length} itineraries and how-tos`
-            : t.line,
+            : t.href === '/map'
+              ? `${mapCounts().mapped} places mapped, plus directions`
+              : t.line,
   }));
   const photoKeys = [
     HERO,

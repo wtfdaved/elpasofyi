@@ -91,7 +91,7 @@ export const NAV: { label: string; href: string; blurb: string }[] = [
   { label: 'News', href: '/news', blurb: 'Dispatches on what is going on' },
   { label: 'Guides', href: '/guides', blurb: 'Itineraries, plus basics for new arrivals' },
   { label: 'Neighborhoods', href: '/neighborhoods', blurb: 'Block by block' },
-  { label: 'Map', href: '/map', blurb: 'Every listing with an address, pinned' },
+  { label: 'Map', href: '/map', blurb: 'Mapped places, plus directions to the rest' },
   { label: 'Weather', href: '/weather', blurb: 'This week, and the best time to visit' },
 ];
 
