@@ -20,9 +20,27 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* No page may be wider than the screen. A fieldset grows to fit its widest
+   child by default (min-width: min-content), so a row of chips that should
+   swipe inside its card pushed /eat and /stay sideways on phones. */
+fieldset {
+  min-width: 0;
+}
+
 body {
   @apply bg-sand text-ink font-sans antialiased;
   overflow-x: hidden;
+}
+
+/* Safety net for iPhone, where overflow-x: hidden on body alone still lets a
+   finger drag the whole page sideways. clip cuts off anything past the right
+   edge without making a scroll box, so the sticky header and bars still stick.
+   Browsers that don't know clip keep the hidden rule above. */
+@supports (overflow-x: clip) {
+  html,
+  body {
+    overflow-x: clip;
+  }
 }
 
 h1, h2, h3, h4 {
