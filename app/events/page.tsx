@@ -11,6 +11,8 @@ import { NEWS_SOURCES, SITE } from '../content/site';
 import { eventSchemas } from '../lib/eventschema';
 import { NEWS } from '../content/news';
 import { currentEventPosts, elPasoDay } from '../lib/weekend';
+import StayNearLink from '../components/StayNearLink';
+import { HOTEL_LINK_NOTE, hotelsNearEvent } from '../lib/event-stays';
 
 export const metadata: Metadata = {
   title: 'El Paso Events — What\u2019s On and the Annual Calendar',
@@ -106,6 +108,7 @@ export default function EventsPage() {
         <p className="font-bold text-xs uppercase tracking-widest text-ink-faint">
           {ANNUAL_EVENTS.length} recurring events, all year
         </p>
+        <p className="mt-2 text-xs text-ink-faint">{HOTEL_LINK_NOTE}</p>
 
         <div className="mt-8 space-y-14">
           {grouped.map((group) => (
@@ -154,6 +157,10 @@ export default function EventsPage() {
                         <ExternalLink className="h-3.5 w-3.5" />
                       </a>
                     )}
+                    {(() => {
+                      const stay = hotelsNearEvent(event.slug);
+                      return stay ? <StayNearLink href={stay.href} label={`Hotels near ${stay.area}`} className="mt-3" /> : null;
+                    })()}
                   </article>
                 ))}
               </div>

@@ -18,6 +18,7 @@ import PrintButton from '../../components/PrintButton';
 import { NEWS, formatDate, getPost, type NewsPost } from '../../content/news';
 import { GUIDES, type Guide } from '../../content/guides';
 import { SITE } from '../../content/site';
+import { EVENT_POST_STAY_BOX } from '../../lib/event-stays';
 
 export function generateStaticParams() {
   return NEWS.map((p) => ({ slug: p.slug }));
@@ -109,6 +110,8 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
 
   const more = NEWS.filter((p) => p.slug !== post.slug).slice(0, 3);
   const photo = postPhoto(post);
+  // Every Events post gets a hotel box; posts with their own keep theirs.
+  const stayBox = post.stayBox ?? (post.category === 'Events' ? EVENT_POST_STAY_BOX : undefined);
 
   const schema = {
     '@context': 'https://schema.org',
@@ -169,15 +172,15 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
 
         <AdSlot place="news" className="mt-10" />
 
-        {post.stayBox && (
+        {stayBox && (
           <div className="mt-10 max-w-prose">
             <BookingBox
               kind="hotels"
               campaign={`news_${post.slug.replace(/-/g, '_')}`}
-              title={post.stayBox.title}
-              body={post.stayBox.body}
+              title={stayBox.title}
+              body={stayBox.body}
             />
-            {post.stayBox.picks && <PartnerStayPicks ids={post.stayBox.picks} />}
+            {stayBox.picks && <PartnerStayPicks ids={stayBox.picks} />}
             <p className="mt-3 text-sm text-ink-soft">
               Want our picks first?{' '}
               <Link href="/stay" className="font-semibold text-sun underline underline-offset-4">
