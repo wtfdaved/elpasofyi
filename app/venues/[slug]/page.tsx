@@ -6,6 +6,7 @@ import PageHero from '../../components/PageHero';
 import Breadcrumbs from '../../components/Breadcrumbs';
 import ShareBar from '../../components/ShareBar';
 import PrintButton from '../../components/PrintButton';
+import GameDayAlertBox from '../../components/GameDayAlertBox';
 import WeekendDropSignup from '../../components/WeekendDropSignup';
 import { PartnerStayPicks } from '../../components/PartnerStays';
 import { VENUES, VENUES_CHECKED, getVenue } from '../../content/venues';
@@ -83,6 +84,7 @@ export default async function VenuePage({ params }: { params: Promise<{ slug: st
 
         <div className="mt-10 grid gap-12 lg:grid-cols-[1fr_20rem]">
           <div className="min-w-0 max-w-prose">
+            {v.alert && <GameDayAlertBox alert={v.alert} className="mb-8" />}
             <section className="rounded-xl2 border-l-4 border-sun bg-white p-5">
               <h2 className="font-heading text-lg">What people get wrong</h2>
               <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-ink-soft">
@@ -93,6 +95,7 @@ export default async function VenuePage({ params }: { params: Promise<{ slug: st
             </section>
 
             <h2 className="mt-10 text-2xl">At the door</h2>
+            {v.alert && <p className="mt-1 text-sm font-semibold text-sun-deep">{v.alert.usualLabel.replace('The rest of this page is', 'These are')}</p>}
             <dl className="mt-4 space-y-4">
               {v.rules.map((r) => (
                 <div key={r.label}>
@@ -110,6 +113,7 @@ export default async function VenuePage({ params }: { params: Promise<{ slug: st
             </p>
 
             <h2 className="mt-10 text-2xl">Parking</h2>
+            {v.alert && <p className="mt-1 text-sm font-semibold text-sun-deep">{v.alert.usualLabel.replace('The rest of this page is', 'These are')}</p>}
             <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-ink-soft">
               {v.parking.map((p) => (
                 <li key={p}>{p}</li>
@@ -167,7 +171,7 @@ export default async function VenuePage({ params }: { params: Promise<{ slug: st
               <p className="font-bold text-xs uppercase tracking-widest text-ink-faint">Checked {longDate(VENUES_CHECKED)}</p>
               <h2 className="mt-5 font-heading text-lg">Sources</h2>
               <ul className="mt-3 space-y-2">
-                {v.sources.map((s) => (
+                {[...(v.alert?.sources ?? []), ...v.sources].map((s) => (
                   <li key={s.url}>
                     <a href={s.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm text-sun hover:text-sun-deep">
                       {s.label} <ExternalLink className="h-3 w-3" />

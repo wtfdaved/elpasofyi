@@ -104,3 +104,13 @@ test('a shared trip link keeps only real listing ids, once each', () => {
   const many = Array.from({ length: SHARE_MAX + 5 }, (_, i) => `do/x-${i}`);
   assert.equal(parseShared(`?list=${many.join(',')}`, () => true).length, SHARE_MAX);
 });
+
+test('the Sun Bowl alert shows on the stadium page and the Sports card, and links to the game-day guide', async () => {
+  const { SUN_BOWL_2026_ALERT } = await import('../app/content/venues.ts');
+  const { NEWS } = await import('../app/content/news.ts');
+  assert.equal(VENUES.find((v: { slug: string }) => v.slug === 'sun-bowl-stadium')?.alert, SUN_BOWL_2026_ALERT);
+  assert.equal(TEAMS.find((t: { id: string }) => t.id === 'sun-bowl')?.alert, SUN_BOWL_2026_ALERT);
+  const slug = SUN_BOWL_2026_ALERT.href.replace('/news/', '');
+  assert.ok(NEWS.some((p: { slug: string }) => p.slug === slug), 'game-day guide exists');
+  assert.match(SUN_BOWL_2026_ALERT.usualLabel, /regular-season/);
+});

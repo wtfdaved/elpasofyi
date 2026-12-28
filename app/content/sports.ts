@@ -7,6 +7,8 @@
  * own schedule page lists it.
  */
 
+import { SUN_BOWL_2026_ALERT, type GameDayAlert } from './venues';
+
 export const SPORTS_CHECKED = '2026-12-28';
 
 export interface Team {
@@ -25,6 +27,8 @@ export interface Team {
   /** Who sells tickets, in the team's words. */
   ticketsLine: string;
   sources: { label: string; url: string }[];
+  /** A notice for one game whose rules differ from the venue's usual ones. */
+  alert?: GameDayAlert;
 }
 
 export interface HomeDate {
@@ -122,6 +126,7 @@ export const TEAMS: Team[] = [
   {
     id: 'sun-bowl',
     name: 'The Sun Bowl',
+    alert: SUN_BOWL_2026_ALERT,
     sport: 'College football bowl game',
     level: 'The Old El Paso Sun Bowl, the 93rd game in 2026',
     venue: 'sun-bowl-stadium',
