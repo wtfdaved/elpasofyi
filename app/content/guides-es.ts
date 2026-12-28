@@ -158,7 +158,7 @@ export const GUIDES_ES: GuideEs[] = [
   }),
   fromEnglish('getting-around-el-paso', {
     slug: 'como-moverse-en-el-paso',
-    checked: '2026-12-23',
+    checked: '2026-12-27',
     title: 'Cómo moverse en El Paso: aeropuerto, Brio, tranvía, tren y el puente',
     dek: 'Casi todo El Paso está hecho para el carro. Esto es lo que funciona si no traes uno, desde el autobús del aeropuerto hasta cruzar caminando a Juárez.',
     length: 'Explicación',
@@ -171,11 +171,11 @@ export const GUIDES_ES: GuideEs[] = [
     stops: [],
     body: [
       '## Desde el aeropuerto',
-      '- **La Ruta 33 de Sun Metro** corre todos los días entre el Aeropuerto Internacional de El Paso y el Five Points Transit Center, con paradas que incluyen Loretto Academy y Bassett Place. No corre los días festivos de la ciudad.',
-      '- **La línea Montana de Brio**, el sistema de autobuses rápidos, tiene una estación en el aeropuerto.',
+      '- **La Ruta 50 de Sun Metro y la línea Montana de Brio** son las dos que la propia lista de rutas de Sun Metro pone bajo Airport Routes (rutas del aeropuerto). La Ruta 50 corre todos los días por la avenida Montana hasta el Five Points Transit Center, y la línea Montana de Brio, el sistema de autobuses rápidos, tiene una estación en el aeropuerto. Revisa las [rutas y horarios de Sun Metro](https://sunmetro.net/routes/routes) antes de subirte.',
+      '- **La Ruta 33:** la página de transporte del aeropuerto todavía la menciona, pero la página de la Ruta 33 de Sun Metro la muestra entre Five Points y el campus Valle Verde de El Paso Community College, sin parada en el aeropuerto. Guíate por Sun Metro.',
       '- **Los taxis** tienen licencia de la ciudad y esperan afuera del área de equipaje a toda hora.',
       '## Brio: los autobuses rápidos',
-      'Brio es la red de transporte rápido de Sun Metro. Tiene cuatro corredores, con el nombre de la calle que siguen: **Mesa**, la primera línea, abrió en 2014; **Dyer**, hacia el Northeast, y **Alameda**, hacia Mission Valley, abrieron en 2018; y **Montana**, hacia el East Side pasando por el aeropuerto, abrió en 2022.',
+      'Brio es la red de transporte rápido de Sun Metro. Tiene cuatro corredores, con el nombre de la calle que siguen: **Mesa**, la primera línea, abrió en 2014; **Dyer**, hacia el Northeast, y **Alameda**, hacia Mission Valley, abrieron en 2018; y **Montana**, hacia el East Side pasando por el aeropuerto, abrió en 2022 y sumó su estación del aeropuerto en 2023.',
       '## El tranvía',
       'El El Paso Streetcar recorre una ruta de 4.8 millas en dos circuitos por uptown y el downtown. Conecta UTEP, el estadio, hospitales, edificios de gobierno, barrios históricos y el puente internacional, y puedes transbordar a los autobuses de Sun Metro y a Brio. Revisa la [página del tranvía de Sun Metro](https://sunmetro.net/streetcar/streetcar-route) para el horario y las tarifas de hoy.',
       '## Cruzar caminando a Juárez',
