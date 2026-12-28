@@ -12,7 +12,7 @@ const { PARTNER_STAYS } = await import('../app/content/partner-stays.ts');
 const { THINGS } = await import('../app/content/things-to-do.ts');
 const { GUIDES } = await import('../app/content/guides.ts');
 const { PINS } = await import('../app/content/pins.ts');
-const { pickSponsor } = await import('../app/content/sponsors.ts');
+const { pickSponsor, sponsorProblems } = await import('../app/content/sponsors.ts');
 const { parseShared, shareUrl, SHARE_MAX } = await import('../app/lib/trip.ts');
 
 const real = (iso: string) => {
@@ -79,13 +79,19 @@ test('the new guides have sources and a checked date', () => {
   for (const s of gems.stops) if (s.href?.startsWith('/do/')) assert.ok(things.has(s.href), s.href);
 });
 
-test('guide and list sponsor spots show only on their own section', () => {
+test('guide sponsor spots show only on guides, and the Best of lists take none', () => {
   const good = { name: 'Example Co.', blurb: 'A line.', href: 'https://example.com', page: 'guides' as const, start: '2027-01-01', end: '2027-01-31' };
   assert.equal(pickSponsor([good], 'guides', '2027-01-10'), good);
-  assert.equal(pickSponsor([good], 'best', '2027-01-10'), undefined);
   assert.equal(pickSponsor([good], 'eat', '2027-01-10'), undefined);
-  const best = { ...good, page: 'best' as const };
-  assert.equal(pickSponsor([good, best], 'best', '2027-01-10'), best);
+  const best = { ...good, page: 'best' as never };
+  assert.ok(sponsorProblems(best).length > 0, 'a best-list sponsor entry must fail the checks');
+  assert.equal(pickSponsor([best], 'best' as never, '2027-01-10'), undefined);
+});
+
+test('Best of list pages carry no sponsor slot', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const page = await readFile(new URL('../app/best/[slug]/page.tsx', import.meta.url), 'utf8');
+  assert.ok(!page.includes('SponsorSlot'));
 });
 
 test('a shared trip link keeps only real listing ids, once each', () => {
