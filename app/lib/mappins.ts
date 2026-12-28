@@ -20,3 +20,9 @@ export function allMapPins(): MapPin[] {
     }),
   ];
 }
+
+/** How many listings there are in all, how many have a pin, and how many separate spots those pins make. */
+export function mapCounts(pins: Pick<MapPin, 'lat' | 'lng'>[] = allMapPins()) {
+  const spots = new Set(pins.map((p) => `${p.lat.toFixed(5)},${p.lng.toFixed(5)}`)).size;
+  return { listings: PLACES.length + THINGS.length, mapped: pins.length, spots };
+}

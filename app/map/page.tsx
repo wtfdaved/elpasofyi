@@ -5,14 +5,14 @@ import PageHero from '../components/PageHero';
 import MapView, { type MapPin } from '../components/MapView';
 import { PLACES, type Place } from '../content/places';
 import { THINGS, type Thing } from '../content/things-to-do';
-import { PINS, PINS_CHECKED } from '../content/pins';
-import { allMapPins } from '../lib/mappins';
-import { longDate, mapsUrl } from '../lib/links';
+import { PINS } from '../content/pins';
+import { allMapPins, mapCounts } from '../lib/mappins';
+import { mapsUrl } from '../lib/links';
 
 export const metadata: Metadata = {
   title: 'Map of El Paso: Where to Eat, Drink and Go',
   description:
-    'Every El Paso restaurant, bar, coffee shop and attraction on elpaso.fyi with a street address, on one map, plus the chains, day trips and big outdoor places that a single pin cannot show.',
+    'El Paso restaurants, bars, coffee shops and attractions from elpaso.fyi, mapped by street address, plus directions to the chains, day trips and big outdoor places a single pin cannot show.',
   alternates: { canonical: '/map' },
 };
 
@@ -69,6 +69,7 @@ function thingGroup(t: Thing): GroupId {
 
 export default function MapPage() {
   const pins: MapPin[] = allMapPins();
+  const counts = mapCounts(pins);
 
   const off: Record<GroupId, OffMapItem[]> = { chains: [], daytrips: [], outdoors: [], other: [] };
   PLACES.filter((p) => !PINS[`eat/${p.slug}`]).forEach((p) => {
@@ -104,14 +105,16 @@ export default function MapPage() {
       <PageHero
         eyebrow="Map"
         title="El Paso on one map"
-        dek="Restaurants, bars, coffee and the places worth the drive, pinned by street address. Tap a pin for the listing."
+        dek="Restaurants, bars, coffee and things to do, mapped by street address. Tap a pin for the listing. The places a pin can't show are below, with directions."
       />
 
       <div className="container-custom py-14">
         <MapView pins={pins} />
         <p className="mt-4 text-sm text-ink-faint">
-          {pins.length} pins, placed from each listing&apos;s street address with the US Census Geocoder on{' '}
-          {longDate(PINS_CHECKED)}. Pins show the address, not the front door, so check the business before you go.
+          {counts.mapped} of our {counts.listings} listings are on the map
+          {counts.spots < counts.mapped ? `, at ${counts.spots} spots (some share an address)` : ''}. Each pin comes from the
+          listing&apos;s street address through the US Census Geocoder. Pins show the address, not the front door, so check
+          the business before you go.
         </p>
 
         {offCount > 0 && (
