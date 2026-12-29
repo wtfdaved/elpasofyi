@@ -61,3 +61,18 @@ test('the ballot shows the places the vote service lists for this month', () => 
   assert.deepEqual(placesOnBallot(places, undefined), places, 'no list: show every place');
   assert.deepEqual(placesOnBallot(places, ['a', 7, null]).map((p) => p.slug), ['a']);
 });
+
+test('a ballot sent with details shows every saved nominee, even one the page was built without', () => {
+  const places = [
+    { slug: 'a', name: 'A', kind: 'Tacos', area: 'Central' },
+    { slug: 'b', name: 'B', kind: 'Tacos', area: 'East' },
+  ];
+  const sent = [
+    { slug: 'a', name: 'A', kind: 'Tacos', area: 'Central' },
+    { slug: 'z', name: 'Z New', kind: 'Tacos', area: 'West' },
+  ];
+  const shown = placesOnBallot(places, sent);
+  assert.deepEqual(shown.map((p) => p.slug), ['a', 'z'], 'B left this month\'s ballot; Z joined after the page was built');
+  assert.equal(shown[1].name, 'Z New');
+  assert.deepEqual(placesOnBallot(places, [{ slug: 3 }, null, { name: 'no slug' }]), []);
+});

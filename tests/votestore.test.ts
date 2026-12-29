@@ -129,7 +129,8 @@ test('at midnight Jan 31 to Feb 1 (El Paso time) votes move to the February roun
     assert.equal(g.round, '2027-01');
     assert.equal(g.phase, 'open');
     assert.equal(g.voted[cat.slug], a.slug);
-    assert.ok(Array.isArray((g as { nominees?: string[] }).nominees) && (g as { nominees: string[] }).nominees.includes(a.slug), 'GET lists this month\'s ballot');
+    const listed = (g as unknown as { nominees?: { slug: string; name: string }[] }).nominees;
+    assert.ok(Array.isArray(listed) && listed.some((n) => n.slug === a.slug && n.name === a.name), 'GET lists this month\'s ballot, with each place\'s details');
     const janBefore = await fake.redis(['HGETALL', `rc:test:2027:tally:${cat.slug}`]);
 
     // One minute later it is Feb 1, 12:00 AM: a fresh round, so the same browser can vote again.

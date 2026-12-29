@@ -40,9 +40,25 @@ export function roundAfterLoad(
   return { round: { id, label }, changed, notice };
 }
 
-/** The places to show: those the vote service lists for this month, in page order. Without a list, all of them. */
-export function placesOnBallot<T extends { slug: string }>(places: T[], nominees: unknown): T[] {
+/**
+ * The places to show. The vote service sends this month's saved ballot with
+ * each place's details, so a place added after the page was built still shows,
+ * and one not on this month's ballot doesn't. Older answers sent slugs only:
+ * then the page's own places are filtered to those. With no list, the page's places.
+ */
+export function placesOnBallot<T extends { slug: string }>(places: T[], nominees: unknown): (T | { slug: string; name: string; kind: string; area: string })[] {
   if (!Array.isArray(nominees)) return places;
-  const on = new Set(nominees.filter((s): s is string => typeof s === 'string'));
-  return places.filter((p) => on.has(p.slug));
+  if (nominees.some((n) => typeof n === 'string')) {
+    const on = new Set(nominees.filter((s): s is string => typeof s === 'string'));
+    return places.filter((p) => on.has(p.slug));
+  }
+  const fromPage = new Map(places.map((p) => [p.slug, p]));
+  const out: (T | { slug: string; name: string; kind: string; area: string })[] = [];
+  for (const n of nominees) {
+    if (!n || typeof n !== 'object') continue;
+    const o = n as Record<string, unknown>;
+    if (typeof o.slug !== 'string' || typeof o.name !== 'string') continue;
+    out.push(fromPage.get(o.slug) ?? { slug: o.slug, name: o.name, kind: typeof o.kind === 'string' ? o.kind : '', area: typeof o.area === 'string' ? o.area : '' });
+  }
+  return out;
 }
