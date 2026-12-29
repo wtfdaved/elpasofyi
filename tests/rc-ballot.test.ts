@@ -214,3 +214,47 @@ test('a category not on the month\'s saved ballot comes back inactive with no pl
     mock.timers.reset();
   }
 });
+
+test('a running month that loses its saved list is never rebuilt, and its votes are left alone (Rio Feb 15)', { skip }, async () => {
+  const { mock } = await import('node:test');
+  const api = await import('../app/lib/vote-api.ts');
+  const store = await import('../app/lib/votestore.ts');
+  const tacos = RC_LIVE.find((c) => c.slug === 'tacos')!;
+  const [a, b, c] = nominees(tacos);
+  const seed = rb.ballotFromDirectory('2027-10', '2027-10-01');
+  // October opens: the list is saved, then 35 made-up votes come in.
+  assert.ok(await store.saveBallotOnce('2027-10', JSON.stringify(seed), seed.categories.map((x) => x.slug)));
+  let n = 0;
+  for (const [place, count] of [[a.slug, 20], [b.slug, 10], [c.slug, 5]] as const) {
+    for (let i = 0; i < count; i++, n++) {
+      assert.equal(await store.castVote({ round: '2027-10', day: '2027-10-05', category: 'tacos', place, device: `device-oct-${String(n).padStart(4, '0')}`, ip: `203.0.113.${n}`, cap: 50 }), 'ok');
+    }
+  }
+  // Mid-month the saved list goes missing.
+  await fake.redis(['DEL', 'rc:test:2027-10:ballot']);
+  mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-10-15T18:00:00Z') });
+  try {
+    const g = (await (await api.voteGet(new Request('https://elpaso.test/api/vote?category=tacos&device=device-oct-check1'))).json()) as { ready: boolean; ballotMissing?: boolean };
+    assert.equal(g.ready, false);
+    assert.equal(g.ballotMissing, true, 'try again later, not a rebuilt list');
+    assert.equal(await store.readBallot('2027-10'), null, 'nothing new was saved');
+    const p = await api.votePost(new Request('https://elpaso.test/api/vote', {
+      method: 'POST',
+      headers: { origin: 'https://elpaso.test', host: 'elpaso.test', 'content-type': 'application/json', 'cf-connecting-ip': '192.0.2.99' },
+      body: JSON.stringify({ category: 'tacos', place: a.slug, device: 'device-oct-check1', round: '2027-10' }),
+    }));
+    assert.equal(p.status, 503, 'no votes until the list is restored');
+    const t = await store.tally('2027-10', 'tacos');
+    assert.equal(Object.values(t).reduce((x, y) => x + y, 0), 35, 'the 35 votes are untouched');
+    // Even with the marker gone too, the votes alone stop a rebuild.
+    await fake.redis(['DEL', 'rc:test:2027-10:ballot-saved']);
+    assert.equal(await store.saveBallotOnce('2027-10', JSON.stringify(seed), ['tacos']), null);
+    // Restored: the month works again with the same list.
+    await fake.redis(['SET', 'rc:test:2027-10:ballot', JSON.stringify(seed)]);
+    const back = (await (await api.voteGet(new Request('https://elpaso.test/api/vote?category=tacos&device=device-oct-check1'))).json()) as { ready: boolean; standings: { total: number } };
+    assert.equal(back.ready, true);
+    assert.equal(back.standings.total, 35);
+  } finally {
+    mock.timers.reset();
+  }
+});

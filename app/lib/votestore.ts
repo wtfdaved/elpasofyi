@@ -156,21 +156,44 @@ export async function storePing(): Promise<boolean> {
 }
 
 /**
- * A round's ballot, saved once: the first call writes it (only if no ballot is
- * there yet) and every call, the first included, answers with the one stored.
- * So a round's nominee list is fixed the day it opens and never changes after,
- * whatever happens to the Eat list. One script, so two first visitors at the
- * same moment still save one list.
+ * A round's ballot, saved once: the first call writes it and every call, the
+ * first included, answers with the one stored. So a round's nominee list is
+ * fixed the day it opens and never changes after, whatever happens to the Eat
+ * list. One script, so two first visitors at the same moment still save one list.
+ *
+ * The first save also writes a marker (when it was saved) that is never
+ * removed. If the list later goes missing while the marker, or any of the
+ * round's vote tallies, is still there, nothing new is saved and the answer is
+ * null: the round takes no votes until the list is restored, so votes already
+ * cast are never counted against a rebuilt list.
+ *
+ * KEYS[1] ballot, KEYS[2] marker, KEYS[3..] the round's tallies. ARGV[1] ballot, ARGV[2] when.
  */
 export const BALLOT_SCRIPT = `
-redis.call('SET', KEYS[1], ARGV[1], 'NX')
-return redis.call('GET', KEYS[1])
+local cur = redis.call('GET', KEYS[1])
+if cur then
+  redis.call('SET', KEYS[2], ARGV[2], 'NX')
+  return cur
+end
+if redis.call('EXISTS', KEYS[2]) == 1 then return false end
+for i = 3, #KEYS do
+  if redis.call('EXISTS', KEYS[i]) == 1 then return false end
+end
+redis.call('SET', KEYS[1], ARGV[1])
+redis.call('SET', KEYS[2], ARGV[2])
+return ARGV[1]
 `;
 
-/** Saves a round's ballot (JSON) if none is saved yet, and returns the saved one. */
-export async function saveBallotOnce(round: string, ballotJson: string): Promise<string | null> {
+/**
+ * Saves a round's ballot (JSON) if this round never had one and has no votes
+ * yet, and returns the saved one, or null when the round's list went missing
+ * after it was first saved. `categories` names the tallies to check.
+ */
+export async function saveBallotOnce(round: string, ballotJson: string, categories: string[] = []): Promise<string | null> {
   const { prefix } = storeConfig();
-  const [saved] = await pipeline([['EVAL', BALLOT_SCRIPT, 1, `${prefix}:${round}:ballot`, ballotJson]]);
+  const base = `${prefix}:${round}`;
+  const keys = [`${base}:ballot`, `${base}:ballot-saved`, ...categories.map((c) => `${base}:tally:${c}`)];
+  const [saved] = await pipeline([['EVAL', BALLOT_SCRIPT, keys.length, ...keys, ballotJson, new Date().toISOString()]]);
   return typeof saved === 'string' ? saved : null;
 }
 

@@ -32,7 +32,8 @@ const ballots = new Map<string, SavedBallot>();
 /**
  * The open round's ballot. January's is saved in code. A later round's is
  * saved in the store on its first request (its opening day) and read back
- * after that. When that saved list is missing or damaged the answer is null:
+ * after that, and a list lost after its first save, or once votes are in, is
+ * never rebuilt. When that saved list is missing or damaged the answer is null:
  * the round takes no votes and shows no standings until a good one is there,
  * so nothing is ever counted against an unsaved list.
  */
@@ -40,7 +41,7 @@ async function openBallot(round: RcRound, today: string): Promise<SavedBallot | 
   const hit = ballots.get(round.id) ?? codeBallot(round.id);
   if (hit) return hit;
   const seed = ballotFromDirectory(round.id, today);
-  const saved = parseBallot(await saveBallotOnce(round.key, JSON.stringify(seed)), round.id);
+  const saved = parseBallot(await saveBallotOnce(round.key, JSON.stringify(seed), seed.categories.map((c) => c.slug)), round.id);
   if (saved) ballots.set(round.id, saved);
   return saved ?? null;
 }

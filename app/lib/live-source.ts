@@ -12,9 +12,10 @@
  * - It asks again when the report on screen is older than `refreshMs`, when
  *   none loaded, or when one aged out. A page that stays open checks about
  *   once a minute, but only calls the server once the report is due for a
- *   refresh, so an open tab adds a call every few minutes at most. A failed
- *   load is tried again on the next due check, or sooner when the reader
- *   comes back to the tab.
+ *   refresh, so an open tab adds a call every few minutes at most. A refresh
+ *   that fails, or brings back nothing newer, waits the same gap before the
+ *   next try; only a reader coming back to the tab may try sooner.
+ * - A request that hangs is dropped after `timeoutMs`, so the page recovers.
  */
 import { tooOld } from './freshness';
 
@@ -29,7 +30,12 @@ type Opts<T> = {
   pick: (json: unknown) => T | null;
   fetcher?: (url: string) => Promise<unknown>;
   now?: () => number;
+  /** A call with no answer by then counts as failed. */
+  timeoutMs?: number;
 };
+
+/** How long a live call may take before it counts as failed. */
+export const TIMEOUT_MS = 15_000;
 
 /** A tab coming back may ask again this soon after the last try, never sooner. */
 export const RETURN_RETRY_MS = 15_000;
@@ -45,10 +51,14 @@ export function isNewer(cur: { fetchedAt?: string } | null, next: { fetchedAt?: 
   return timeOf(next) >= timeOf(cur);
 }
 
-const defaultFetch = (url: string) =>
-  fetch(url, { cache: 'no-store' })
+const defaultFetch = (url: string) => {
+  const ctl = typeof AbortController !== 'undefined' ? new AbortController() : undefined;
+  const stop = ctl ? setTimeout(() => ctl.abort(), TIMEOUT_MS) : undefined;
+  return fetch(url, { cache: 'no-store', signal: ctl?.signal })
     .then((r) => (r.ok ? r.json() : null))
-    .catch(() => null);
+    .catch(() => null)
+    .finally(() => clearTimeout(stop));
+};
 
 export class LiveSource<T extends { fetchedAt?: string }> {
   private report: T | null = null;
@@ -62,7 +72,7 @@ export class LiveSource<T extends { fetchedAt?: string }> {
 
   constructor(url: string, opts: Opts<T>) {
     this.url = url;
-    this.opts = { fetcher: defaultFetch, now: () => Date.now(), ...opts };
+    this.opts = { fetcher: defaultFetch, now: () => Date.now(), timeoutMs: TIMEOUT_MS, ...opts };
   }
 
   /** What to show now. Hides a report that has aged out since the last look. */
@@ -112,7 +122,9 @@ export class LiveSource<T extends { fetchedAt?: string }> {
     const due = this.due();
     if (this.snap !== before) this.emit();
     if (!due || this.inflight) return this.inflight;
-    const wait = returning ? RETURN_RETRY_MS : this.report ? 0 : this.opts.refreshMs;
+    // The normal gap since the last try, whether that try failed, brought back
+    // older data or none; a reader coming back to the tab may try sooner.
+    const wait = returning ? RETURN_RETRY_MS : this.opts.refreshMs;
     if (this.opts.now() - this.lastTry < wait) return null;
     return this.load();
   }
@@ -125,8 +137,12 @@ export class LiveSource<T extends { fetchedAt?: string }> {
       this.status = 'checking';
       this.emit();
     }
-    this.inflight = this.opts
-      .fetcher(this.url)
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const hung = new Promise<null>((res) => {
+      timer = setTimeout(() => res(null), this.opts.timeoutMs);
+    });
+    this.inflight = Promise.race([this.opts.fetcher(this.url), hung])
+      .finally(() => clearTimeout(timer))
       .then((j) => this.opts.pick(j))
       .catch(() => null)
       .then((candidate) => {

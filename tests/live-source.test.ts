@@ -131,3 +131,52 @@ test('a report from the future or with no time is never shown, and the age limit
   assert.equal(MAX_AGE.border, 30 * MIN);
   assert.equal(MAX_AGE.weather, 120 * MIN);
 });
+
+test('a due refresh that fails or brings back old data waits the normal gap before trying again (Rio: 3 calls in 3 minutes)', async () => {
+  const s = setup();
+  s.answer({ ok: true, fetchedAt: at(T0), n: 1 });
+  await s.src.check();
+  s.tick(5 * MIN);
+  s.answer(null); // the due refresh fails
+  await s.src.check();
+  assert.equal(s.calls.length, 2);
+  assert.equal(s.src.get().report?.n, 1, 'the report on screen stays while it is fresh');
+  for (let i = 0; i < 4; i++) {
+    s.tick(MIN);
+    s.src.check();
+  }
+  assert.equal(s.calls.length, 2, 'no call each minute after a failed refresh');
+  s.tick(MIN);
+  s.answer({ ok: true, fetchedAt: at(T0), n: 1 }); // a cached answer, no newer
+  await s.src.check();
+  assert.equal(s.calls.length, 3, 'next try after the normal 5-minute gap');
+  for (let i = 0; i < 4; i++) {
+    s.tick(MIN);
+    s.src.check();
+  }
+  assert.equal(s.calls.length, 3, 'old data also waits the normal gap');
+  s.tick(RETURN_RETRY_MS); // reader comes back to the tab
+  s.answer({ ok: true, fetchedAt: at(s.now()), n: 2 });
+  await s.src.check(true);
+  assert.equal(s.calls.length, 4, 'coming back to the tab may try sooner');
+  assert.equal(s.src.get().report?.n, 2);
+});
+
+test('a request that hangs is dropped, so the page can try again', async () => {
+  let calls = 0;
+  const src = new LiveSource<{ fetchedAt?: string }>('/api/weather', {
+    maxAgeMs: MAX_AGE.weather,
+    refreshMs: 10 * MIN,
+    timeoutMs: 20,
+    pick: (j) => (j as { ok?: boolean; fetchedAt?: string } | null)?.ok ? (j as { fetchedAt?: string }) : null,
+    fetcher: () => {
+      calls++;
+      return calls === 1 ? new Promise(() => {}) : Promise.resolve({ ok: true, fetchedAt: new Date().toISOString() });
+    },
+  });
+  await src.load(); // never answers, dropped after 20 ms
+  assert.equal(src.get().status, 'failed');
+  await src.load();
+  assert.equal(calls, 2);
+  assert.equal(src.get().status, 'ready');
+});
