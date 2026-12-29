@@ -50,6 +50,8 @@ export default function VoteBallot({
   const [board, setBoard] = useState<Board>(null);
   // The vote service's own phase wins over the one baked into the page at build time.
   const [livePhase, setLivePhase] = useState<'before' | 'open' | 'closed' | null>(null);
+  // The month this ballot is voting in, from the vote service. Sent with every vote.
+  const [round, setRound] = useState('');
 
   const load = async () => {
     try {
@@ -59,6 +61,7 @@ export default function VoteBallot({
       setLivePhase(data.phase === 'open' || data.phase === 'before' || data.phase === 'closed' ? data.phase : 'closed');
       setVoted(data.voted?.[category]);
       setBoard(data.standings ?? null);
+      setRound(typeof data.round === 'string' ? data.round : '');
     } catch {
       setReady(false);
     }
@@ -85,10 +88,16 @@ export default function VoteBallot({
       const res = await fetch('/api/vote', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ category, place: pick, device: deviceId(), website: honeypot }),
+        body: JSON.stringify({ category, place: pick, device: deviceId(), round, website: honeypot }),
       });
       const data = await res.json();
-      if (data.ok || data.already) {
+      if (data.roundChanged) {
+        // A new month started while this page was open. Show this month's ballot
+        // with nothing picked, and let the reader choose again. Nothing is resent.
+        setPick('');
+        await load();
+        setError(data.error || 'A new month started. Pick again.');
+      } else if (data.ok || data.already) {
         await load();
         if (!data.ok) setError(data.error);
       } else {
@@ -104,7 +113,7 @@ export default function VoteBallot({
   const votedName = places.find((p) => p.slug === voted)?.name;
   // Voting needs the live service to say open; a missing or unknown phase stays closed.
   const shown = livePhase ?? phase;
-  const canVote = livePhase === 'open' && ready === true && !voted;
+  const canVote = livePhase === 'open' && ready === true && !voted && Boolean(round);
 
   return (
     <div className="space-y-10">
