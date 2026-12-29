@@ -8,17 +8,17 @@ import PhotoCredits from '../components/PhotoCredits';
 import ShareBar from '../components/ShareBar';
 import WeekendDropSignup from '../components/WeekendDropSignup';
 import SubscribeCalendar from '../components/SubscribeCalendar';
-import { upcomingEvents } from '../content/events';
-import { NEWS } from '../content/news';
 import { eventSchemas } from '../lib/eventschema';
 import { postPhotoKey } from '../lib/newsphoto';
 import { elPasoClock, sunTimes } from '../lib/sun';
-import { addDays, overlaps, prettyRange, sortPicks, weekendWindow } from '../lib/weekend';
+import { addDays, prettyRange, weekendWindow } from '../lib/weekend';
+import ByDay from '../components/ByDay';
+import { groupDays, servedDays } from '../lib/day-variants';
+import { weekendFor } from '../lib/day-pages';
 
 export const metadata: Metadata = {
   title: 'Things to Do in El Paso This Weekend',
-  description:
-    'What is on in El Paso this weekend: confirmed events, our latest picks, free things to do and sunset times, updated every hour.',
+  description: 'What is on in El Paso this weekend: confirmed events, our latest picks, free things to do and sunset times, updated every hour.',
   alternates: { canonical: '/this-weekend' },
 };
 
@@ -26,31 +26,48 @@ export const metadata: Metadata = {
 export const revalidate = 3600;
 
 export default function ThisWeekendPage() {
-  const { fri, sun, today } = weekendWindow();
-  const from = today > fri ? today : fri;
-  const all = upcomingEvents();
-  const weekend = all.filter((e) => overlaps(e, from, sun));
-  const free = weekend.filter((e) => e.event.tags.includes('free'));
-  const ahead = all.filter((e) => !overlaps(e, from, sun) && e.date.start <= addDays(sun, 14));
-
-  // Our picks. A post with event dates leads only if its dates fall on this
-  // weekend; later dates and season or month guides go under "More picks";
-  // a post whose dates have passed is left out.
-  const { weekendPicks, morePicks } = sortPicks(NEWS, { today, from, sun });
-
-  const days = [fri, addDays(fri, 1), sun].filter((d) => d >= today);
-  const dayName = (iso: string) =>
-    new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
-
+  const buildDay = weekendWindow().today;
+  // Built for today and the next two El Paso days; the browser shows the day it is when read.
+  // Search engines and the first paint get today's, with its event data.
+  const { byDay, keys } = groupDays(servedDays(buildDay), (d) => d);
+  const { weekend } = weekendFor(buildDay);
   return (
     <>
       {eventSchemas(weekend).map((e) => (
         <script key={e.name} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(e) }} />
       ))}
+      <ByDay
+        buildDay={buildDay}
+        byDay={byDay}
+        staleNote
+        variants={Object.fromEntries(keys.map(({ key, day }) => [key, <WeekendBody key={key} day={day} />]))}
+      />
+    </>
+  );
+}
 
+function WeekendBody({ day }: { day: string }) {
+  const { fri, sun, today, weekend, ahead, weekendPicks, morePicks } = weekendFor(day);
+  const free = weekend.filter((e) => e.event.tags.includes('free'));
+  // Our picks (see sortPicks). A post with event dates leads only if its dates
+  // fall on this weekend; later dates and season or month guides go under
+  // "More picks"; a post whose dates have passed is left out.
+
+  const days = [fri, addDays(fri, 1), sun].filter((d) => d >= today);
+  const dayName = (iso: string) =>
+    new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', {
+      weekday: 'long',
+      timeZone: 'UTC',
+    });
+
+  return (
+    <>
       <section className="bg-dusk text-white">
         <div className="container-custom py-12 sm:py-16">
-          <Breadcrumbs items={[{ label: 'Events', href: '/events' }, { label: 'This weekend' }]} className="[&_a]:text-white/70 [&_span]:text-white/80 [&_ol]:text-white/75" />
+          <Breadcrumbs
+            items={[{ label: 'Events', href: '/events' }, { label: 'This weekend' }]}
+            className="[&_a]:text-white/70 [&_span]:text-white/80 [&_ol]:text-white/75"
+          />
           <p className="mt-8 text-xs font-bold uppercase tracking-[0.16em] text-gold">This weekend in El Paso</p>
           <h1 className="mt-3 text-4xl leading-tight text-white sm:text-6xl">{prettyRange(fri, sun)}</h1>
           <p className="mt-4 max-w-2xl text-lg text-white/80">
@@ -65,7 +82,10 @@ export default function ThisWeekendPage() {
               </li>
             ))}
             <li>
-              <Link href="/weather" className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-ink hover:bg-teal-soft">
+              <Link
+                href="/weather"
+                className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-ink hover:bg-teal-soft"
+              >
                 Weekend forecast <ArrowRight className="h-4 w-4" />
               </Link>
             </li>

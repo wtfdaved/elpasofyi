@@ -55,6 +55,8 @@ export default function VoteBallot({
   const [round, setRound] = useState('');
   const [roundLabel, setRoundLabel] = useState('');
   const [nominees, setNominees] = useState<unknown>(null);
+  // Which saved list this ballot loaded (after January); sent with the vote.
+  const [ballotId, setBallotId] = useState('');
   // This month's saved ballot is missing for now, or this category isn't on it.
   const [ballotMissing, setBallotMissing] = useState(false);
   const [offBallot, setOffBallot] = useState(false);
@@ -83,6 +85,7 @@ export default function VoteBallot({
       setRoundLabel(next.round.label);
       setNominees(data.ballotMissing ? [] : (data.nominees ?? null));
       setBallotMissing(data.ballotMissing === true);
+      setBallotId(typeof data.ballotId === 'string' ? data.ballotId : '');
       setOffBallot(data.onBallot === false);
     } catch {
       if (isNewestLoad(mine, loads.current)) setReady(false);
@@ -112,7 +115,7 @@ export default function VoteBallot({
       const res = await fetch('/api/vote', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ category, place: pick, device: deviceId(), round, website: honeypot }),
+        body: JSON.stringify({ category, place: pick, device: deviceId(), round, ballotId, website: honeypot }),
       });
       const data = await res.json();
       if (data.roundChanged) {
