@@ -78,6 +78,36 @@ export interface NewsPost {
 
 const POSTS: NewsPost[] = [
   {
+    slug: 'whats-open-new-years-day-el-paso-2027',
+    title: 'What\u2019s open in El Paso on New Year\u2019s Day 2027',
+    dek: 'New Year\u2019s Day is a Friday. The mall, the big parks out of town and beer and wine sales are open. Liquor stores are closed by law, and no menudo spot we checked has posted holiday hours yet.',
+    date: '2026-12-29',
+    category: 'Dispatch',
+    readMinutes: 2,
+    tags: ['new year', 'new years day', 'holidays', 'what is open', 'menudo', 'outdoors', 'shopping'],
+    related: ['day-trips-from-el-paso', 'free-things-to-do-in-el-paso'],
+    sources: [
+      { label: 'Simon \u2014 Cielo Vista Mall hours', url: 'https://www.simon.com/mall/cielo-vista-mall/hours' },
+      { label: 'National Park Service \u2014 White Sands hours', url: 'https://www.nps.gov/whsa/planyourvisit/hours.htm' },
+      { label: 'Texas Parks and Wildlife \u2014 Hueco Tanks State Park', url: 'https://tpwd.texas.gov/state-parks/hueco-tanks' },
+      { label: 'Texas Parks and Wildlife \u2014 Franklin Mountains State Park', url: 'https://tpwd.texas.gov/state-parks/franklin-mountains' },
+      { label: 'Texas Alcoholic Beverage Commission \u2014 FAQs, hours of sale', url: 'https://www.tabc.texas.gov/faqs/' },
+    ],
+    body: [
+      'New Year\u2019s Day falls on a Friday, so a lot of El Paso gets a long weekend. Here is what we could confirm on December 29 from each place\u2019s own website. Our [New Year\u2019s Eve guide](/news/new-years-eve-el-paso-2026) already covers the First Day Hikes, The Rink at WinterFest, Coffee Box, Sun Metro, free meter parking, trash pickup and the museums, zoo and post offices that close on January 1, so we haven\u2019t repeated them here.',
+      '## Open on January 1',
+      '- **[Cielo Vista Mall](https://www.simon.com/mall/cielo-vista-mall/hours):** 10 a.m. to 8 p.m. on New Year\u2019s Day, and 10 a.m. to 6 p.m. on New Year\u2019s Eve. Stores and restaurants inside can keep their own hours.',
+      '- **[White Sands National Park](/do/white-sands-national-park):** the park service says it is open every day of the year except Thanksgiving and Christmas Day, so New Year\u2019s Day is a go. It can close on short notice for bad roads or weather, so check the park\u2019s hours page before the drive.',
+      '- **[Hueco Tanks State Park & Historic Site](/do/hueco-tanks):** open 8 a.m. to 6 p.m. every day from October to April, with no holiday closure listed. Texas Parks and Wildlife calls winter and holiday weekends its busy season and says the park often fills up, so reserve day use ahead at (512) 389-8911.',
+      '- **[Franklin Mountains State Park](/do/franklin-mountains-state-park):** the gate is open 8 a.m. to 5 p.m., with no holiday closure listed. Entry is $5 a day for ages 13 and up, and kids 12 and under get in free.',
+      '## Liquor stores are closed',
+      'Texas law closes liquor stores on New Year\u2019s Day, the Texas Alcoholic Beverage Commission says, so they are closed all day Friday, January 1. Beer and wine are a different rule: stores licensed to sell them may sell from 7 a.m. to midnight on a weekday, holiday or not. That is what the law allows, not a promise that a given store is open, so check with yours.',
+      'Liquor stores are back on Saturday, January 2, when they can sell from 10 a.m. to 9 p.m.',
+      '## Menudo on New Year\u2019s morning',
+      'A bowl of menudo on January 1 is an El Paso tradition. As of December 29, none of the menudo spots we checked had posted New Year\u2019s Day hours on its own website, and we only list hours a place has confirmed itself. We will add them here as they post. Until then, call before you go, and expect a wait at the classics. Our [Eat guide](/eat) has the places we list, with their regular hours and phone numbers.',
+    ],
+  },
+  {
     slug: 'new-restaurants-el-paso-december-2026',
     title: 'New places to eat in El Paso as 2026 wraps up',
     dek: 'A food truck favorite gets a dining room on Eastlake, a flauta shop opens a second spot nearby, and two chains add East Side and Northeast locations.',
