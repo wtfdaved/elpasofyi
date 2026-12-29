@@ -70,3 +70,19 @@ test('a page older than the days it was built for shows its last day and says it
   assert.deepEqual(shown('2026-12-30', '2027-01-01'), { day: '2027-01-01', stale: false });
   assert.deepEqual(shown('2026-12-30', '2027-01-02'), { day: '2027-01-01', stale: true });
 });
+
+test('the Sun Bowl game-day alert drops on Jan 1, also on a tab left open since Dec 31', async () => {
+  const { alertOver } = await import('../app/lib/alert-day.ts');
+  const { SUN_BOWL_2026_ALERT } = await import('../app/content/venues.ts');
+  const until = SUN_BOWL_2026_ALERT.until;
+  assert.equal(until, '2026-12-31');
+  assert.equal(alertOver(until, null), false, 'before the page loads it shows as built');
+  assert.equal(alertOver(until, '2026-12-30'), false);
+  assert.equal(alertOver(until, '2026-12-31'), false, 'up all through game day');
+  // A tab opened Dec 31 rechecks the El Paso day each minute and on return (useElPasoDay).
+  assert.equal(alertOver(until, '2027-01-01'), true, 'gone at midnight Jan 1');
+  // The El Paso day at 11:59 PM and 12:00 AM MST on Dec 31 / Jan 1.
+  const day = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/Denver' });
+  assert.equal(alertOver(until, day('2027-01-01T06:59:00Z')), false);
+  assert.equal(alertOver(until, day('2027-01-01T07:00:00Z')), true);
+});
