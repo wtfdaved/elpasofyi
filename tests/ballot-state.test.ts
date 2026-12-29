@@ -76,3 +76,10 @@ test('a ballot sent with details shows every saved nominee, even one the page wa
   assert.equal(shown[1].name, 'Z New');
   assert.deepEqual(placesOnBallot(places, [{ slug: 3 }, null, { name: 'no slug' }]), []);
 });
+
+test("the saved list's name and details win over the ones the page was built with", () => {
+  const places = [{ slug: 'a', name: 'Old Name', kind: 'Tacos', area: 'Central', extra: 1 }];
+  const shown = placesOnBallot(places, [{ slug: 'a', name: 'Saved Name', kind: 'Taqueria', area: 'Northeast' }]);
+  assert.deepEqual(shown, [{ slug: 'a', name: 'Saved Name', kind: 'Taqueria', area: 'Northeast', extra: 1 }]);
+  assert.deepEqual(placesOnBallot(places, []), [], 'a category off the ballot shows no places');
+});

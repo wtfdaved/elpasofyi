@@ -4,6 +4,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
+import { createHash } from 'node:crypto';
 
 register('./helpers/resolve-ts.mjs', import.meta.url);
 
@@ -11,15 +12,16 @@ const rb = await import('../app/lib/rc-ballot.ts');
 const { RC_LIVE, nominees } = await import('../app/content/readers-choice.ts');
 const { hasRedis, startFakeUpstash } = await import('./helpers/fake-upstash.ts');
 
-test("January's saved ballot is exactly the list voting opened with", () => {
+test("January's saved ballot is exactly the list voting opened with on Dec 28", () => {
   const jan = rb.codeBallot('2027-01')!;
   assert.equal(jan.round, '2027-01');
   assert.equal(jan.savedOn, '2026-12-28');
-  // The Eat list's nominees haven't changed since Dec 28, so today's list matches it.
-  assert.deepEqual(
-    jan.categories.map((c) => [c.slug, c.nominees.map((n) => n.slug)]),
-    RC_LIVE.map((c) => [c.slug, nominees(c).map((p) => p.slug)]),
-  );
+  assert.equal(jan.categories.length, 13);
+  assert.equal(jan.categories.reduce((s, c) => s + c.nominees.length, 0), 154);
+  // A fingerprint of the Dec 28 list, so the test checks January against its own
+  // saved list and ordinary Eat list edits never break the build.
+  const fp = createHash('sha256').update(JSON.stringify(jan.categories)).digest('hex');
+  assert.equal(fp, 'd64ba8c6e76f029ef0dff360d998ac5cfb7c3bb6312b2ba8682b438373782989', "January's saved list must never change");
 });
 
 const ballot = {
@@ -132,6 +134,83 @@ test('end to end: a place added mid-month stays off that month\'s ballot, and a 
   } finally {
     const j = PLACES.findIndex((p) => p.slug === added.slug);
     if (j >= 0) PLACES.splice(j, 1);
+    mock.timers.reset();
+  }
+});
+
+test('a later month with no saved list takes no votes and shows no results, never today\'s Eat list (Rio 35 votes)', { skip }, async () => {
+  const { mock } = await import('node:test');
+  const api = await import('../app/lib/vote-api.ts');
+  const store = await import('../app/lib/votestore.ts');
+  // May 2027 was never opened here, so it has no saved list. Made-up votes 20/10/5 are cast straight into the store.
+  let n = 0;
+  for (const [place, count] of [['winner', 20], ['second', 10], ['third', 5]] as const) {
+    for (let i = 0; i < count; i++, n++) {
+      assert.equal(await store.castVote({ round: '2027-05', day: '2027-05-10', category: 'tacos', place, device: `device-may-${String(n).padStart(4, '0')}`, ip: `198.51.100.${n}`, cap: 50 }), 'ok');
+    }
+  }
+  assert.equal(Object.values(await store.tally('2027-05', 'tacos')).reduce((a, b) => a + b, 0), 35);
+  mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-06-02T18:00:00Z') });
+  try {
+    const res = await api.voteResults(new Request('https://elpaso.test/api/vote/results?round=2027-05'));
+    const body = (await res.json()) as { ready: boolean; ballotMissing?: boolean; results: unknown };
+    assert.equal(res.status, 503);
+    assert.equal(body.ready, false);
+    assert.equal(body.ballotMissing, true);
+    assert.equal(body.results, null, 'no results from today\'s directory');
+    assert.equal(await store.readBallot('2027-05'), null, 'reading results never saves a list');
+  } finally {
+    mock.timers.reset();
+  }
+});
+
+test('a damaged saved list stops votes and standings until a good one is there', { skip }, async () => {
+  const { mock } = await import('node:test');
+  const api = await import('../app/lib/vote-api.ts');
+  const store = await import('../app/lib/votestore.ts');
+  await store.saveBallotOnce('2027-07', '{"round":"2027-07","categories":[{"slug":"tacos"');
+  const device = 'device-damaged-0001';
+  const tacos = RC_LIVE.find((c) => c.slug === 'tacos')!;
+  const [a] = nominees(tacos);
+  mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-07-10T18:00:00Z') });
+  try {
+    const g = await api.voteGet(new Request(`https://elpaso.test/api/vote?category=tacos&device=${device}`));
+    const gb = (await g.json()) as { ready: boolean; ballotMissing?: boolean; standings: unknown; nominees?: unknown };
+    assert.equal(gb.ready, false, 'not reported ready on an unsaved list');
+    assert.equal(gb.ballotMissing, true);
+    assert.equal(gb.standings, null);
+    assert.equal(gb.nominees, undefined);
+    const p = await api.votePost(new Request('https://elpaso.test/api/vote', {
+      method: 'POST',
+      headers: { origin: 'https://elpaso.test', host: 'elpaso.test', 'content-type': 'application/json', 'cf-connecting-ip': '192.0.2.91' },
+      body: JSON.stringify({ category: 'tacos', place: a.slug, device, round: '2027-07' }),
+    }));
+    assert.equal(p.status, 503);
+    assert.match(((await p.json()) as { error: string }).error, /not ready yet/);
+    assert.deepEqual(await store.tally('2027-07', 'tacos'), {}, 'nothing was counted');
+    assert.match((await store.readBallot('2027-07'))!, /^\{"round":"2027-07","categories":\[\{"slug":"tacos"$/, 'the damaged list is left alone, not replaced');
+  } finally {
+    mock.timers.reset();
+  }
+});
+
+test('a category not on the month\'s saved ballot comes back inactive with no places', { skip }, async () => {
+  const { mock } = await import('node:test');
+  const api = await import('../app/lib/vote-api.ts');
+  const store = await import('../app/lib/votestore.ts');
+  const aug = { round: '2027-08', savedOn: '2027-08-01', categories: [{ slug: 'coffee', title: 'Best coffee', nominees: [{ slug: 'made-up-cafe', name: 'Made-Up Cafe (saved name)', kind: 'Coffee', area: 'Central' }] }] };
+  await store.saveBallotOnce('2027-08', JSON.stringify(aug));
+  mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-08-10T18:00:00Z') });
+  try {
+    const off = (await (await api.voteGet(new Request('https://elpaso.test/api/vote?category=tacos&device=device-offballot-01'))).json()) as { ready: boolean; onBallot?: boolean; nominees: unknown[]; standings: unknown };
+    assert.equal(off.ready, true);
+    assert.equal(off.onBallot, false);
+    assert.deepEqual(off.nominees, [], 'no old cards');
+    assert.equal(off.standings, null);
+    const on = (await (await api.voteGet(new Request('https://elpaso.test/api/vote?category=coffee&device=device-offballot-01'))).json()) as { onBallot?: boolean; nominees: { name: string }[] };
+    assert.equal(on.onBallot, true);
+    assert.equal(on.nominees[0].name, 'Made-Up Cafe (saved name)', 'the saved name is sent');
+  } finally {
     mock.timers.reset();
   }
 });
