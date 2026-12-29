@@ -9,6 +9,7 @@ import {
   RC_MIN_TO_SHOW,
   RC_NETWORK_CAP,
   RC_SHOW_TOP,
+  nominees,
   rcCategory,
   rcClosedRounds,
   rcResults,
@@ -62,12 +63,14 @@ export async function voteGet(req: Request) {
       : {};
     let board = null;
     const cat = category ? rcCategory(category) : undefined;
+    // This month's ballot for the category, so a page left open into a new month shows the new month's places.
+    const ballot = cat ? nominees(cat).map((p) => p.slug) : undefined;
     if (cat) {
       const s = standings(await tally(round.key, cat.slug), cat);
       const show = phase === 'closed' || s.total >= RC_MIN_TO_SHOW;
       board = { total: s.total, show, min: RC_MIN_TO_SHOW, rows: show ? s.rows.slice(0, RC_SHOW_TOP) : [] };
     }
-    return json({ phase, round: round.id, roundLabel: round.label, ready, voted, standings: board });
+    return json({ phase, round: round.id, roundLabel: round.label, ready, voted, standings: board, nominees: ballot });
   } catch {
     return json({ phase, round: round.id, roundLabel: round.label, ready: false, voted: {}, standings: null });
   }
