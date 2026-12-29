@@ -5,7 +5,7 @@ import { register } from 'node:module';
 
 register('./helpers/resolve-ts.mjs', import.meta.url);
 
-const { RC_LIVE, RC_CATEGORIES, RC_OPENS, RC_CLOSES, nominees, rcPhase, standings, voteProblem, ballotsFor } = await import(
+const { RC_LIVE, RC_CATEGORIES, RC_FIRST_OPENS, RC_FIRST_ROUND, nominees, rcPhase, rcRound, rcRules, rcClosedRounds, rcRoundById, rcResults, standings, voteProblem, ballotsFor } = await import(
   '../app/content/readers-choice.ts'
 );
 const { PLACES } = await import('../app/content/places.ts');
@@ -45,11 +45,58 @@ test('sponsors are not part of the ballot logic', () => {
 });
 
 test('voting window', () => {
-  assert.ok(RC_OPENS <= RC_CLOSES);
   assert.equal(rcPhase('2026-12-01'), 'before');
-  assert.equal(rcPhase(RC_OPENS), 'open');
-  assert.equal(rcPhase(RC_CLOSES), 'open');
-  assert.equal(rcPhase('2027-02-01'), 'closed');
+  assert.equal(rcPhase(RC_FIRST_OPENS), 'open');
+  assert.equal(rcPhase('2027-01-31'), 'open');
+  assert.equal(rcPhase('2027-02-01'), 'open', 'a new round opens Feb 1, voting does not stop');
+  assert.equal(rcPhase('2027-12-31'), 'open');
+});
+
+test('the January edition keeps its dates and its store key, so votes already cast stay put', () => {
+  assert.equal(RC_FIRST_ROUND.id, '2027-01');
+  assert.equal(RC_FIRST_ROUND.key, '2027');
+  assert.equal(RC_FIRST_ROUND.opens, '2026-12-28');
+  assert.equal(RC_FIRST_ROUND.closes, '2027-01-31');
+  assert.equal(RC_FIRST_ROUND.label, 'January edition');
+  assert.equal(RC_FIRST_ROUND.winnersWhen, 'the first week of February 2027');
+  for (const d of ['2026-12-01', '2026-12-28', '2026-12-31', '2027-01-01', '2027-01-31']) assert.equal(rcRound(d).key, '2027', d);
+});
+
+test('monthly rounds: a fresh round every month, each with its own key', () => {
+  const feb = rcRound('2027-02-01');
+  assert.deepEqual(
+    [feb.id, feb.key, feb.label, feb.opens, feb.closes, feb.winnersWhen],
+    ['2027-02', '2027-02', 'February edition', '2027-02-01', '2027-02-28', 'the first week of March 2027'],
+  );
+  assert.equal(rcRound('2027-02-28').key, '2027-02');
+  assert.equal(rcRound('2027-03-01').key, '2027-03');
+  assert.equal(rcRound('2027-04-30').closes, '2027-04-30');
+  const dec = rcRound('2027-12-15');
+  assert.equal(dec.closes, '2027-12-31');
+  assert.equal(dec.winnersWhen, 'the first week of January 2028');
+  assert.equal(rcRound('2028-02-10').closes, '2028-02-29', 'leap year');
+  // Every day from opening day through 2028 belongs to exactly the round its key says, and no two months share a key.
+  const keys = new Set<string>();
+  for (let t = Date.UTC(2026, 11, 28); t <= Date.UTC(2028, 11, 31); t += 86400000) {
+    const day = new Date(t).toISOString().slice(0, 10);
+    const r = rcRound(day);
+    assert.ok(r.opens <= day && day <= r.closes, day);
+    keys.add(r.key);
+  }
+  assert.equal(keys.size, 24);
+});
+
+test('the rules name the round, the next ballot and the year-end final', () => {
+  const jan = rcRules(RC_FIRST_ROUND).join(' ');
+  assert.match(jan, /This is the January edition/);
+  assert.match(jan, /from December 28 through January 31, 2027/);
+  assert.match(jan, /January winners are named the first week of February 2027/);
+  assert.match(jan, /A fresh ballot opens February 1/);
+  assert.match(jan, /year-end final/);
+  const feb = rcRules(rcRound('2027-02-01')).join(' ');
+  assert.match(feb, /This is the February edition/);
+  assert.match(feb, /from February 1 through February 28, 2027/);
+  assert.match(feb, /A fresh ballot opens March 1/);
 });
 
 test('a vote must name a real category, a place on that ballot and a sane browser id', () => {
@@ -84,5 +131,36 @@ test('previews can vote before opening day, the live site cannot', async () => {
   const { rcPhaseHere } = await import('../app/content/readers-choice.ts');
   assert.equal(rcPhaseHere('2026-12-01', 'preview'), 'open');
   assert.equal(rcPhaseHere('2026-12-01', 'production'), 'before');
-  assert.equal(rcPhaseHere('2027-02-01', 'preview'), 'closed');
+  assert.equal(rcPhaseHere('2027-02-01', 'preview'), 'open');
+  assert.equal(rcPhaseHere('2027-02-01', 'production'), 'open');
+});
+
+test('a month shows up in the results only after its voting has closed', () => {
+  assert.deepEqual(rcClosedRounds('2026-12-29'), []);
+  assert.deepEqual(rcClosedRounds('2027-01-31'), [], 'January is still open on its last day');
+  assert.deepEqual(rcClosedRounds('2027-02-01').map((r) => r.id), ['2027-01']);
+  assert.deepEqual(rcClosedRounds('2027-02-28').map((r) => r.id), ['2027-01']);
+  assert.deepEqual(rcClosedRounds('2027-04-02').map((r) => r.id), ['2027-03', '2027-02', '2027-01'], 'newest first');
+  assert.equal(rcRoundById('2027-01')?.key, '2027');
+  assert.equal(rcRoundById('2027-02')?.key, '2027-02');
+  assert.equal(rcRoundById('2026-12'), undefined, 'December 2026 is part of the January edition');
+  assert.equal(rcRoundById('2027-13'), undefined);
+  assert.equal(rcRoundById('../x'), undefined);
+});
+
+test('results name a winner only with enough votes, and say when first place is tied', () => {
+  const cat = RC_LIVE[0];
+  const [a, b, c, d] = nominees(cat);
+  const [win, tie, few] = rcResults(
+    { [cat.slug]: { [a.slug]: 20, [b.slug]: 10, [c.slug]: 5, [d.slug]: 1 } },
+    [cat],
+  ).concat(rcResults({ [cat.slug]: { [a.slug]: 15, [b.slug]: 15 } }, [cat]), rcResults({ [cat.slug]: { [a.slug]: 3 } }, [cat]));
+  assert.equal(win.named, true);
+  assert.equal(win.tie, false);
+  assert.equal(win.rows[0].slug, a.slug);
+  assert.equal(win.rows.length, 3, 'winner and two runners-up');
+  assert.equal(tie.tie, true);
+  assert.equal(few.named, false);
+  assert.deepEqual(few.rows, []);
+  assert.equal(few.total, 3);
 });

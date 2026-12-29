@@ -9,6 +9,8 @@ import { getWeather } from './weather';
 import { BEEHIIV_API, beehiivConfig } from './beehiiv';
 import { subscribeToNewsletter } from './newsletter';
 import { storeConfig, storePing } from './votestore';
+import { elPasoToday } from '../content/sponsors';
+import { rcRound } from '../content/readers-choice';
 
 const unavailable = () => Response.json({ ok: false }, { status: 503, headers: { 'Cache-Control': 'public, s-maxage=60' } });
 
@@ -83,8 +85,15 @@ export async function newsletterStatus(): Promise<Response> {
 export async function voteStatus(): Promise<Response> {
   const { ready, prefix } = storeConfig();
   const storeAnswers = ready ? await storePing() : null;
+  const round = rcRound(elPasoToday());
   return Response.json(
-    { keysSet: ready, storeAnswers, writesTo: prefix, checkedAt: new Date().toISOString() },
+    {
+      keysSet: ready,
+      storeAnswers,
+      round: { id: round.id, label: round.label, opens: round.opens, closes: round.closes },
+      writesTo: `${prefix}:${round.key}`,
+      checkedAt: new Date().toISOString(),
+    },
     { headers: { 'Cache-Control': 'no-store' } },
   );
 }

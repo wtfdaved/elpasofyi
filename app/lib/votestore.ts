@@ -9,6 +9,10 @@ import { createHmac } from 'node:crypto';
  *
  * Preview deploys write under their own prefix, so testing a preview never
  * changes the real count.
+ *
+ * Keys are `rc:<env>:<round>:…`. Each monthly round has its own key (see
+ * RcRound.key in app/content/readers-choice.ts), so one month never touches
+ * another month's tallies. The January edition's key is '2027'.
  */
 
 export function storeConfig() {
@@ -82,7 +86,8 @@ return 'ok'
 
 /** Records one vote in a single step (see CAST_SCRIPT). */
 export async function castVote(opts: {
-  year: number;
+  /** The round's store key. */
+  round: string;
   day: string;
   category: string;
   place: string;
@@ -91,7 +96,7 @@ export async function castVote(opts: {
   cap: number;
 }): Promise<CastResult> {
   const { prefix } = storeConfig();
-  const base = `${prefix}:${opts.year}`;
+  const base = `${prefix}:${opts.round}`;
   const netKey = `${base}:net:${opts.day}:${opts.category}:${networkKey(opts.ip, opts.day)}`;
   const devKey = `${base}:dev:${opts.day}:${opts.category}:${opts.device}`;
   const tallyKey = `${base}:tally:${opts.category}`;
@@ -102,9 +107,9 @@ export async function castVote(opts: {
 }
 
 /** What this browser already voted for today, by category. */
-export async function votedToday(opts: { year: number; day: string; device: string; categories: string[] }) {
+export async function votedToday(opts: { round: string; day: string; device: string; categories: string[] }) {
   const { prefix } = storeConfig();
-  const base = `${prefix}:${opts.year}`;
+  const base = `${prefix}:${opts.round}`;
   // One MGET counts as one command on Upstash's free plan, however many categories it reads.
   const [vals] = await pipeline([['MGET', ...opts.categories.map((c) => `${base}:dev:${opts.day}:${c}:${opts.device}`)]]);
   const res = Array.isArray(vals) ? vals : [];
@@ -116,13 +121,27 @@ export async function votedToday(opts: { year: number; day: string; device: stri
 }
 
 /** Raw tally for one category: place slug → votes. */
-export async function tally(year: number, category: string): Promise<Record<string, number>> {
+export async function tally(round: string, category: string): Promise<Record<string, number>> {
   const { prefix } = storeConfig();
-  const [flat] = await pipeline([['HGETALL', `${prefix}:${year}:tally:${category}`]]);
+  const [flat] = await pipeline([['HGETALL', `${prefix}:${round}:tally:${category}`]]);
   const out: Record<string, number> = {};
   if (Array.isArray(flat)) {
     for (let i = 0; i + 1 < flat.length; i += 2) out[String(flat[i])] = Number(flat[i + 1]);
   }
+  return out;
+}
+
+/** Raw tallies for several categories of one round, in one request. */
+export async function tallies(round: string, categories: string[]): Promise<Record<string, Record<string, number>>> {
+  const { prefix } = storeConfig();
+  const flats = await pipeline(categories.map((c) => ['HGETALL', `${prefix}:${round}:tally:${c}`]));
+  const out: Record<string, Record<string, number>> = {};
+  categories.forEach((c, i) => {
+    const flat = flats[i];
+    const t: Record<string, number> = {};
+    if (Array.isArray(flat)) for (let j = 0; j + 1 < flat.length; j += 2) t[String(flat[j])] = Number(flat[j + 1]);
+    out[c] = t;
+  });
   return out;
 }
 

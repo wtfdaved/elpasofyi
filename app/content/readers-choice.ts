@@ -15,23 +15,73 @@ import { PLACES, type Place, type PlaceCategory } from './places';
  *   spot on the ballot and no help in the standings.
  *
  * Schedule (David, Dec 28, 2026): the Dec 28 to Jan 31 round is the January
- * edition. After that Readers' Choice runs monthly: a new ballot each month
- * from Feb 1, that month's winners named the first week of the next month, and
- * a December year-end final among the monthly winners. The main categories stay
- * the same, with one or two seasonal ones rotating in. The dates below are the
- * January edition's; the monthly rounds will need their own dates and keys.
+ * edition. After that Readers' Choice runs monthly: a fresh ballot on the 1st of
+ * each month, that month's winners named the first week of the next month, and
+ * a December year-end final among the monthly winners (described on the page,
+ * not built yet). The main categories stay the same, with one or two seasonal
+ * ones rotating in.
  *
- * The voting window and every rule live here so they can be changed in one place.
+ * Each round keeps its votes under its own key in the store, so one month's
+ * tallies are never touched by the next. The January edition keeps the key it
+ * opened with ('2027'), so the votes already cast stay exactly where they are.
+ *
+ * The rounds and every rule live here so they can be changed in one place.
  */
 
-export const RC_YEAR = 2027;
-/** First and last voting day, El Paso time, inclusive. */
-export const RC_OPENS = '2026-12-28';
-export const RC_CLOSES = '2027-01-31';
-/** When winners are named. Shown on the page, not used in the code. */
-export const RC_WINNERS_WHEN = 'the first week of February 2027';
-/** The round now on the ballot. Shown on the page, not used in the code. */
-export const RC_EDITION = 'January edition';
+/** The first voting day, El Paso time: the January edition opened early, on Dec 28. */
+export const RC_FIRST_OPENS = '2026-12-28';
+
+export interface RcRound {
+  /** "2027-02" */
+  id: string;
+  /** Where this round's votes live in the store. Never change a round's key once it has opened. */
+  key: string;
+  /** "February" */
+  month: string;
+  year: number;
+  /** "February edition" */
+  label: string;
+  /** First and last voting day, El Paso time, inclusive. */
+  opens: string;
+  closes: string;
+  /** "the first week of March 2027". Shown on the page, not used in the code. */
+  winnersWhen: string;
+  /** The month the round after this one opens, "March". */
+  nextMonth: string;
+}
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const pad = (n: number) => String(n).padStart(2, '0');
+const lastDay = (y: number, m: number) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+
+/** The round for one calendar month (m is 1 to 12). */
+function monthRound(y: number, m: number): RcRound {
+  const ny = m === 12 ? y + 1 : y;
+  const nm = m === 12 ? 1 : m + 1;
+  const id = `${y}-${pad(m)}`;
+  const january = id === '2027-01';
+  return {
+    id,
+    key: january ? '2027' : id,
+    month: MONTHS[m - 1],
+    year: y,
+    label: `${MONTHS[m - 1]} edition`,
+    opens: january ? RC_FIRST_OPENS : `${id}-01`,
+    closes: `${id}-${pad(lastDay(y, m))}`,
+    winnersWhen: `the first week of ${MONTHS[nm - 1]} ${ny}`,
+    nextMonth: MONTHS[nm - 1],
+  };
+}
+
+/** The round voting is in on an El Paso date (YYYY-MM-DD); before opening day, the first round. */
+export function rcRound(today: string): RcRound {
+  if (today < '2027-02-01') return monthRound(2027, 1);
+  const [y, m] = today.split('-').map(Number);
+  return monthRound(y, m);
+}
+
+/** The first round, the January edition. */
+export const RC_FIRST_ROUND = rcRound(RC_FIRST_OPENS);
 
 /** Votes from one network for one category in one day. */
 export const RC_NETWORK_CAP = 8;
@@ -97,10 +147,13 @@ export function ballotsFor(placeSlug: string): RcCategory[] {
 
 export type RcPhase = 'before' | 'open' | 'closed';
 
-/** Where voting stands on an El Paso date (YYYY-MM-DD). */
+/**
+ * Where voting stands on an El Paso date (YYYY-MM-DD). Rounds follow each other
+ * month after month, so once the first one opens there is always one open.
+ * 'closed' stays for the day the monthly rounds end.
+ */
 export function rcPhase(today: string): RcPhase {
-  if (today < RC_OPENS) return 'before';
-  if (today > RC_CLOSES) return 'closed';
+  if (today < RC_FIRST_OPENS) return 'before';
   return 'open';
 }
 
@@ -143,17 +196,19 @@ export function rcDateLabel(iso: string, withYear = false): string {
   });
 }
 
-/** The rules as readers see them on /vote. */
-export const RC_RULES = [
-  `This is the January edition. Vote once per category each day, from ${rcDateLabel(RC_OPENS)} through ${rcDateLabel(RC_CLOSES, true)}. Come back and vote again tomorrow.`,
-  'Every place on the ballot is one we list on our Eat & Drink guide: local, open and checked at its address. Chains are not on the ballot.',
-  'Votes cannot be bought. Sponsors and featured businesses get no extra votes, no better spot on the ballot and no help in the results.',
-  `To keep it fair, each network can cast only ${RC_NETWORK_CAP} votes per category per day, and votes from bots or scripts are thrown out.`,
-  `January winners are named ${RC_WINNERS_WHEN}.`,
-  'After January, Readers\u2019 Choice runs every month. A fresh ballot opens February 1, and each month\u2019s winners are named the first week of the next month.',
-  'The main categories stay the same from month to month, with one or two seasonal categories rotating in.',
-  'In December, the monthly winners go head to head in a year-end final.',
-];
+/** The rules as readers see them on /vote, for one round. */
+export function rcRules(round: RcRound): string[] {
+  return [
+    `This is the ${round.label}. Vote once per category each day, from ${rcDateLabel(round.opens)} through ${rcDateLabel(round.closes, true)}. Come back and vote again tomorrow.`,
+    'Every place on the ballot is one we list on our Eat & Drink guide: local, open and checked at its address. Chains are not on the ballot.',
+    'Votes cannot be bought. Sponsors and featured businesses get no extra votes, no better spot on the ballot and no help in the results.',
+    `To keep it fair, each network can cast only ${RC_NETWORK_CAP} votes per category per day, and votes from bots or scripts are thrown out.`,
+    `${round.month} winners are named ${round.winnersWhen}.`,
+    `Readers\u2019 Choice runs every month. A fresh ballot opens ${round.nextMonth} 1, and each month\u2019s winners are named the first week of the next month. Votes never carry over from one month to the next.`,
+    'The main categories stay the same from month to month, with one or two seasonal categories rotating in.',
+    'In December, the monthly winners go head to head in a year-end final.',
+  ];
+}
 
 /**
  * The phase the site acts on. Previews open voting early so the ballot can be
@@ -163,4 +218,46 @@ export const RC_RULES = [
 export function rcPhaseHere(today: string, vercelEnv = process.env.VERCEL_ENV || process.env.SITE_ENV): RcPhase {
   const phase = rcPhase(today);
   return phase === 'before' && vercelEnv !== 'production' ? 'open' : phase;
+}
+
+/** A round's id ("2027-02") back to the round, or undefined for anything that isn't one. */
+export function rcRoundById(id: string): RcRound | undefined {
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(id)) return undefined;
+  const r = rcRound(`${id}-15`);
+  return r.id === id ? r : undefined;
+}
+
+/** Rounds whose voting has ended by an El Paso date, newest first. A round still open never appears. */
+export function rcClosedRounds(today: string): RcRound[] {
+  const dayAfter = (iso: string) => new Date(Date.parse(`${iso}T12:00:00Z`) + 86400000).toISOString().slice(0, 10);
+  const out: RcRound[] = [];
+  for (let r = RC_FIRST_ROUND; r.closes < today; r = rcRound(dayAfter(r.closes))) out.unshift(r);
+  return out;
+}
+
+export interface RcCategoryResult {
+  slug: string;
+  title: string;
+  total: number;
+  /** Enough votes to name a winner (RC_MIN_TO_SHOW), so a handful of votes never reads as a win. */
+  named: boolean;
+  /** The top two finished level. */
+  tie: boolean;
+  rows: { slug: string; name: string; votes: number; share: number }[];
+}
+
+/** A closed round's results for every category, from the raw tallies. */
+export function rcResults(tallies: Record<string, Record<string, number>>, cats: RcCategory[] = RC_LIVE): RcCategoryResult[] {
+  return cats.map((cat) => {
+    const s = standings(tallies[cat.slug] ?? {}, cat);
+    const named = s.total >= RC_MIN_TO_SHOW;
+    return {
+      slug: cat.slug,
+      title: cat.title,
+      total: s.total,
+      named,
+      tie: named && s.rows.length > 1 && s.rows[0].votes === s.rows[1].votes,
+      rows: named ? s.rows.slice(0, 3) : [],
+    };
+  });
 }

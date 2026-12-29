@@ -7,25 +7,17 @@ import ShareBar from '../components/ShareBar';
 import WeekendDropSignup from '../components/WeekendDropSignup';
 import VoteCategoryGrid from '../components/VoteCategoryGrid';
 import { elPasoToday } from '../content/sponsors';
-import {
-  RC_CLOSES,
-  RC_EDITION,
-  RC_LIVE,
-  RC_OPENS,
-  RC_RULES,
-  RC_YEAR,
-  nominees,
-  rcDateLabel,
-  rcPhaseHere,
-} from '../content/readers-choice';
+import { RC_LIVE, nominees, rcDateLabel, rcPhaseHere, rcRound, rcRules } from '../content/readers-choice';
 
 export const revalidate = 3600;
 
-const TITLE = `El Paso Readers' Choice ${RC_YEAR}`;
+// The site is rebuilt just after midnight every day, so a new month's round shows from the 1st.
+const ROUND = rcRound(elPasoToday());
+const TITLE = `El Paso Readers' Choice ${ROUND.year}`;
 
 export const metadata: Metadata = {
   title: `${TITLE}: vote for the best food and drink in El Paso`,
-  description: `Vote for El Paso's best tacos, Mexican food, coffee, bars and more. Free, no sign-up. The January edition runs through ${rcDateLabel(RC_CLOSES, true)}, then a new ballot every month.`,
+  description: `Vote for El Paso's best tacos, Mexican food, coffee, bars and more. Free, no sign-up. The ${ROUND.label} runs through ${rcDateLabel(ROUND.closes, true)}, then a new ballot every month.`,
   alternates: { canonical: '/vote' },
   openGraph: {
     title: `${TITLE}: who has the best tacos in El Paso?`,
@@ -35,19 +27,21 @@ export const metadata: Metadata = {
 };
 
 export default function VotePage() {
-  const phase = rcPhaseHere(elPasoToday());
+  const today = elPasoToday();
+  const phase = rcPhaseHere(today);
+  const round = rcRound(today);
   const cats = RC_LIVE.map((c) => ({ slug: c.slug, title: c.title, dek: c.dek, count: nominees(c).length }));
   const when =
     phase === 'before'
-      ? `The January edition opens ${rcDateLabel(RC_OPENS)} and runs through ${rcDateLabel(RC_CLOSES, true)}.`
+      ? `The ${round.label} opens ${rcDateLabel(round.opens)} and runs through ${rcDateLabel(round.closes, true)}.`
       : phase === 'open'
-        ? `The January edition is open through ${rcDateLabel(RC_CLOSES, true)}, with a new ballot every month after that. Vote once per category every day.`
-        : 'January voting has closed. See the results in each category.';
+        ? `The ${round.label} is open through ${rcDateLabel(round.closes, true)}, with a new ballot every month after that. Vote once per category every day.`
+        : 'Voting has closed. See the results in each category.';
 
   return (
     <>
       <PageHero
-        eyebrow={`Readers' Choice ${RC_YEAR}: ${RC_EDITION}`}
+        eyebrow={`Readers' Choice ${round.year}: ${round.label}`}
         title="Vote for the best of El Paso"
         dek={`${cats.length} categories, every one a local place from our Eat & Drink guide. ${when}`}
       >
@@ -68,11 +62,14 @@ export default function VotePage() {
           <section aria-labelledby="rules-h" className="max-w-prose">
             <h2 id="rules-h" className="text-2xl">How the vote works</h2>
             <ul className="mt-4 list-disc space-y-3 pl-5 text-ink-soft">
-              {RC_RULES.map((r) => (
+              {rcRules(round).map((r) => (
                 <li key={r} className="leading-relaxed">{r}</li>
               ))}
             </ul>
             <p className="mt-6 leading-relaxed text-ink-soft">
+              <Link href="/vote/results" className="font-bold text-sun hover:text-sun-deep">See each month&rsquo;s winners</Link>.
+            </p>
+            <p className="mt-4 leading-relaxed text-ink-soft">
               Is your favorite missing? <Link href="/submit" className="font-bold text-sun hover:text-sun-deep">Tell us about it</Link>.
               If it is local and open, we will check it and add it to the guide and the ballot.
             </p>
