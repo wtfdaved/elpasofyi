@@ -235,29 +235,33 @@ export function rcClosedRounds(today: string): RcRound[] {
   return out;
 }
 
+type RcRow = { slug: string; name: string; votes: number; share: number };
+
 export interface RcCategoryResult {
   slug: string;
   title: string;
   total: number;
   /** Enough votes to name a winner (RC_MIN_TO_SHOW), so a handful of votes never reads as a win. */
   named: boolean;
-  /** The top two finished level. */
+  /** More than one place finished level at the top. */
   tie: boolean;
-  rows: { slug: string; name: string; votes: number; share: number }[];
+  /** Every place with the top score, A to Z. One unless there is a tie. */
+  winners: RcRow[];
+  /** Up to three places after the winners. */
+  runnersUp: RcRow[];
 }
+
+/** How many runners-up a category shows. */
+export const RC_RUNNERS_UP = 3;
 
 /** A closed round's results for every category, from the raw tallies. */
 export function rcResults(tallies: Record<string, Record<string, number>>, cats: RcCategory[] = RC_LIVE): RcCategoryResult[] {
   return cats.map((cat) => {
     const s = standings(tallies[cat.slug] ?? {}, cat);
     const named = s.total >= RC_MIN_TO_SHOW;
-    return {
-      slug: cat.slug,
-      title: cat.title,
-      total: s.total,
-      named,
-      tie: named && s.rows.length > 1 && s.rows[0].votes === s.rows[1].votes,
-      rows: named ? s.rows.slice(0, 3) : [],
-    };
+    const top = s.rows[0]?.votes ?? 0;
+    const winners = named ? s.rows.filter((r) => r.votes === top) : [];
+    const runnersUp = named ? s.rows.slice(winners.length, winners.length + RC_RUNNERS_UP) : [];
+    return { slug: cat.slug, title: cat.title, total: s.total, named, tie: winners.length > 1, winners, runnersUp };
   });
 }

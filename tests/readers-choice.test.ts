@@ -148,19 +148,41 @@ test('a month shows up in the results only after its voting has closed', () => {
   assert.equal(rcRoundById('../x'), undefined);
 });
 
-test('results name a winner only with enough votes, and say when first place is tied', () => {
+test('results name a winner only with enough votes', () => {
   const cat = RC_LIVE[0];
-  const [a, b, c, d] = nominees(cat);
-  const [win, tie, few] = rcResults(
-    { [cat.slug]: { [a.slug]: 20, [b.slug]: 10, [c.slug]: 5, [d.slug]: 1 } },
-    [cat],
-  ).concat(rcResults({ [cat.slug]: { [a.slug]: 15, [b.slug]: 15 } }, [cat]), rcResults({ [cat.slug]: { [a.slug]: 3 } }, [cat]));
+  const [a, b, c, d, e] = nominees(cat);
+  const [win] = rcResults({ [cat.slug]: { [a.slug]: 20, [b.slug]: 10, [c.slug]: 5, [d.slug]: 2, [e.slug]: 1 } }, [cat]);
   assert.equal(win.named, true);
   assert.equal(win.tie, false);
-  assert.equal(win.rows[0].slug, a.slug);
-  assert.equal(win.rows.length, 3, 'winner and two runners-up');
-  assert.equal(tie.tie, true);
-  assert.equal(few.named, false);
-  assert.deepEqual(few.rows, []);
-  assert.equal(few.total, 3);
+  assert.deepEqual(win.winners.map((r) => r.slug), [a.slug]);
+  assert.deepEqual(win.runnersUp.map((r) => r.slug), [b.slug, c.slug, d.slug], 'three runners-up, the fourth left off');
+  const [few] = rcResults({ [cat.slug]: { [a.slug]: 24 } }, [cat]);
+  assert.equal(few.named, false, 'under 25 votes names nobody');
+  assert.deepEqual(few.winners, []);
+  assert.deepEqual(few.runnersUp, []);
+  assert.equal(few.total, 24);
+});
+
+test('every place tied for first is a winner, then up to three runners-up', () => {
+  const cat = RC_LIVE.find((c) => nominees(c).length >= 8)!;
+  const n = nominees(cat).map((p) => p.slug);
+  for (const ways of [2, 3, 4]) {
+    const t: Record<string, number> = {};
+    n.slice(0, ways).forEach((s) => (t[s] = 10));
+    t[n[ways]] = 6;
+    t[n[ways + 1]] = 5;
+    t[n[ways + 2]] = 4;
+    t[n[ways + 3]] = 3;
+    const [r] = rcResults({ [cat.slug]: t }, [cat]);
+    assert.equal(r.named, true, `${ways}-way`);
+    assert.equal(r.tie, true, `${ways}-way`);
+    assert.deepEqual(r.winners.map((x) => x.slug).sort(), n.slice(0, ways).sort(), `${ways}-way: all tied places win`);
+    assert.ok(r.winners.every((x) => x.votes === 10));
+    assert.deepEqual(r.runnersUp.map((x) => x.slug), [n[ways], n[ways + 1], n[ways + 2]], `${ways}-way: runners-up are the next three`);
+  }
+  // A tie for second is not a tie for first.
+  const [r] = rcResults({ [cat.slug]: { [n[0]]: 20, [n[1]]: 7, [n[2]]: 7 } }, [cat]);
+  assert.equal(r.tie, false);
+  assert.deepEqual(r.winners.map((x) => x.slug), [n[0]]);
+  assert.equal(r.runnersUp.length, 2);
 });
