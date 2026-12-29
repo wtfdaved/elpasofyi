@@ -6,9 +6,10 @@ import { CalendarDays, Car, Sunset } from 'lucide-react';
 import WeatherIcon from './WeatherIcon';
 import { elPasoClock, sunTimes } from '../lib/sun';
 import type { WeatherNow } from '../lib/weather';
+import { useLiveBody } from '../lib/use-live';
 
-type Weather = { ok: true; now: WeatherNow };
-type Border = { ok: true; shortest: { name: string; minutes: number }; updated: string };
+type Weather = { ok: true; now: WeatherNow; fetchedAt?: string };
+type Border = { ok: true; shortest: { name: string; minutes: number }; updated: string; fetchedAt?: string };
 
 /**
  * "Right now in El Paso": the weather at the airport, tonight's sunset, the
@@ -17,25 +18,14 @@ type Border = { ok: true; shortest: { name: string; minutes: number }; updated: 
  * it never does, so the strip never shows a made-up number.
  */
 export default function RightNow({ next }: { next?: { name: string; when: string; href: string } }) {
-  const [weather, setWeather] = useState<Weather | null>(null);
-  const [border, setBorder] = useState<Border | null>(null);
+  const live = useLiveBody<Weather>('/api/weather').report;
+  const weather = live && live.now?.tempF !== null ? live : null;
+  const border = useLiveBody<Border>('/api/border').report;
   const [sunset, setSunset] = useState<string | null>(null);
 
   useEffect(() => {
-    let alive = true;
     const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Denver' });
     setSunset(elPasoClock(sunTimes(today).set));
-    fetch('/api/weather')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => alive && d?.ok && d.now?.tempF !== null && setWeather(d))
-      .catch(() => {});
-    fetch('/api/border')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => alive && d?.ok && setBorder(d))
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
   }, []);
 
   const cell = 'flex h-full min-h-[4.75rem] min-w-0 items-center gap-3 rounded-2xl bg-white/90 px-4 py-3 text-left shadow-card ring-1 ring-black/5 backdrop-blur transition-colors hover:bg-white';
