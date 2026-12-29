@@ -14,6 +14,13 @@ import { PLACES, type Place, type PlaceCategory } from './places';
  * - Votes cannot be bought. Sponsors and featured businesses get no votes, no
  *   spot on the ballot and no help in the standings.
  *
+ * Schedule (David, Dec 28, 2026): the Dec 28 to Jan 31 round is the January
+ * edition. After that Readers' Choice runs monthly: a new ballot each month
+ * from Feb 1, that month's winners named the first week of the next month, and
+ * a December year-end final among the monthly winners. The main categories stay
+ * the same, with one or two seasonal ones rotating in. The dates below are the
+ * January edition's; the monthly rounds will need their own dates and keys.
+ *
  * The voting window and every rule live here so they can be changed in one place.
  */
 
@@ -23,6 +30,8 @@ export const RC_OPENS = '2026-12-28';
 export const RC_CLOSES = '2027-01-31';
 /** When winners are named. Shown on the page, not used in the code. */
 export const RC_WINNERS_WHEN = 'the first week of February 2027';
+/** The round now on the ballot. Shown on the page, not used in the code. */
+export const RC_EDITION = 'January edition';
 
 /** Votes from one network for one category in one day. */
 export const RC_NETWORK_CAP = 8;
@@ -136,11 +145,14 @@ export function rcDateLabel(iso: string, withYear = false): string {
 
 /** The rules as readers see them on /vote. */
 export const RC_RULES = [
-  `Vote once per category each day, from ${rcDateLabel(RC_OPENS)} through ${rcDateLabel(RC_CLOSES, true)}. Come back and vote again tomorrow.`,
+  `This is the January edition. Vote once per category each day, from ${rcDateLabel(RC_OPENS)} through ${rcDateLabel(RC_CLOSES, true)}. Come back and vote again tomorrow.`,
   'Every place on the ballot is one we list on our Eat & Drink guide: local, open and checked at its address. Chains are not on the ballot.',
   'Votes cannot be bought. Sponsors and featured businesses get no extra votes, no better spot on the ballot and no help in the results.',
   `To keep it fair, each network can cast only ${RC_NETWORK_CAP} votes per category per day, and votes from bots or scripts are thrown out.`,
-  `Winners are named ${RC_WINNERS_WHEN}.`,
+  `January winners are named ${RC_WINNERS_WHEN}.`,
+  'After January, Readers\u2019 Choice runs every month. A fresh ballot opens February 1, and each month\u2019s winners are named the first week of the next month.',
+  'The main categories stay the same from month to month, with one or two seasonal categories rotating in.',
+  'In December, the monthly winners go head to head in a year-end final.',
 ];
 
 /**

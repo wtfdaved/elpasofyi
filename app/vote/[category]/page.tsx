@@ -9,6 +9,7 @@ import VoteBallot from '../../components/VoteBallot';
 import { elPasoToday } from '../../content/sponsors';
 import {
   RC_CLOSES,
+  RC_EDITION,
   RC_LIVE,
   RC_OPENS,
   RC_YEAR,
@@ -32,7 +33,7 @@ export async function generateMetadata({ params }: { params: Promise<{ category:
   const title = `${cat.title} in El Paso: Readers' Choice ${RC_YEAR}`;
   return {
     title,
-    description: `Vote for the ${cat.title.replace(/^Best/, 'best')} in El Paso. ${nominees(cat).length} local places are on the ballot. One vote a day through ${rcDateLabel(RC_CLOSES, true)}.`,
+    description: `Vote for the ${cat.title.replace(/^Best/, 'best')} in El Paso. ${nominees(cat).length} local places are on the ballot. One vote a day in the January edition, through ${rcDateLabel(RC_CLOSES, true)}.`,
     alternates: { canonical: `/vote/${cat.slug}` },
     openGraph: { title, description: `${cat.dek} Cast your vote.`, url: `/vote/${cat.slug}` },
   };
@@ -50,7 +51,7 @@ export default async function VoteCategoryPage({ params }: { params: Promise<{ c
 
   return (
     <>
-      <PageHero eyebrow={`Readers' Choice ${RC_YEAR}`} title={cat.title} dek={`${cat.dek} ${places.length} local places are on the ballot.`}>
+      <PageHero eyebrow={`Readers' Choice ${RC_YEAR}: ${RC_EDITION}`} title={cat.title} dek={`${cat.dek} ${places.length} local places are on the ballot.`}>
         <ShareBar
           path={`/vote/${cat.slug}`}
           title={`${cat.title} in El Paso: Readers' Choice`}

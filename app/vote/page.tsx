@@ -9,6 +9,7 @@ import VoteCategoryGrid from '../components/VoteCategoryGrid';
 import { elPasoToday } from '../content/sponsors';
 import {
   RC_CLOSES,
+  RC_EDITION,
   RC_LIVE,
   RC_OPENS,
   RC_RULES,
@@ -24,11 +25,11 @@ const TITLE = `El Paso Readers' Choice ${RC_YEAR}`;
 
 export const metadata: Metadata = {
   title: `${TITLE}: vote for the best food and drink in El Paso`,
-  description: `Vote for El Paso's best tacos, Mexican food, breakfast, coffee, bars and more. Free, no sign-up, one vote per category each day through ${rcDateLabel(RC_CLOSES, true)}.`,
+  description: `Vote for El Paso's best tacos, Mexican food, coffee, bars and more. Free, no sign-up. The January edition runs through ${rcDateLabel(RC_CLOSES, true)}, then a new ballot every month.`,
   alternates: { canonical: '/vote' },
   openGraph: {
     title: `${TITLE}: who has the best tacos in El Paso?`,
-    description: 'Vote for your favorite local places. One vote per category each day.',
+    description: 'Vote for your favorite local places every month. One vote per category each day.',
     url: '/vote',
   },
 };
@@ -38,15 +39,15 @@ export default function VotePage() {
   const cats = RC_LIVE.map((c) => ({ slug: c.slug, title: c.title, dek: c.dek, count: nominees(c).length }));
   const when =
     phase === 'before'
-      ? `Voting opens ${rcDateLabel(RC_OPENS)} and runs through ${rcDateLabel(RC_CLOSES, true)}.`
+      ? `The January edition opens ${rcDateLabel(RC_OPENS)} and runs through ${rcDateLabel(RC_CLOSES, true)}.`
       : phase === 'open'
-        ? `Voting is open through ${rcDateLabel(RC_CLOSES, true)}. Vote once per category every day.`
-        : 'Voting has closed. See the results in each category.';
+        ? `The January edition is open through ${rcDateLabel(RC_CLOSES, true)}, with a new ballot every month after that. Vote once per category every day.`
+        : 'January voting has closed. See the results in each category.';
 
   return (
     <>
       <PageHero
-        eyebrow={`Readers' Choice ${RC_YEAR}`}
+        eyebrow={`Readers' Choice ${RC_YEAR}: ${RC_EDITION}`}
         title="Vote for the best of El Paso"
         dek={`${cats.length} categories, every one a local place from our Eat & Drink guide. ${when}`}
       >
