@@ -6,7 +6,7 @@ import { Trophy } from 'lucide-react';
 
 type Round = { id: string; label: string; year: number; opens: string; closes: string; winnersWhen: string };
 type Row = { slug: string; name: string; votes: number; share: number };
-type CatResult = { slug: string; title: string; total: number; named: boolean; tie: boolean; rows: Row[] };
+type CatResult = { slug: string; title: string; total: number; named: boolean; tie: boolean; winners: Row[]; runnersUp: Row[] };
 type RoundResults = { round: string; label?: string; closed: boolean; ready?: boolean; min?: number; results: CatResult[] | null };
 
 /**
@@ -73,28 +73,23 @@ export default function VoteResults({ firstLabel, firstNext }: { firstLabel: str
                     ) : (
                       <>
                         <p className="mt-2 text-lg font-bold">
-                          <Link href={`/eat/${c.rows[0].slug}`} className="hover:text-sun-deep">
-                            {c.rows[0].name}
-                          </Link>
-                          {c.tie && (
-                            <>
-                              {' '}and{' '}
-                              <Link href={`/eat/${c.rows[1].slug}`} className="hover:text-sun-deep">
-                                {c.rows[1].name}
+                          {c.winners.map((w, i) => (
+                            <span key={w.slug}>
+                              {i > 0 && (i === c.winners.length - 1 ? ' and ' : ', ')}
+                              <Link href={`/eat/${w.slug}`} className="hover:text-sun-deep">
+                                {w.name}
                               </Link>
-                            </>
-                          )}
+                            </span>
+                          ))}
                         </p>
                         <p className="text-sm text-ink-soft">
-                          {c.tie ? `Tied for first with ${c.rows[0].share}% each` : `${c.rows[0].share}% of the vote`}
+                          {c.tie
+                            ? `${c.winners.length === 2 ? 'Tied' : `${c.winners.length}-way tie`} for first, ${c.winners[0].share}% each`
+                            : `${c.winners[0].share}% of the vote`}
                         </p>
-                        {c.rows.slice(c.tie ? 2 : 1).length > 0 && (
+                        {c.runnersUp.length > 0 && (
                           <p className="mt-3 text-sm text-ink-soft">
-                            Runners-up:{' '}
-                            {c.rows
-                              .slice(c.tie ? 2 : 1)
-                              .map((x) => `${x.name} (${x.share}%)`)
-                              .join(', ')}
+                            Runners-up: {c.runnersUp.map((x) => `${x.name} (${x.share}%)`).join(', ')}
                           </p>
                         )}
                         <p className="mt-3 text-xs text-ink-faint">{c.total.toLocaleString()} votes</p>

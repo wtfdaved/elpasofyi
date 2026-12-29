@@ -176,7 +176,7 @@ test('results: nothing for a month still open, then that month\'s final results 
     assert.equal(r.status, 200);
     const mine = r.body.results.find((x: { slug: string }) => x.slug === cat.slug);
     assert.equal(mine.named, true);
-    assert.equal(mine.rows[0].slug, a.slug);
+    assert.deepEqual(mine.winners.map((x: { slug: string }) => x.slug), [a.slug]);
     assert.equal(mine.total, 30);
     r = await get('?round=2027-02');
     assert.equal(r.body.closed, false);
