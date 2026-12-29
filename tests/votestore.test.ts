@@ -104,12 +104,12 @@ test('at midnight Jan 31 to Feb 1 (El Paso time) votes move to the February roun
   const cat = RC_LIVE[0];
   const [a, b] = nominees(cat);
   const device = 'device-midnight-0001';
-  const post = (place: string) =>
+  const post = (place: string, round: string) =>
     api.votePost(
       new Request('https://elpaso.test/api/vote', {
         method: 'POST',
         headers: { origin: 'https://elpaso.test', host: 'elpaso.test', 'content-type': 'application/json', 'cf-connecting-ip': '192.0.2.44' },
-        body: JSON.stringify({ category: cat.slug, place, device }),
+        body: JSON.stringify({ category: cat.slug, place, device, round }),
       }),
     );
   const get = async () =>
@@ -123,8 +123,8 @@ test('at midnight Jan 31 to Feb 1 (El Paso time) votes move to the February roun
   // Jan 31, 11:59 PM El Paso (MST, UTC-7) is Feb 1 06:59 UTC.
   mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-02-01T06:59:00Z') });
   try {
-    assert.equal((await post(a.slug)).status, 200);
-    assert.equal((await post(b.slug)).status, 409, 'one vote per category per day still holds');
+    assert.equal((await post(a.slug, '2027-01')).status, 200);
+    assert.equal((await post(b.slug, '2027-01')).status, 409, 'one vote per category per day still holds');
     let g = await get();
     assert.equal(g.round, '2027-01');
     assert.equal(g.phase, 'open');
@@ -138,8 +138,8 @@ test('at midnight Jan 31 to Feb 1 (El Paso time) votes move to the February roun
     assert.equal(g.phase, 'open');
     assert.deepEqual(g.voted, {}, 'a new round starts with nobody marked as voted');
     assert.equal(g.standings.total, 0, 'February standings start from zero');
-    assert.equal((await post(b.slug)).status, 200);
-    assert.equal((await post(a.slug)).status, 409);
+    assert.equal((await post(b.slug, '2027-02')).status, 200);
+    assert.equal((await post(a.slug, '2027-02')).status, 409);
 
     assert.deepEqual(await fake.redis(['HGETALL', `rc:test:2027:tally:${cat.slug}`]), janBefore, 'January tally unchanged');
     assert.deepEqual(await store.tally('2027-02', cat.slug), { [b.slug]: 1 });
@@ -182,6 +182,51 @@ test('results: nothing for a month still open, then that month\'s final results 
     assert.equal(r.body.closed, false);
     assert.equal(r.body.results, null);
     assert.equal((await get('?round=nope')).status, 404);
+  } finally {
+    mock.timers.reset();
+  }
+});
+
+test('a ballot left open from January, or naming no month, is turned back on Feb 1 and counts nowhere', { skip }, async () => {
+  const api = await import('../app/lib/vote-api.ts');
+  const { RC_LIVE, nominees } = await import('../app/content/readers-choice.ts');
+  const cat = RC_LIVE[2];
+  const [a] = nominees(cat);
+  const device = 'device-stale-tab-0001';
+  const post = (body: Record<string, unknown>) =>
+    api.votePost(
+      new Request('https://elpaso.test/api/vote', {
+        method: 'POST',
+        headers: { origin: 'https://elpaso.test', host: 'elpaso.test', 'content-type': 'application/json', 'cf-connecting-ip': '192.0.2.55' },
+        body: JSON.stringify({ category: cat.slug, place: a.slug, device, ...body }),
+      }),
+    );
+  const keys = async () => (await fake.redis(['KEYS', `rc:test:*:${cat.slug}*`])) as string[];
+  try {
+    // Feb 1, 8:00 AM El Paso. The tab was opened on Jan 31 and still says January.
+    mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-02-01T15:00:00Z') });
+    for (const [round, kind] of [
+      ['2027-01', 'last month'],
+      [undefined, 'no month'],
+      ['', 'empty month'],
+      ['2027-13', 'not a month'],
+      ['2027-05', 'a month that has not started'],
+      [202702, 'a number, not a month id'],
+    ] as const) {
+      const res = await post(round === undefined ? {} : { round });
+      const body = (await res.json()) as { ok: boolean; roundChanged?: boolean; round?: string; error?: string };
+      assert.equal(res.status, 409, kind);
+      assert.equal(body.ok, false, kind);
+      assert.equal(body.roundChanged, true, kind);
+      assert.equal(body.round, '2027-02', `${kind}: tells the ballot the current month`);
+      if (round === '2027-01') assert.match(body.error!, /January edition has closed.*February edition ballot/);
+      else assert.match(body.error!, /out of date/);
+    }
+    assert.deepEqual(await keys(), [], 'nothing was written: no tally, no lock, no network count');
+    // The reader picks again on the February ballot, and that vote counts once, in February.
+    assert.equal((await post({ round: '2027-02' })).status, 200);
+    assert.deepEqual(await store.tally('2027-02', cat.slug), { [a.slug]: 1 });
+    assert.deepEqual(await store.tally('2027', cat.slug), {}, 'January untouched');
   } finally {
     mock.timers.reset();
   }
