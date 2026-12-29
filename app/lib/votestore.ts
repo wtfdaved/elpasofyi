@@ -154,3 +154,29 @@ export async function storePing(): Promise<boolean> {
     return false;
   }
 }
+
+/**
+ * A round's ballot, saved once: the first call writes it (only if no ballot is
+ * there yet) and every call, the first included, answers with the one stored.
+ * So a round's nominee list is fixed the day it opens and never changes after,
+ * whatever happens to the Eat list. One script, so two first visitors at the
+ * same moment still save one list.
+ */
+export const BALLOT_SCRIPT = `
+redis.call('SET', KEYS[1], ARGV[1], 'NX')
+return redis.call('GET', KEYS[1])
+`;
+
+/** Saves a round's ballot (JSON) if none is saved yet, and returns the saved one. */
+export async function saveBallotOnce(round: string, ballotJson: string): Promise<string | null> {
+  const { prefix } = storeConfig();
+  const [saved] = await pipeline([['EVAL', BALLOT_SCRIPT, 1, `${prefix}:${round}:ballot`, ballotJson]]);
+  return typeof saved === 'string' ? saved : null;
+}
+
+/** A round's saved ballot (JSON), or null when none was saved. Never writes. */
+export async function readBallot(round: string): Promise<string | null> {
+  const { prefix } = storeConfig();
+  const [saved] = await pipeline([['GET', `${prefix}:${round}:ballot`]]);
+  return typeof saved === 'string' ? saved : null;
+}

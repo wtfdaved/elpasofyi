@@ -129,7 +129,7 @@ export default function VoteBallot({
     }
   };
 
-  const votedName = places.find((p) => p.slug === voted)?.name;
+  const votedName = (onBallot.find((p) => p.slug === voted) ?? places.find((p) => p.slug === voted))?.name;
   // Voting needs the live service to say open; a missing or unknown phase stays closed.
   const shown = livePhase ?? phase;
   const canVote = livePhase === 'open' && ready === true && !voted && Boolean(round);

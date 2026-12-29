@@ -5,21 +5,54 @@
  */
 import { elPasoToday } from '../content/sponsors';
 import {
-  RC_LIVE,
   RC_MIN_TO_SHOW,
   RC_NETWORK_CAP,
   RC_SHOW_TOP,
-  nominees,
-  rcCategory,
   rcClosedRounds,
-  rcResults,
   rcRound,
   rcRoundById,
   rcPhaseHere,
-  standings,
-  voteProblem,
+  type RcRound,
 } from '../content/readers-choice';
-import { castVote, storeConfig, tallies, tally, votedToday } from './votestore';
+import { castVote, readBallot, saveBallotOnce, storeConfig, tallies, tally, votedToday } from './votestore';
+import {
+  ballotCategory,
+  ballotResults,
+  ballotSeed,
+  ballotStandings,
+  ballotVoteProblem,
+  codeBallot,
+  ballotFromDirectory,
+  parseBallot,
+  type SavedBallot,
+} from './rc-ballot';
+
+// A round's ballot never changes once saved, so each server keeps the copy it read.
+const ballots = new Map<string, SavedBallot>();
+
+/**
+ * The open round's ballot: saved on the round's first request (its opening
+ * day) and read back after that. Counting and checking always use this list.
+ */
+async function openBallot(round: RcRound, today: string): Promise<SavedBallot> {
+  const hit = ballots.get(round.id);
+  if (hit) return hit;
+  const seed = ballotSeed(round.id, today);
+  const saved = parseBallot(await saveBallotOnce(round.key, JSON.stringify(seed)), round.id);
+  const ballot = saved ?? seed;
+  if (saved) ballots.set(round.id, saved);
+  return ballot;
+}
+
+/** A closed round's ballot: the one saved while it was open, else the one in code, else today's Eat list. Never writes. */
+async function closedBallot(round: RcRound): Promise<SavedBallot> {
+  const hit = ballots.get(round.id);
+  if (hit) return hit;
+  const saved = parseBallot(await readBallot(round.key), round.id);
+  const ballot = saved ?? codeBallot(round.id) ?? ballotFromDirectory(round.id, round.opens);
+  ballots.set(round.id, ballot);
+  return ballot;
+}
 
 const json = (data: unknown, status = 200) =>
   Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -57,16 +90,18 @@ export async function voteGet(req: Request) {
   if (!ready) return json({ phase, round: round.id, roundLabel: round.label, ready, voted: {}, standings: null });
 
   try {
+    const saved = await openBallot(round, today);
     const okDevice = /^[a-z0-9-]{8,64}$/.test(device);
     const voted = okDevice
-      ? await votedToday({ round: round.key, day: today, device, categories: category ? [category] : RC_LIVE.map((c) => c.slug) })
+      ? await votedToday({ round: round.key, day: today, device, categories: category ? [category] : saved.categories.map((c) => c.slug) })
       : {};
     let board = null;
-    const cat = category ? rcCategory(category) : undefined;
-    // This month's ballot for the category, so a page left open into a new month shows the new month's places.
-    const ballot = cat ? nominees(cat).map((p) => p.slug) : undefined;
+    const cat = category ? ballotCategory(saved, category) : undefined;
+    // This month's saved ballot for the category, with each place's details, so a
+    // page built before a nominee was added, or left open into a new month, shows the right places.
+    const ballot = cat ? cat.nominees : undefined;
     if (cat) {
-      const s = standings(await tally(round.key, cat.slug), cat);
+      const s = ballotStandings(await tally(round.key, cat.slug), cat);
       const show = phase === 'closed' || s.total >= RC_MIN_TO_SHOW;
       board = { total: s.total, show, min: RC_MIN_TO_SHOW, rows: show ? s.rows.slice(0, RC_SHOW_TOP) : [] };
     }
@@ -88,15 +123,17 @@ export async function votePost(req: Request) {
   } catch {
     return json({ ok: false, error: 'Bad request.' }, 400);
   }
-  const problem = voteProblem(body);
-  if (problem) return json({ ok: false, error: problem }, 400);
-  const { category, place, device } = body as { category: string; place: string; device: string };
-
   // The ballot says which month it is voting in. A ballot left open from last
   // month, or one that names no month, is turned back so its pick never lands
   // in a different month. The reader is shown this month's ballot to pick again.
   const round = rcRound(today);
-  const sent = (body as { round?: unknown }).round;
+  let saved: SavedBallot;
+  try {
+    saved = await openBallot(round, today);
+  } catch {
+    return json({ ok: false, error: 'Your vote didn\u2019t go through. Please try again.' }, 503);
+  }
+  const sent = (body as { round?: unknown } | null)?.round;
   if (sent !== round.id) {
     const sentRound = typeof sent === 'string' ? rcRoundById(sent) : undefined;
     const old = sentRound && sentRound.closes < today ? sentRound : undefined;
@@ -113,6 +150,10 @@ export async function votePost(req: Request) {
       409,
     );
   }
+
+  const problem = ballotVoteProblem(body, saved);
+  if (problem) return json({ ok: false, error: problem }, 400);
+  const { category, place, device } = body as { category: string; place: string; device: string };
 
   try {
     const result = await castVote({ round: round.key, day: today, category, place, device, ip: clientIp(req), cap: RC_NETWORK_CAP });
@@ -142,7 +183,8 @@ export async function voteResults(req: Request) {
   if (!closed.some((r) => r.id === round.id)) return json({ round: round.id, closed: false, results: null });
   if (!storeConfig().ready) return json({ round: round.id, closed: true, ready: false, results: null }, 503);
   try {
-    const results = rcResults(await tallies(round.key, RC_LIVE.map((c) => c.slug)));
+    const saved = await closedBallot(round);
+    const results = ballotResults(await tallies(round.key, saved.categories.map((c) => c.slug)), saved);
     return Response.json(
       { round: round.id, label: round.label, closed: true, ready: true, min: RC_MIN_TO_SHOW, results },
       { headers: { 'Cache-Control': 'public, max-age=300, s-maxage=600' } },
