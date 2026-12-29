@@ -148,3 +148,41 @@ test('at midnight Jan 31 to Feb 1 (El Paso time) votes move to the February roun
     mock.timers.reset();
   }
 });
+
+test('results: nothing for a month still open, then that month\'s final results once it closes', { skip }, async () => {
+  const api = await import('../app/lib/vote-api.ts');
+  const { RC_LIVE, nominees } = await import('../app/content/readers-choice.ts');
+  const cat = RC_LIVE[1];
+  const [a, b] = nominees(cat);
+  // Made-up tallies, written straight to the test store: 30 votes in January, 4 in February.
+  await fake.redis(['HSET', `rc:test:2027:tally:${cat.slug}`, a.slug, '18', b.slug, '12']);
+  await fake.redis(['HSET', `rc:test:2027-02:tally:${cat.slug}`, b.slug, '4']);
+  const get = async (q = '') => {
+    const res = await api.voteResults(new Request(`https://elpaso.test/api/vote/results${q}`));
+    return { status: res.status, body: (await res.json()) as any };
+  };
+  try {
+    // Jan 31, 11:59 PM El Paso: January is still open.
+    mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-02-01T06:59:00Z') });
+    assert.deepEqual((await get()).body.rounds, []);
+    let r = await get('?round=2027-01');
+    assert.equal(r.body.closed, false);
+    assert.equal(r.body.results, null, 'no standings leak out of an open month');
+
+    // Feb 1, 12:00 AM: January's results are final and can be shown. February's cannot.
+    mock.timers.setTime(Date.parse('2027-02-01T07:00:00Z'));
+    assert.deepEqual((await get()).body.rounds.map((x: { id: string }) => x.id), ['2027-01']);
+    r = await get('?round=2027-01');
+    assert.equal(r.status, 200);
+    const mine = r.body.results.find((x: { slug: string }) => x.slug === cat.slug);
+    assert.equal(mine.named, true);
+    assert.equal(mine.rows[0].slug, a.slug);
+    assert.equal(mine.total, 30);
+    r = await get('?round=2027-02');
+    assert.equal(r.body.closed, false);
+    assert.equal(r.body.results, null);
+    assert.equal((await get('?round=nope')).status, 404);
+  } finally {
+    mock.timers.reset();
+  }
+});

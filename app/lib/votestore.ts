@@ -131,6 +131,20 @@ export async function tally(round: string, category: string): Promise<Record<str
   return out;
 }
 
+/** Raw tallies for several categories of one round, in one request. */
+export async function tallies(round: string, categories: string[]): Promise<Record<string, Record<string, number>>> {
+  const { prefix } = storeConfig();
+  const flats = await pipeline(categories.map((c) => ['HGETALL', `${prefix}:${round}:tally:${c}`]));
+  const out: Record<string, Record<string, number>> = {};
+  categories.forEach((c, i) => {
+    const flat = flats[i];
+    const t: Record<string, number> = {};
+    if (Array.isArray(flat)) for (let j = 0; j + 1 < flat.length; j += 2) t[String(flat[j])] = Number(flat[j + 1]);
+    out[c] = t;
+  });
+  return out;
+}
+
 /** A read-only check that the database answers. */
 export async function storePing(): Promise<boolean> {
   try {

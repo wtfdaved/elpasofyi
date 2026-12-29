@@ -219,3 +219,45 @@ export function rcPhaseHere(today: string, vercelEnv = process.env.VERCEL_ENV ||
   const phase = rcPhase(today);
   return phase === 'before' && vercelEnv !== 'production' ? 'open' : phase;
 }
+
+/** A round's id ("2027-02") back to the round, or undefined for anything that isn't one. */
+export function rcRoundById(id: string): RcRound | undefined {
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(id)) return undefined;
+  const r = rcRound(`${id}-15`);
+  return r.id === id ? r : undefined;
+}
+
+/** Rounds whose voting has ended by an El Paso date, newest first. A round still open never appears. */
+export function rcClosedRounds(today: string): RcRound[] {
+  const dayAfter = (iso: string) => new Date(Date.parse(`${iso}T12:00:00Z`) + 86400000).toISOString().slice(0, 10);
+  const out: RcRound[] = [];
+  for (let r = RC_FIRST_ROUND; r.closes < today; r = rcRound(dayAfter(r.closes))) out.unshift(r);
+  return out;
+}
+
+export interface RcCategoryResult {
+  slug: string;
+  title: string;
+  total: number;
+  /** Enough votes to name a winner (RC_MIN_TO_SHOW), so a handful of votes never reads as a win. */
+  named: boolean;
+  /** The top two finished level. */
+  tie: boolean;
+  rows: { slug: string; name: string; votes: number; share: number }[];
+}
+
+/** A closed round's results for every category, from the raw tallies. */
+export function rcResults(tallies: Record<string, Record<string, number>>, cats: RcCategory[] = RC_LIVE): RcCategoryResult[] {
+  return cats.map((cat) => {
+    const s = standings(tallies[cat.slug] ?? {}, cat);
+    const named = s.total >= RC_MIN_TO_SHOW;
+    return {
+      slug: cat.slug,
+      title: cat.title,
+      total: s.total,
+      named,
+      tie: named && s.rows.length > 1 && s.rows[0].votes === s.rows[1].votes,
+      rows: named ? s.rows.slice(0, 3) : [],
+    };
+  });
+}
