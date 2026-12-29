@@ -7,17 +7,7 @@ import ShareBar from '../../components/ShareBar';
 import WeekendDropSignup from '../../components/WeekendDropSignup';
 import VoteBallot from '../../components/VoteBallot';
 import { elPasoToday } from '../../content/sponsors';
-import {
-  RC_CLOSES,
-  RC_EDITION,
-  RC_LIVE,
-  RC_OPENS,
-  RC_YEAR,
-  nominees,
-  rcCategory,
-  rcDateLabel,
-  rcPhaseHere,
-} from '../../content/readers-choice';
+import { RC_LIVE, nominees, rcCategory, rcDateLabel, rcPhaseHere, rcRound } from '../../content/readers-choice';
 
 export const revalidate = 3600;
 export const dynamicParams = false;
@@ -30,10 +20,11 @@ export async function generateMetadata({ params }: { params: Promise<{ category:
   const { category } = await params;
   const cat = rcCategory(category);
   if (!cat) return {};
-  const title = `${cat.title} in El Paso: Readers' Choice ${RC_YEAR}`;
+  const round = rcRound(elPasoToday());
+  const title = `${cat.title} in El Paso: Readers' Choice ${round.year}`;
   return {
     title,
-    description: `Vote for the ${cat.title.replace(/^Best/, 'best')} in El Paso. ${nominees(cat).length} local places are on the ballot. One vote a day in the January edition, through ${rcDateLabel(RC_CLOSES, true)}.`,
+    description: `Vote for the ${cat.title.replace(/^Best/, 'best')} in El Paso. ${nominees(cat).length} local places are on the ballot. One vote a day in the ${round.label}, through ${rcDateLabel(round.closes, true)}.`,
     alternates: { canonical: `/vote/${cat.slug}` },
     openGraph: { title, description: `${cat.dek} Cast your vote.`, url: `/vote/${cat.slug}` },
   };
@@ -44,14 +35,16 @@ export default async function VoteCategoryPage({ params }: { params: Promise<{ c
   const cat = rcCategory(category);
   if (!cat) notFound();
 
-  const phase = rcPhaseHere(elPasoToday());
+  const today = elPasoToday();
+  const phase = rcPhaseHere(today);
+  const round = rcRound(today);
   const i = RC_LIVE.findIndex((c) => c.slug === cat.slug);
   const next = RC_LIVE[(i + 1) % RC_LIVE.length];
   const places = nominees(cat).map((p) => ({ slug: p.slug, name: p.name, kind: p.kind, area: p.area }));
 
   return (
     <>
-      <PageHero eyebrow={`Readers' Choice ${RC_YEAR}: ${RC_EDITION}`} title={cat.title} dek={`${cat.dek} ${places.length} local places are on the ballot.`}>
+      <PageHero eyebrow={`Readers' Choice ${round.year}: ${round.label}`} title={cat.title} dek={`${cat.dek} ${places.length} local places are on the ballot.`}>
         <ShareBar
           path={`/vote/${cat.slug}`}
           title={`${cat.title} in El Paso: Readers' Choice`}
@@ -68,7 +61,7 @@ export default async function VoteCategoryPage({ params }: { params: Promise<{ c
             title={cat.title}
             places={places}
             phase={phase}
-            opensLabel={rcDateLabel(RC_OPENS)}
+            opensLabel={rcDateLabel(round.opens)}
             next={next.slug !== cat.slug ? { slug: next.slug, title: next.title } : undefined}
           />
           <aside className="space-y-6">

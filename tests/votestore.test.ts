@@ -1,7 +1,7 @@
 // Readers' Choice vote saving, against a local redis-server dressed up as
 // Upstash (tests/helpers/fake-upstash.ts). Never touches the real database.
 // Skipped when redis-server isn't installed (as on GitHub's runners).
-import { test, before, after } from 'node:test';
+import { test, before, after, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
 
@@ -32,9 +32,9 @@ const DAY = '2026-12-28';
 let n = 0;
 /** A fresh category for each test, so they don't share counts. */
 const vote = (category: string, device: string, place = 'some-place', ip = '203.0.113.7', cap = 8) =>
-  store.castVote({ year: 2026, day: DAY, category, place, device, ip, cap });
-const tallyOf = (category: string) => store.tally(2026, category);
-const voted = (category: string, device: string) => store.votedToday({ year: 2026, day: DAY, device, categories: [category] });
+  store.castVote({ round: '2026', day: DAY, category, place, device, ip, cap });
+const tallyOf = (category: string) => store.tally('2026', category);
+const voted = (category: string, device: string) => store.votedToday({ round: '2026', day: DAY, device, categories: [category] });
 const fresh = () => `cat${++n}`;
 
 test('a vote counts once, and a second vote from the same browser is refused', { skip }, async () => {
@@ -96,4 +96,55 @@ test('outside the live site, every key is written under rc:test', { skip }, asyn
   const keys = (await fake.redis(['KEYS', '*'])) as string[];
   assert.ok(keys.length > 0);
   for (const k of keys) assert.ok(k.startsWith('rc:test:'), k);
+});
+
+test('at midnight Jan 31 to Feb 1 (El Paso time) votes move to the February round and January is never touched', { skip }, async () => {
+  const api = await import('../app/lib/vote-api.ts');
+  const { RC_LIVE, nominees } = await import('../app/content/readers-choice.ts');
+  const cat = RC_LIVE[0];
+  const [a, b] = nominees(cat);
+  const device = 'device-midnight-0001';
+  const post = (place: string) =>
+    api.votePost(
+      new Request('https://elpaso.test/api/vote', {
+        method: 'POST',
+        headers: { origin: 'https://elpaso.test', host: 'elpaso.test', 'content-type': 'application/json', 'cf-connecting-ip': '192.0.2.44' },
+        body: JSON.stringify({ category: cat.slug, place, device }),
+      }),
+    );
+  const get = async () =>
+    (await (await api.voteGet(new Request(`https://elpaso.test/api/vote?category=${cat.slug}&device=${device}`))).json()) as {
+      phase: string;
+      round: string;
+      voted: Record<string, string>;
+      standings: { total: number };
+    };
+
+  // Jan 31, 11:59 PM El Paso (MST, UTC-7) is Feb 1 06:59 UTC.
+  mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-02-01T06:59:00Z') });
+  try {
+    assert.equal((await post(a.slug)).status, 200);
+    assert.equal((await post(b.slug)).status, 409, 'one vote per category per day still holds');
+    let g = await get();
+    assert.equal(g.round, '2027-01');
+    assert.equal(g.phase, 'open');
+    assert.equal(g.voted[cat.slug], a.slug);
+    const janBefore = await fake.redis(['HGETALL', `rc:test:2027:tally:${cat.slug}`]);
+
+    // One minute later it is Feb 1, 12:00 AM: a fresh round, so the same browser can vote again.
+    mock.timers.setTime(Date.parse('2027-02-01T07:00:00Z'));
+    g = await get();
+    assert.equal(g.round, '2027-02');
+    assert.equal(g.phase, 'open');
+    assert.deepEqual(g.voted, {}, 'a new round starts with nobody marked as voted');
+    assert.equal(g.standings.total, 0, 'February standings start from zero');
+    assert.equal((await post(b.slug)).status, 200);
+    assert.equal((await post(a.slug)).status, 409);
+
+    assert.deepEqual(await fake.redis(['HGETALL', `rc:test:2027:tally:${cat.slug}`]), janBefore, 'January tally unchanged');
+    assert.deepEqual(await store.tally('2027-02', cat.slug), { [b.slug]: 1 });
+    assert.deepEqual(await store.tally('2027', cat.slug), { [a.slug]: 1 });
+  } finally {
+    mock.timers.reset();
+  }
 });
