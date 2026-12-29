@@ -65,6 +65,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/weather`, changeFrequency: 'daily', priority: 0.6 },
     { url: `${base}/border-wait-times`, changeFrequency: 'hourly', priority: 0.6 },
     { url: `${base}/vote`, changeFrequency: 'daily', priority: 0.8 },
+    { url: `${base}/vote/results`, changeFrequency: 'weekly', priority: 0.6 },
     ...RC_LIVE.map((c) => ({ url: `${base}/vote/${c.slug}`, changeFrequency: 'daily' as const, priority: 0.6 })),
     { url: `${base}/venues`, changeFrequency: 'monthly', priority: 0.7, ...withDate(VENUES_CHECKED) },
     ...VENUES.map((v) => ({ url: `${base}/venues/${v.slug}`, changeFrequency: 'monthly' as const, priority: 0.6, ...withDate(VENUES_CHECKED) })),

@@ -5,7 +5,7 @@ import { register } from 'node:module';
 
 register('./helpers/resolve-ts.mjs', import.meta.url);
 
-const { RC_LIVE, RC_CATEGORIES, RC_FIRST_OPENS, RC_FIRST_ROUND, nominees, rcPhase, rcRound, rcRules, standings, voteProblem, ballotsFor } = await import(
+const { RC_LIVE, RC_CATEGORIES, RC_FIRST_OPENS, RC_FIRST_ROUND, nominees, rcPhase, rcRound, rcRules, rcClosedRounds, rcRoundById, rcResults, standings, voteProblem, ballotsFor } = await import(
   '../app/content/readers-choice.ts'
 );
 const { PLACES } = await import('../app/content/places.ts');
@@ -133,4 +133,34 @@ test('previews can vote before opening day, the live site cannot', async () => {
   assert.equal(rcPhaseHere('2026-12-01', 'production'), 'before');
   assert.equal(rcPhaseHere('2027-02-01', 'preview'), 'open');
   assert.equal(rcPhaseHere('2027-02-01', 'production'), 'open');
+});
+
+test('a month shows up in the results only after its voting has closed', () => {
+  assert.deepEqual(rcClosedRounds('2026-12-29'), []);
+  assert.deepEqual(rcClosedRounds('2027-01-31'), [], 'January is still open on its last day');
+  assert.deepEqual(rcClosedRounds('2027-02-01').map((r) => r.id), ['2027-01']);
+  assert.deepEqual(rcClosedRounds('2027-02-28').map((r) => r.id), ['2027-01']);
+  assert.deepEqual(rcClosedRounds('2027-04-02').map((r) => r.id), ['2027-03', '2027-02', '2027-01'], 'newest first');
+  assert.equal(rcRoundById('2027-01')?.key, '2027');
+  assert.equal(rcRoundById('2027-02')?.key, '2027-02');
+  assert.equal(rcRoundById('2026-12'), undefined, 'December 2026 is part of the January edition');
+  assert.equal(rcRoundById('2027-13'), undefined);
+  assert.equal(rcRoundById('../x'), undefined);
+});
+
+test('results name a winner only with enough votes, and say when first place is tied', () => {
+  const cat = RC_LIVE[0];
+  const [a, b, c, d] = nominees(cat);
+  const [win, tie, few] = rcResults(
+    { [cat.slug]: { [a.slug]: 20, [b.slug]: 10, [c.slug]: 5, [d.slug]: 1 } },
+    [cat],
+  ).concat(rcResults({ [cat.slug]: { [a.slug]: 15, [b.slug]: 15 } }, [cat]), rcResults({ [cat.slug]: { [a.slug]: 3 } }, [cat]));
+  assert.equal(win.named, true);
+  assert.equal(win.tie, false);
+  assert.equal(win.rows[0].slug, a.slug);
+  assert.equal(win.rows.length, 3, 'winner and two runners-up');
+  assert.equal(tie.tie, true);
+  assert.equal(few.named, false);
+  assert.deepEqual(few.rows, []);
+  assert.equal(few.total, 3);
 });

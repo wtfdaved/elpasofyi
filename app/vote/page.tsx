@@ -67,6 +67,9 @@ export default function VotePage() {
               ))}
             </ul>
             <p className="mt-6 leading-relaxed text-ink-soft">
+              <Link href="/vote/results" className="font-bold text-sun hover:text-sun-deep">See each month&rsquo;s winners</Link>.
+            </p>
+            <p className="mt-4 leading-relaxed text-ink-soft">
               Is your favorite missing? <Link href="/submit" className="font-bold text-sun hover:text-sun-deep">Tell us about it</Link>.
               If it is local and open, we will check it and add it to the guide and the ballot.
             </p>

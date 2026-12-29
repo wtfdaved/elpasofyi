@@ -10,12 +10,15 @@ import {
   RC_NETWORK_CAP,
   RC_SHOW_TOP,
   rcCategory,
+  rcClosedRounds,
+  rcResults,
   rcRound,
+  rcRoundById,
   rcPhaseHere,
   standings,
   voteProblem,
 } from '../content/readers-choice';
-import { castVote, storeConfig, tally, votedToday } from './votestore';
+import { castVote, storeConfig, tallies, tally, votedToday } from './votestore';
 
 const json = (data: unknown, status = 200) =>
   Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -94,5 +97,32 @@ export async function votePost(req: Request) {
     return json({ ok: true });
   } catch {
     return json({ ok: false, error: 'Something went wrong. Try again in a minute.' }, 502);
+  }
+}
+
+/**
+ * GET /api/vote/results?round=2027-01 → that round's final results, every category.
+ * Only for a round whose voting has ended; a round still open gets nothing, so
+ * no one can read a month's standings as a result before it closes.
+ * GET /api/vote/results                → which rounds have results.
+ */
+export async function voteResults(req: Request) {
+  const today = elPasoToday();
+  const closed = rcClosedRounds(today);
+  const id = new URL(req.url).searchParams.get('round') || '';
+  const list = closed.map((r) => ({ id: r.id, label: r.label, year: r.year, opens: r.opens, closes: r.closes, winnersWhen: r.winnersWhen }));
+  if (!id) return json({ rounds: list });
+  const round = rcRoundById(id);
+  if (!round) return json({ error: 'No such round.' }, 404);
+  if (!closed.some((r) => r.id === round.id)) return json({ round: round.id, closed: false, results: null });
+  if (!storeConfig().ready) return json({ round: round.id, closed: true, ready: false, results: null }, 503);
+  try {
+    const results = rcResults(await tallies(round.key, RC_LIVE.map((c) => c.slug)));
+    return Response.json(
+      { round: round.id, label: round.label, closed: true, ready: true, min: RC_MIN_TO_SHOW, results },
+      { headers: { 'Cache-Control': 'public, max-age=300, s-maxage=600' } },
+    );
+  } catch {
+    return json({ round: round.id, closed: true, ready: false, results: null }, 502);
   }
 }

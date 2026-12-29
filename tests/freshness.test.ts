@@ -29,10 +29,11 @@ test('on Cloudflare only the /api addresses run as functions', () => {
   assert.match(build, /include: \['\/api\/\*'\]/);
 });
 
-test('all eight data calls still have a Cloudflare function', () => {
+test('all nine data calls still have a Cloudflare function', () => {
   for (const f of [
     'vote',
     'vote/status',
+    'vote/results',
     'weather',
     'weather/full',
     'border',
