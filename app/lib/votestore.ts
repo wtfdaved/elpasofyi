@@ -50,7 +50,7 @@ export function networkKey(ip: string, day: string): string {
 
 const TWO_DAYS = 60 * 60 * 48;
 
-export type CastResult = 'ok' | 'already' | 'capped' | 'retry';
+export type CastResult = 'ok' | 'already' | 'capped' | 'retry' | 'noballot';
 
 /**
  * The whole vote as one Redis script, so it happens all at once or not at all.
@@ -65,9 +65,16 @@ export type CastResult = 'ok' | 'already' | 'capped' | 'retry';
  * the tally step itself fails, the script takes back the lock and the network
  * count it just added and answers 'retry'. The reader is asked to try again
  * instead of being locked out for the day with no vote counted.
- * KEYS: network counter, browser lock, category tally. ARGV: cap, seconds to keep, place.
+ * A counted vote also marks the round as used (KEYS[4], never removed), so a
+ * month with votes in it is never given a rebuilt nominee list, whatever
+ * category the votes were in. When KEYS[5] is given it is the round's saved
+ * nominee list: with it missing, nothing is counted and the answer is
+ * 'noballot', so every server stops at once, not only those that never read it.
+ * KEYS: network counter, browser lock, category tally, round-used marker, [saved list].
+ * ARGV: cap, seconds to keep, place.
  */
 export const CAST_SCRIPT = `
+if KEYS[5] and redis.call('EXISTS', KEYS[5]) == 0 then return 'noballot' end
 local n = redis.call('INCR', KEYS[1])
 redis.call('EXPIRE', KEYS[1], ARGV[2])
 if n > tonumber(ARGV[1]) then return 'capped' end
@@ -81,6 +88,7 @@ if type(counted) == 'table' and counted.err then
   redis.call('DECR', KEYS[1])
   return 'retry'
 end
+redis.call('SET', KEYS[4], '1')
 return 'ok'
 `;
 
@@ -94,6 +102,8 @@ export async function castVote(opts: {
   device: string;
   ip: string;
   cap: number;
+  /** Count the vote only while the round's saved nominee list is there (every month after January). */
+  needsBallot?: boolean;
 }): Promise<CastResult> {
   const { prefix } = storeConfig();
   const base = `${prefix}:${opts.round}`;
@@ -101,8 +111,9 @@ export async function castVote(opts: {
   const devKey = `${base}:dev:${opts.day}:${opts.category}:${opts.device}`;
   const tallyKey = `${base}:tally:${opts.category}`;
 
-  const [result] = await pipeline([['EVAL', CAST_SCRIPT, 3, netKey, devKey, tallyKey, opts.cap, TWO_DAYS, opts.place]]);
-  if (result === 'ok' || result === 'already' || result === 'capped' || result === 'retry') return result;
+  const keys = [netKey, devKey, tallyKey, `${base}:used`, ...(opts.needsBallot ? [`${base}:ballot`] : [])];
+  const [result] = await pipeline([['EVAL', CAST_SCRIPT, keys.length, ...keys, opts.cap, TWO_DAYS, opts.place]]);
+  if (result === 'ok' || result === 'already' || result === 'capped' || result === 'retry' || result === 'noballot') return result;
   throw new Error('store error');
 }
 
@@ -167,7 +178,11 @@ export async function storePing(): Promise<boolean> {
  * null: the round takes no votes until the list is restored, so votes already
  * cast are never counted against a rebuilt list.
  *
- * KEYS[1] ballot, KEYS[2] marker, KEYS[3..] the round's tallies. ARGV[1] ballot, ARGV[2] when.
+ * Any counted vote, in any category current or since removed, marks the round
+ * as used (see CAST_SCRIPT), and a used round is never given a new list.
+ *
+ * KEYS[1] ballot, KEYS[2] marker, KEYS[3] round-used marker, KEYS[4..] the
+ * round's tallies. ARGV[1] ballot, ARGV[2] when.
  */
 export const BALLOT_SCRIPT = `
 local cur = redis.call('GET', KEYS[1])
@@ -192,7 +207,7 @@ return ARGV[1]
 export async function saveBallotOnce(round: string, ballotJson: string, categories: string[] = []): Promise<string | null> {
   const { prefix } = storeConfig();
   const base = `${prefix}:${round}`;
-  const keys = [`${base}:ballot`, `${base}:ballot-saved`, ...categories.map((c) => `${base}:tally:${c}`)];
+  const keys = [`${base}:ballot`, `${base}:ballot-saved`, `${base}:used`, ...categories.map((c) => `${base}:tally:${c}`)];
   const [saved] = await pipeline([['EVAL', BALLOT_SCRIPT, keys.length, ...keys, ballotJson, new Date().toISOString()]]);
   return typeof saved === 'string' ? saved : null;
 }
