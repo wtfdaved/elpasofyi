@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Check, Share2, Trophy } from 'lucide-react';
 import { SITE } from '../content/site';
 import ShareBar from './ShareBar';
+import { isNewestLoad, placesOnBallot, roundAfterLoad, type ShownRound } from '../lib/ballot-state';
 
 export type BallotPlace = { slug: string; name: string; kind: string; area: string };
 type Row = { slug: string; name: string; votes: number; share: number };
@@ -52,18 +53,34 @@ export default function VoteBallot({
   const [livePhase, setLivePhase] = useState<'before' | 'open' | 'closed' | null>(null);
   // The month this ballot is voting in, from the vote service. Sent with every vote.
   const [round, setRound] = useState('');
+  const [roundLabel, setRoundLabel] = useState('');
+  const [nominees, setNominees] = useState<unknown>(null);
+  const shownRound = useRef<ShownRound>({ id: '', label: '' });
+  const loads = useRef(0);
 
   const load = async () => {
+    const mine = ++loads.current;
     try {
       const res = await fetch(`/api/vote?category=${category}&device=${deviceId()}`, { cache: 'no-store' });
       const data = await res.json();
+      // A slower load that started before a newer one never overwrites it.
+      if (!isNewestLoad(mine, loads.current)) return;
+      const next = roundAfterLoad(shownRound.current, data);
+      shownRound.current = next.round;
+      if (next.changed) {
+        // A new month: the pick on screen was for the old one. Clear it and say so.
+        setPick('');
+        setError(next.notice);
+      }
       setReady(Boolean(data.ready));
       setLivePhase(data.phase === 'open' || data.phase === 'before' || data.phase === 'closed' ? data.phase : 'closed');
       setVoted(data.voted?.[category]);
       setBoard(data.standings ?? null);
-      setRound(typeof data.round === 'string' ? data.round : '');
+      setRound(next.round.id);
+      setRoundLabel(next.round.label);
+      setNominees(data.nominees ?? null);
     } catch {
-      setReady(false);
+      if (isNewestLoad(mine, loads.current)) setReady(false);
     }
   };
 
@@ -78,9 +95,11 @@ export default function VoteBallot({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [category]);
 
+  const onBallot = placesOnBallot(places, nominees);
+
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!pick) return setError('Pick a place first.');
+    if (!pick || !onBallot.some((p) => p.slug === pick)) return setError('Pick a place first.');
     setBusy(true);
     setError('');
     const honeypot = (e.currentTarget.elements.namedItem('website') as unknown as HTMLInputElement | null)?.value ?? '';
@@ -142,13 +161,14 @@ export default function VoteBallot({
         <form onSubmit={submit} className="card p-6 sm:p-8">
           <fieldset disabled={!canVote || busy}>
             <legend className="font-heading text-xl">Pick one</legend>
+            {roundLabel && shown === 'open' && <p className="mt-1 text-sm text-ink-soft">Voting in the {roundLabel}.</p>}
             {shown === 'before' && <p className="mt-2 text-sm text-ink-soft">Voting opens {opensLabel}. Have a look at the ballot until then.</p>}
             {shown === 'closed' && <p className="mt-2 text-sm text-ink-soft">Voting has closed. The results are below.</p>}
             {shown === 'open' && ready === false && (
               <p className="mt-2 text-sm text-ink-soft">The ballot box is not open yet. Check back soon.</p>
             )}
             <ul className="mt-5 grid gap-2 sm:grid-cols-2">
-              {places.map((p) => (
+              {onBallot.map((p) => (
                 <li key={p.slug}>
                   <label
                     className={`flex min-h-[56px] cursor-pointer items-start gap-3 rounded-xl border px-4 py-3 transition-colors ${

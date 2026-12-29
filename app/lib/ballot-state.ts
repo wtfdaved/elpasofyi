@@ -1,0 +1,48 @@
+/**
+ * The parts of the Readers' Choice ballot that decide what it shows after a
+ * load, kept apart from the page so they can be tested without a browser.
+ * See app/components/VoteBallot.tsx.
+ */
+
+/**
+ * Loads are numbered as they start. Only the newest one may change the ballot,
+ * so a slow load that started earlier (say, before midnight) can never
+ * overwrite one that started later.
+ */
+export function isNewestLoad(loadNumber: number, newestStarted: number): boolean {
+  return loadNumber === newestStarted;
+}
+
+export interface ShownRound {
+  /** "2027-02", or '' before the first load answers. */
+  id: string;
+  /** "February edition" */
+  label: string;
+}
+
+/**
+ * What a load means for the month the ballot shows. When the month changed
+ * since the last load, any pick still on screen belongs to the old month, so
+ * the ballot clears it and says so. Nothing is sent: the reader picks again.
+ */
+export function roundAfterLoad(
+  shown: ShownRound,
+  data: { round?: unknown; roundLabel?: unknown },
+): { round: ShownRound; changed: boolean; notice: string } {
+  const id = typeof data.round === 'string' ? data.round : '';
+  const label = typeof data.roundLabel === 'string' ? data.roundLabel : '';
+  const changed = shown.id !== '' && id !== shown.id;
+  const notice = !changed
+    ? ''
+    : shown.label && label
+      ? `The ${shown.label} has closed. This is now the ${label} ballot, so any pick you had was cleared: pick again.`
+      : 'This ballot changed while the page was open, so any pick you had was cleared: pick again.';
+  return { round: { id, label }, changed, notice };
+}
+
+/** The places to show: those the vote service lists for this month, in page order. Without a list, all of them. */
+export function placesOnBallot<T extends { slug: string }>(places: T[], nominees: unknown): T[] {
+  if (!Array.isArray(nominees)) return places;
+  const on = new Set(nominees.filter((s): s is string => typeof s === 'string'));
+  return places.filter((p) => on.has(p.slug));
+}
