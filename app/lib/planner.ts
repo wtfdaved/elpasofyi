@@ -4,7 +4,7 @@ import { PINS } from '../content/pins';
 import { EATERIES, VISITS, type Meal, type Visit } from '../content/visits';
 import { milesBetween } from './geo';
 import { elPasoClock, sunsetOn } from './sun';
-import { mapsUrl } from './links';
+import { mapsUrl, thingMapsUrl } from './links';
 
 /**
  * Builds a day-by-day El Paso plan from our own listings.
@@ -355,7 +355,7 @@ function thingStop(t: Thing, time: string, ctx: Ctx): PlanStop {
     open: openLabel(v.open),
     note: v.dateNotes?.[ctx.md] ?? v.note,
     hop: hopLabel(ctx.lastKey, key),
-    mapsHref: mapsUrl(t.name),
+    mapsHref: thingMapsUrl(t),
   };
   if (PINS[key]) ctx.lastKey = key;
   ctx.usedThings.add(t.slug);
@@ -427,7 +427,7 @@ function runTemplate(tpl: Template, date: string, input: PlanInput, used: { thin
           title: 'Stay for sunset on the dunes',
           detail: 'The light on the gypsum is the reason to stay late. Check the park’s closing time for the day before you plan the drive back.',
           href: `/do/${t.slug}`,
-          mapsHref: mapsUrl(t.name),
+          mapsHref: thingMapsUrl(t),
         });
       } else {
         stops.push(thingStop(t, `Sunset, about ${at}`, ctx));

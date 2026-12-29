@@ -283,7 +283,7 @@ export default function EatPage() {
         {/* Why trust this page */}
         <section className="mt-14 grid gap-3 sm:grid-cols-3" aria-label="How we pick">
           {[
-            { Icon: BadgeCheck, t: 'Every place checked', d: `We checked that each place is open and its address is right, most recently on ${longDate(EAT_CHECKED)}.` },
+            { Icon: BadgeCheck, t: 'Every place checked', d: `We checked that each place is open and its address is right. Each listing shows the day we checked it, and the latest check was ${longDate(EAT_CHECKED)}.` },
             { Icon: HandPlatter, t: 'Written by us', d: 'No paid rankings, no star ratings and no scraped reviews. Just places we would send a friend, and what to order. Sponsors are labeled and kept separate.' },
             { Icon: Scale, t: 'No hours or prices', d: 'They change, and a wrong hour wastes a drive. Price marks are relative: $ is cheap, $$$ is a splurge. Check before you go.' },
           ].map(({ Icon, t, d }) => (

@@ -10,7 +10,7 @@ import AdSlot from '../../components/AdSlot';
 import NearMeSort from '../../components/NearMeSort';
 import ReadAlongSignup from '../../components/ReadAlongSignup';
 import { BEST_LISTS, byZone, getList, listSize, placesFor, thingsFor, type BestList } from '../../content/best-lists';
-import { EAT_CHECKED, type Place } from '../../content/places';
+import { EAT_CHECKED, checkedOn, type Place } from '../../content/places';
 import { THINGS_VERIFIED, type Thing } from '../../content/things-to-do';
 import { PINS } from '../../content/pins';
 import { SITE } from '../../content/site';
@@ -110,7 +110,7 @@ export default async function BestListPage({ params }: { params: Promise<{ slug:
     ? things.map((t) => ({ name: t.name, url: `${SITE.url}/do/${t.slug}` }))
     : places.map((p) => ({ name: p.name, url: `${SITE.url}/eat/${p.slug}` }));
   const grouped = !isDo && list.group !== 'area' && places.length > 12 ? byZone(places) : null;
-  const checked = isDo ? THINGS_VERIFIED : EAT_CHECKED;
+  const checked = isDo ? THINGS_VERIFIED : places.map(checkedOn).sort().at(-1) ?? EAT_CHECKED;
   const related = list.related.map(getList).filter((l): l is BestList => Boolean(l) && listSize(l as BestList) >= 3);
 
   const schema = {
@@ -127,7 +127,7 @@ export default async function BestListPage({ params }: { params: Promise<{ slug:
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       <PageHero eyebrow="Best of El Paso" title={list.title} dek={list.intro}>
         <p className="text-sm text-ink-soft">
-          <strong className="font-semibold text-ink">{items.length} picks.</strong> Listings last checked {longDate(checked)}.
+          <strong className="font-semibold text-ink">{items.length} picks.</strong> {isDo ? `Listings last checked ${longDate(checked)}.` : `Each listing was checked on its own day, most recently ${longDate(checked)}.`}
           City-defining places come first, then A to Z.
         </p>
       </PageHero>

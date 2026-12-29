@@ -7,7 +7,7 @@ import { PLACES, type Place } from '../content/places';
 import { THINGS, type Thing } from '../content/things-to-do';
 import { PINS } from '../content/pins';
 import { allMapPins, mapCounts } from '../lib/mappins';
-import { mapsUrl } from '../lib/links';
+import { mapsUrl, thingMapsUrl } from '../lib/links';
 
 export const metadata: Metadata = {
   title: 'Map of El Paso: Where to Eat, Drink and Go',
@@ -94,7 +94,7 @@ export default function MapPage() {
       area: t.area,
       blurb: t.blurb,
       href: `/do/${t.slug}`,
-      maps: mapsUrl(t.name),
+      maps: thingMapsUrl(t),
       mapsLabel: g === 'daytrips' ? 'Directions' : 'Open in Maps',
     });
   });

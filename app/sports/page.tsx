@@ -7,7 +7,7 @@ import ShareBar from '../components/ShareBar';
 import WeekendDropSignup from '../components/WeekendDropSignup';
 import { DATE_TEAM, SPORTS_CHECKED, TEAMS, upcomingHomeDates } from '../content/sports';
 import GameDayAlertBox from '../components/GameDayAlertBox';
-import { getVenue } from '../content/venues';
+import { alertShowing, getVenue } from '../content/venues';
 import { elPasoDay } from '../lib/weekend';
 import { longDate } from '../lib/links';
 
@@ -69,7 +69,7 @@ export default function SportsPage() {
                         <dd className="inline text-ink-soft">{t.ticketsLine}</dd>
                       </div>
                     </dl>
-                    {t.alert && <GameDayAlertBox alert={t.alert} className="mt-4" />}
+                    {alertShowing(t.alert, today) && <GameDayAlertBox alert={t.alert!} className="mt-4" />}
                     {t.notes.length > 0 && (
                       <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-ink-soft">
                         {t.notes.map((n) => (
@@ -78,9 +78,11 @@ export default function SportsPage() {
                       </ul>
                     )}
                     <div className="mt-4 flex flex-wrap gap-4 text-sm font-semibold">
-                      <a href={t.scheduleUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sun hover:text-sun-deep">
-                        Full schedule <ExternalLink className="h-3.5 w-3.5" />
-                      </a>
+                      {(t.schedules ?? [{ label: 'Full schedule', url: t.scheduleUrl }]).map((sch) => (
+                        <a key={sch.url} href={sch.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sun hover:text-sun-deep">
+                          {sch.label} <ExternalLink className="h-3.5 w-3.5" />
+                        </a>
+                      ))}
                       {t.ticketsUrl && (
                         <a href={t.ticketsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sun hover:text-sun-deep">
                           Official tickets <ExternalLink className="h-3.5 w-3.5" />
@@ -88,7 +90,7 @@ export default function SportsPage() {
                       )}
                       {venue && (
                         <Link href={`/venues/${venue.slug}`} className="text-ink hover:text-sun">
-                          Bag rules and parking →
+                          {t.venueLinkLabel ?? 'Bag rules and parking'} →
                         </Link>
                       )}
                     </div>

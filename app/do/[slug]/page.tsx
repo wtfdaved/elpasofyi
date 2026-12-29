@@ -10,7 +10,7 @@ import { DO_LABELS, THINGS, THINGS_VERIFIED, getThing } from '../../content/thin
 import { SITE } from '../../content/site';
 import PagePhoto from '../../components/PagePhoto';
 import { getPhoto } from '../../content/photos';
-import { longDate, mapsUrl, prettyHost } from '../../lib/links';
+import { longDate, prettyHost, thingMapsUrl } from '../../lib/links';
 import { listsForThing } from '../../content/best-lists';
 import PrintButton from '../../components/PrintButton';
 
@@ -115,7 +115,7 @@ export default async function ThingPage({ params }: { params: Promise<{ slug: st
               <p className="mt-2 text-sm leading-relaxed text-ink">{thing.area}</p>
               <div className="mt-4 flex flex-col gap-2">
                 <a
-                  href={mapsUrl(thing.name)}
+                  href={thingMapsUrl(thing)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 text-sm font-semibold text-sun hover:text-sun-deep"

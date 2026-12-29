@@ -27,7 +27,14 @@ export interface GameDayAlert {
   linkLabel: string;
   /** What the venue's usual rules below are, so nobody mixes them up. */
   usualLabel: string;
+  /** Last El Paso day (YYYY-MM-DD) the notice shows. The site rebuilds daily just after midnight El Paso time. */
+  until: string;
   sources: { label: string; url: string }[];
+}
+
+/** True while a game-day notice still applies on the given El Paso day (YYYY-MM-DD). */
+export function alertShowing(alert: GameDayAlert | undefined, today: string): alert is GameDayAlert {
+  return !!alert && today <= alert.until;
 }
 
 /** Checked Dec 28, 2026 against the Sun Bowl Association's 2026 fan guide, stadium policies and parking pages. */
@@ -42,10 +49,12 @@ export const SUN_BOWL_2026_ALERT: GameDayAlert = {
   href: '/news/sun-bowl-2026-game-day-guide',
   linkLabel: 'Our Sun Bowl game-day guide',
   usualLabel: 'The rest of this page is UTEP\u2019s regular-season football rules.',
+  until: '2026-12-31',
   sources: [
     { label: 'Sun Bowl Association \u2014 2026 Fan Guide (PDF)', url: 'https://sun-bowl-association-production.s3.amazonaws.com/documents/files/000/000/092/original/FINAL_web_version_Fan_guide_2026.pdf' },
     { label: 'Sun Bowl Association \u2014 Stadium policies', url: 'https://sunbowl.org/plan-your-game-day/stadium-policies' },
     { label: 'Sun Bowl Association \u2014 Parking and tailgating', url: 'https://sunbowl.org/plan-your-game-day/parking-and-tailgating' },
+    { label: 'Sun Bowl Association \u2014 Accessibility', url: 'https://sunbowl.org/plan-your-game-day/accessibility' },
   ],
 };
 
@@ -68,6 +77,8 @@ export interface Venue {
   parking: string[];
   tickets: string[];
   access: string[];
+  /** A linked line under Accessibility, for rules that differ for one event. */
+  accessNote?: { text: string; linkLabel: string; url: string; after: string };
   /** The one or two things people most often get wrong. */
   heads: string[];
   /** The venue's own page, for event-by-event rules. */
@@ -255,7 +266,13 @@ export const VENUES: Venue[] = [
       'For UTEP games, UTEP lists free lots too, including the Schuster Garage on the south side for overflow and lot SB10 on the north side for accessible parking, with a free shuttle from SB10 to near the north entrance. Lot names change by game, so check UTEP\u2019s game-day guide.',
     ],
     tickets: [...UTEP_TICKETS, 'The Sun Bowl game itself is run by the Sun Bowl Association, which sells through Ticketmaster from sunbowl.org.'],
-    access: ['Free accessible parking is in SB10, with the shuttle. Accessible seating is spread around the bowl.'],
+    access: ['For UTEP regular-season games: free accessible parking is in SB10, with the shuttle. Accessible seating is spread around the bowl.'],
+    accessNote: {
+      text: 'The Sun Bowl game sets its own accessible parking: free lots SB-10 and SC-2, plus a free shuttle. The',
+      linkLabel: 'Sun Bowl\u2019s accessibility page',
+      url: 'https://sunbowl.org/plan-your-game-day/accessibility',
+      after: 'asks for a state-issued disabled parking tag and a Sun Bowl parking permit, while its 2026 fan guide says a tag or a Sun Bowl disabled parking pass. Check with the Sun Bowl Association before game day.',
+    },
     heads: ['Umbrellas are not allowed, even for a rainy game.', 'UTEP tickets are not sold at the Ticket Center on Mesa.'],
     officialUrl: 'https://utepminers.com/facilities/sun-bowl/2',
     officialLabel: 'UTEP Athletics: Sun Bowl Stadium',

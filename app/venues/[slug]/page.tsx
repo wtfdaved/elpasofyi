@@ -9,13 +9,14 @@ import PrintButton from '../../components/PrintButton';
 import GameDayAlertBox from '../../components/GameDayAlertBox';
 import WeekendDropSignup from '../../components/WeekendDropSignup';
 import { PartnerStayPicks } from '../../components/PartnerStays';
-import { VENUES, VENUES_CHECKED, getVenue } from '../../content/venues';
+import { VENUES, VENUES_CHECKED, alertShowing, getVenue } from '../../content/venues';
 import { TEAMS } from '../../content/sports';
 import { PLACES, type Place } from '../../content/places';
 import { PINS } from '../../content/pins';
 import { milesBetween } from '../../lib/nearby';
 import { SITE } from '../../content/site';
 import { longDate } from '../../lib/links';
+import { elPasoDay } from '../../lib/weekend';
 
 export function generateStaticParams() {
   return VENUES.map((v) => ({ slug: v.slug }));
@@ -84,7 +85,7 @@ export default async function VenuePage({ params }: { params: Promise<{ slug: st
 
         <div className="mt-10 grid gap-12 lg:grid-cols-[1fr_20rem]">
           <div className="min-w-0 max-w-prose">
-            {v.alert && <GameDayAlertBox alert={v.alert} className="mb-8" />}
+            {alertShowing(v.alert, elPasoDay(new Date())) && <GameDayAlertBox alert={v.alert!} className="mb-8" />}
             <section className="rounded-xl2 border-l-4 border-sun bg-white p-5">
               <h2 className="font-heading text-lg">What people get wrong</h2>
               <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-ink-soft">
@@ -134,6 +135,15 @@ export default async function VenuePage({ params }: { params: Promise<{ slug: st
               {v.access.map((a) => (
                 <li key={a}>{a}</li>
               ))}
+              {v.accessNote && (
+                <li>
+                  {v.accessNote.text}{' '}
+                  <a href={v.accessNote.url} target="_blank" rel="noopener noreferrer" className="text-sun underline underline-offset-4 hover:text-sun-deep">
+                    {v.accessNote.linkLabel}
+                  </a>{' '}
+                  {v.accessNote.after}
+                </li>
+              )}
             </ul>
 
             {eats.length > 0 && (
