@@ -36,3 +36,10 @@ test('every neighborhood and guide has a page date', () => {
   for (const g of GUIDES) assert.ok(g.checked || PAGE_DATES[`/guides/${g.slug}`], g.slug);
   for (const g of GUIDES_ES) assert.ok(g.checked || PAGE_DATES[`/es/guides/${g.slug}`], g.slug);
 });
+
+test('a guide edited after its check carries the later date', () => {
+  const byUrl = new Map(sitemap().map((u) => [u.url, new Date(u.lastModified as Date).toISOString().slice(0, 10)]));
+  const later = (a?: string, b?: string) => [a, b].filter(Boolean).sort().reverse()[0];
+  for (const g of GUIDES) assert.equal(byUrl.get(`https://elpaso.fyi/guides/${g.slug}`), later(g.checked, PAGE_DATES[`/guides/${g.slug}`]), g.slug);
+  for (const g of GUIDES_ES) assert.equal(byUrl.get(`https://elpaso.fyi/es/guides/${g.slug}`), later(g.checked, PAGE_DATES[`/es/guides/${g.slug}`]), g.slug);
+});

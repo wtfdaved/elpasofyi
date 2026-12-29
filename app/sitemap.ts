@@ -34,7 +34,11 @@ export const dynamic = 'force-static';
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = SITE.url;
   const newsDate = newest(NEWS.map((post) => post.updated ?? post.date));
-  const guidesDate = newest(GUIDES.map((g) => g.checked));
+  // A guide is as new as the later of its checked date and its last text
+  // change: an edit after the check (a new tip, a fixed hour) still counts.
+  const guideDate = (g: { slug: string; checked?: string }) => newest([g.checked, PAGE_DATES[`/guides/${g.slug}`]]);
+  const guideEsDate = (g: { slug: string; checked?: string }) => newest([g.checked, PAGE_DATES[`/es/guides/${g.slug}`]]);
+  const guidesDate = newest(GUIDES.map(guideDate));
 
   const withDate = (iso: string | undefined) => (iso ? { lastModified: day(iso) } : {});
   const pageDate = (path: string) => withDate(PAGE_DATES[path]);
@@ -123,7 +127,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         url: `${base}/guides/${g.slug}`,
         changeFrequency: 'monthly' as const,
         priority: 0.7,
-        ...withDate(g.checked ?? PAGE_DATES[`/guides/${g.slug}`]),
+        ...withDate(guideDate(g)),
         ...(es ? { alternates: { languages: { en: `${base}/guides/${g.slug}`, es: `${base}/es/guides/${es}` } } } : {}),
       };
     }),
@@ -131,7 +135,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${base}/es/guides/${g.slug}`,
       changeFrequency: 'monthly' as const,
       priority: 0.6,
-      ...withDate(g.checked ?? PAGE_DATES[`/es/guides/${g.slug}`]),
+      ...withDate(guideEsDate(g)),
       alternates: { languages: { en: `${base}/guides/${g.enSlug}`, es: `${base}/es/guides/${g.slug}` } },
     })),
     ...NEWS.map((post) => ({

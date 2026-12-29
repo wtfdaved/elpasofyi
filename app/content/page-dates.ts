@@ -50,8 +50,8 @@ export const PAGE_DATES: Record<string, string> = {
   '/sunset': '2026-12-27',
   '/terms': '2026-12-24',
   '/today': '2026-12-28',
-  '/vote': '2026-12-28',
-  '/vote/[category]': '2026-12-28',
-  '/vote/results': '2026-12-28',
+  '/vote': '2026-12-29',
+  '/vote/[category]': '2026-12-29',
+  '/vote/results': '2026-12-29',
   '/weather': '2026-12-27',
 };
