@@ -133,7 +133,7 @@ export const VISITS: Record<string, Visit> = {
     closed: ['12-24', XMAS, '12-31', NEW_YEAR],
   },
   'la-nube': {
-    // la-nube.org/visit-us/hours-and-location, checked Dec 29, 2026: Sun 12-5, Mon-Thu 10-5,
+    // la-nube.org/visit-us/hours-and-location, checked Dec 28, 2026: Sun 12-5, Mon-Thu 10-5,
     // Fri closed, Sat 11-5 (members and sensory hour first on Sat and Sun mornings).
     open: [0, 1, 2, 3, 4, 6], slot: 'afternoon', hours: 2.5, kids: true, indoor: true,
     source: 'https://la-nube.org/visit-us/hours-and-location',

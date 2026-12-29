@@ -81,7 +81,7 @@ const POSTS: NewsPost[] = [
     slug: 'new-restaurants-el-paso-december-2026',
     title: 'New places to eat in El Paso as 2026 wraps up',
     dek: 'A food truck favorite gets a dining room on Eastlake, a flauta shop opens a second spot nearby, and two chains add East Side and Northeast locations.',
-    date: '2026-12-29',
+    date: '2026-12-28',
     category: 'Food',
     readMinutes: 2,
     tags: ['new', 'restaurants', 'eastlake', 'horizon city', 'northeast', 'openings'],

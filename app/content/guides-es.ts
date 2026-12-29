@@ -158,7 +158,7 @@ export const GUIDES_ES: GuideEs[] = [
   }),
   fromEnglish('getting-around-el-paso', {
     slug: 'como-moverse-en-el-paso',
-    checked: '2026-12-29',
+    checked: '2026-12-28',
     title: 'Cómo moverse en El Paso: aeropuerto, Brio, tranvía, tren y el puente',
     dek: 'Casi todo El Paso está hecho para el carro. Esto es lo que funciona si no traes uno, desde el autobús del aeropuerto hasta cruzar caminando a Juárez.',
     length: 'Explicación',
@@ -205,7 +205,7 @@ export const GUIDES_ES: GuideEs[] = [
   }),
   fromEnglish('crossing-into-juarez', {
     slug: 'cruzar-a-juarez-a-pie',
-    checked: '2026-12-29',
+    checked: '2026-12-28',
     title: 'Cruzar a Juárez a pie: qué llevar y qué saber',
     dek: 'Qué puente cruzar caminando, qué te pide México al entrar, qué te piden los oficiales de EE. UU. al regresar y qué no puedes traer de vuelta.',
     length: 'Explicación',

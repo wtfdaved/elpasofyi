@@ -242,7 +242,7 @@ export const GUIDES: Guide[] = [
     length: 'Explainer',
     bestFor: 'Visitors without a car, new residents, anyone flying in',
     season: 'Year-round',
-    checked: '2026-12-29',
+    checked: '2026-12-28',
     tags: ['transit', 'airport', 'border', 'practical'],
     intro: [
       'El Paso stretches about 25 miles along the Franklin Mountains, and most of our guides assume a car. But downtown, UTEP, the airport and the main corridors are all on transit, and the bridge to Ju\u00e1rez is a walk from downtown.',
@@ -318,7 +318,7 @@ export const GUIDES: Guide[] = [
     length: 'Explainer',
     bestFor: 'Visitors and new residents crossing for the first time',
     season: 'Year-round',
-    checked: '2026-12-29',
+    checked: '2026-12-28',
     tags: ['border', 'juarez', 'practical'],
     intro: [
       'El Paso and Ciudad Ju\u00e1rez grew up as one city split by a river, and plenty of El Pasoans cross for family, dentists and dinner. If it is your first time, the walk itself is simple. The paperwork and the rules on what comes back with you are where people get caught out.',

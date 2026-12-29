@@ -2,7 +2,7 @@
  * The El Paso quiz at /quiz. Every answer is a fact this site already prints
  * with a source (the FAQ, the guides, the venue and sports pages), and each
  * question links to the page that has it, so playing the quiz is also a way
- * into the rest of the site. Checked December 29, 2026.
+ * into the rest of the site. Checked December 28, 2026.
  */
 
 export interface QuizQuestion {
