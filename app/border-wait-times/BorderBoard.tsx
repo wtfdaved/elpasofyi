@@ -86,7 +86,7 @@ export default function BorderBoard({ initial }: { initial: BorderReport | null 
           <p className="text-sm text-ink-soft">
             <span className="font-semibold text-ink">From {CBP_SOURCE.name}.</span>
             {report.updated && <> CBP&rsquo;s feed was last updated {report.updated}.</>} Each crossing shows the time CBP gives
-            for its own reading. We check every 5 minutes, and a lane with no number shows what CBP says about it instead.
+            for its own reading. We fetch fresh numbers when you open this page (our server asks CBP again every 5 minutes or so), and a lane with no number shows what CBP says about it instead.
           </p>
           <div className="mt-6 grid gap-5 lg:grid-cols-2">
             {report.crossings.map((c) => (

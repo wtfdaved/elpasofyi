@@ -2,7 +2,7 @@
  * The El Paso quiz at /quiz. Every answer is a fact this site already prints
  * with a source (the FAQ, the guides, the venue and sports pages), and each
  * question links to the page that has it, so playing the quiz is also a way
- * into the rest of the site. Checked December 28, 2026.
+ * into the rest of the site. Checked December 29, 2026.
  */
 
 export interface QuizQuestion {
@@ -25,9 +25,9 @@ export const QUIZ: QuizQuestion[] = [
   { id: 'chamizal', q: 'What caused the Chamizal border dispute between the U.S. and Mexico?', choices: ['A railroad survey', 'The Rio Grande changed course', 'A mapmaker’s typo', 'The Mexican Revolution'], answer: 1, why: 'The river moved, and the argument over the land lasted a century until the 1963 Chamizal Convention.', href: '/do/chamizal-national-memorial' },
   { id: 'wurlitzer', q: 'The Plaza Theatre’s Wurlitzer organ was once played every day where?', choices: ['A church in Juárez', 'The Sunland Park Mall food court', 'Sun Bowl Stadium', 'UTEP’s music hall'], answer: 1, why: 'Volunteers played it in the mall food court from 1998 until it went home to the Plaza in 2006.', href: '/guides/hidden-gems-el-paso' },
   { id: 'hardin', q: 'Which Old West gunfighter is buried in Concordia Cemetery?', choices: ['Billy the Kid', 'Doc Holliday', 'John Wesley Hardin', 'Wyatt Earp'], answer: 2, why: 'John Wesley Hardin. Billy the Kid’s El Paso story is a legend about the old San Elizario jail.', href: '/do/concordia-cemetery' },
-  { id: 'lhakhang', q: 'UTEP’s Lhakhang, a traditional temple building, was a gift from which country?', choices: ['Nepal', 'Bhutan', 'Tibet', 'Mongolia'], answer: 1, why: 'Bhutan’s royal family gave it to UTEP. It opens on Wednesdays and the first Saturday of the month.', href: '/guides/hidden-gems-el-paso' },
+  { id: 'lhakhang', q: 'UTEP’s Lhakhang, a traditional temple building, was a gift from which country?', choices: ['Nepal', 'Bhutan', 'Tibet', 'Mongolia'], answer: 1, why: 'Bhutan’s royal family gave it to UTEP. Its regular hours are Wednesdays and the first Saturday of the month, outside UTEP’s breaks.', href: '/guides/hidden-gems-el-paso' },
   { id: 'monsoon', q: 'The National Weather Service counts El Paso’s monsoon season as running when?', choices: ['January to March', 'April to May', 'June 15 to September 30', 'October to December'], answer: 2, why: 'June 15 to September 30, with thunderstorms peaking in July and August.', href: '/guides/weather-and-when-to-visit' },
-  { id: 'hottest', q: 'Which is usually El Paso’s hottest month?', choices: ['May', 'June', 'August', 'September'], answer: 1, why: 'June, with average highs around 97°F. August is usually the wettest.', href: '/guides/weather-and-when-to-visit' },
+  { id: 'hottest', q: 'Which month has El Paso’s highest average daytime high?', choices: ['May', 'June', 'August', 'September'], answer: 1, why: 'June, with an average high of about 97°F in the National Weather Service’s 1991-2020 normals. July is a hair cooler, and August is usually the wettest.', href: '/guides/weather-and-when-to-visit' },
   { id: 'rain', q: 'About how much rain does El Paso get in a normal year?', choices: ['Under 9 inches', 'About 20 inches', 'About 35 inches', 'Over 50 inches'], answer: 0, why: 'Under 9 inches. It is high desert.', href: '/guides/weather-and-when-to-visit' },
   { id: 'elevation', q: 'About how high above sea level is El Paso?', choices: ['760 feet', '1,760 feet', '3,760 feet', '6,760 feet'], answer: 2, why: 'About 3,760 feet, with the Franklin Mountains rising well above that.', href: '/faq' },
   { id: 'padres', q: 'The El Paso Chihuahuas are the Triple-A team of which MLB club?', choices: ['Texas Rangers', 'Houston Astros', 'San Diego Padres', 'Arizona Diamondbacks'], answer: 2, why: 'The San Diego Padres. The 2027 home opener is April 6.', href: '/sports' },

@@ -27,7 +27,10 @@ export async function generateMetadata({
   const thing = getThing(slug);
   if (!thing) return { title: 'Not found' };
   return {
-    title: `${thing.name} — ${thing.kind} in El Paso`,
+    // A day trip outside the city names its own town, framed as a trip from El Paso.
+    title: thing.mapsCity
+      ? `${thing.name}, ${thing.mapsCity}, ${thing.mapsState ?? 'TX'} — day trip from El Paso`
+      : `${thing.name} — ${thing.kind} in El Paso`,
     description: thing.blurb,
     alternates: { canonical: `/do/${thing.slug}` },
   };
@@ -49,8 +52,8 @@ export default async function ThingPage({ params }: { params: Promise<{ slug: st
     ...(thing.website ? { sameAs: thing.website } : {}),
     address: {
       '@type': 'PostalAddress',
-      addressLocality: 'El Paso',
-      addressRegion: 'TX',
+      addressLocality: thing.mapsCity ?? 'El Paso',
+      addressRegion: thing.mapsState ?? 'TX',
       addressCountry: 'US',
     },
   };

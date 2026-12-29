@@ -55,8 +55,8 @@ export default async function BorderWaitTimesPage() {
             enhanced driver license.
           </p>
           <p>
-            Walking across? Of the three bridges the City of El Paso runs, only Paso del Norte, downtown, is open to people on foot
-            in both directions. Read{' '}
+            Walking across? Paso del Norte, downtown, takes people on foot in both directions and is the bridge most walkers use.
+            Ysleta-Zaragoza and Bridge of the Americas also have walking lanes back into the U.S., listed above; Stanton has none. Read{' '}
             <Link href="/guides/crossing-into-juarez" className="font-semibold text-sun hover:text-sun-deep">
               crossing into Juárez on foot
             </Link>{' '}

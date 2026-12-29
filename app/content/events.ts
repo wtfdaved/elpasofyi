@@ -121,10 +121,11 @@ export const ANNUAL_EVENTS: AnnualEvent[] = [
     window: 'Thanksgiving Day',
     month: 11,
     season: 'fall',
-    where: 'Downtown El Paso',
-    what: 'The Thanksgiving morning parade downtown, run by the Sun Bowl Association ahead of the bowl game itself.',
-    next: { start: '2026-11-26', detail: 'Thanksgiving Day' },
-    source: { label: 'Sun Bowl Association', url: 'https://sunbowl.org/events' },
+    // 2026 route from sunbowl.org/events/parade (checked Dec 29, 2026); no 2027 route posted yet.
+    where: 'Montana Avenue, from Ochoa Street to Copia Street (the 2026 route)',
+    what: 'The Thanksgiving morning parade up Montana Avenue, run by the Sun Bowl Association ahead of the bowl game itself.',
+    next: { start: '2026-11-26', detail: 'Thanksgiving Day, 10 a.m.' },
+    source: { label: 'Sun Bowl Association \u2014 Sun Bowl Parade', url: 'https://sunbowl.org/events/parade' },
     tags: ['parade', 'thanksgiving', 'family', 'free'],
   },
   {

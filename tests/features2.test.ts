@@ -97,8 +97,9 @@ test('Best of list pages carry no sponsor slot', async () => {
 test('a shared trip link keeps only real listing ids, once each', () => {
   const known = (id: string) => ['do/la-nube', 'eat/l-and-j-cafe'].includes(id);
   const url = shareUrl('https://elpaso.fyi', ['do/la-nube', 'eat/l-and-j-cafe']);
-  assert.equal(url, 'https://elpaso.fyi/trip?list=do%2Fla-nube,eat%2Fl-and-j-cafe');
-  assert.deepEqual(parseShared(new URL(url).search, known), ['do/la-nube', 'eat/l-and-j-cafe']);
+  assert.equal(url, 'https://elpaso.fyi/trip#list=do%2Fla-nube,eat%2Fl-and-j-cafe');
+  assert.deepEqual(parseShared(new URL(url).search, known, new URL(url).hash), ['do/la-nube', 'eat/l-and-j-cafe']);
+  assert.ok(url.includes('/trip#list='), 'the list rides after the #');
   assert.deepEqual(parseShared('?list=do/la-nube,do/la-nube,eat/nope,<script>,stay/x', known), ['do/la-nube']);
   assert.deepEqual(parseShared('', known), []);
   const many = Array.from({ length: SHARE_MAX + 5 }, (_, i) => `do/x-${i}`);

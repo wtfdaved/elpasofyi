@@ -63,14 +63,22 @@ export function useTrip() {
 /** The longest list a share link carries, so a link stays short enough to text. */
 export const SHARE_MAX = 40;
 
-/** A share link for a list of saved ids: /trip?list=do/la-nube,eat/l-and-j-cafe */
+/**
+ * A share link for a list of saved ids: /trip#list=do/la-nube,eat/l-and-j-cafe
+ * The list rides after the #, which browsers never send to a server or to
+ * analytics, so the places someone saved stay between them and the person
+ * they send it to.
+ */
 export function shareUrl(base: string, ids: string[]): string {
-  return `${base}/trip?list=${ids.slice(0, SHARE_MAX).map(encodeURIComponent).join(',')}`;
+  return `${base}/trip#list=${ids.slice(0, SHARE_MAX).map(encodeURIComponent).join(',')}`;
 }
 
-/** The ids in a share link's ?list= value, keeping only ones that look like listing ids. */
-export function parseShared(search: string, known: (id: string) => boolean): string[] {
-  const raw = new URLSearchParams(search).get('list');
+/**
+ * The ids in a share link, from #list= (new links) or ?list= (older links),
+ * keeping only ones that look like listing ids we still have.
+ */
+export function parseShared(search: string, known: (id: string) => boolean, hash = ''): string[] {
+  const raw = new URLSearchParams(hash.replace(/^#/, '')).get('list') ?? new URLSearchParams(search).get('list');
   if (!raw) return [];
   const out: string[] = [];
   for (const part of raw.split(',')) {

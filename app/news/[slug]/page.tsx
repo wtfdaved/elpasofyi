@@ -166,7 +166,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
 
         {post.events && post.events.length > 0 && (
           <div className="mt-8">
-            <EventList events={post.events} />
+            <EventList events={post.events} slug={post.slug} />
           </div>
         )}
 

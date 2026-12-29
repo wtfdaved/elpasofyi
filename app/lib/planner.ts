@@ -330,7 +330,7 @@ function thingOk(slug: string, ctx: Ctx): Thing | undefined {
   const t = THINGS.find((x) => x.slug === slug);
   const v = VISITS[slug];
   if (!t || !v || ctx.usedThings.has(slug)) return undefined;
-  if (!visitOpen(v, ctx.wd, ctx.date)) return undefined;
+  if (!visitOpen(v, ctx.wd, ctx.date) || v.plannerAvoidOn?.includes(ctx.date)) return undefined;
   if (ctx.kids && (v.adults || !v.kids)) return undefined;
   return t;
 }
@@ -353,7 +353,7 @@ function thingStop(t: Thing, time: string, ctx: Ctx): PlanStop {
     detail: t.blurb,
     href: `/do/${t.slug}`,
     open: openLabel(v.open),
-    note: v.dateNotes?.[ctx.md] ?? v.note,
+    note: v.dateNotesOn?.[ctx.date] ?? v.dateNotes?.[ctx.md] ?? v.note,
     hop: hopLabel(ctx.lastKey, key),
     mapsHref: thingMapsUrl(t),
   };
@@ -416,7 +416,7 @@ function runTemplate(tpl: Template, date: string, input: PlanInput, used: { thin
   for (const s of steps) {
     if (s.kind === 'sunset') {
       wanted++;
-      const slug = s.pick.find((x) => visitOpen(VISITS[x], wd, date) && (x === 'white-sands-national-park' || !ctx.usedThings.has(x)));
+      const slug = s.pick.find((x) => visitOpen(VISITS[x], wd, date) && !VISITS[x].plannerAvoidOn?.includes(date) && (x === 'white-sands-national-park' || !ctx.usedThings.has(x)));
       if (!slug) continue;
       const t = THINGS.find((x) => x.slug === slug)!;
       const at = elPasoClock(sunsetOn(date));

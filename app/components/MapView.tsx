@@ -57,17 +57,31 @@ export default function MapView({
       }
       const lg = layer.current!;
       lg.clearLayers();
+      // Places at the same address share one marker whose popup lists them all, so no dot hides another
+      // (the same rounding the map caption uses to count spots).
+      const spots = new Map<string, MapPin[]>();
       shown.forEach((p) => {
+        const key = `${p.lat.toFixed(5)},${p.lng.toFixed(5)}`;
+        spots.set(key, [...(spots.get(key) ?? []), p]);
+      });
+      const entry = (p: MapPin) =>
+        `<strong><a href="${p.href}">${escapeHtml(p.name)}</a></strong><br><span>${escapeHtml(p.kind)}</span>`;
+      spots.forEach((here) => {
+        const [p] = here;
+        const popup =
+          here.length === 1
+            ? `${entry(p)}<br><small>${escapeHtml(p.address)}</small>`
+            : `<p style="margin:0 0 6px;font-weight:700;font-size:12px">${here.length} places at this address</p>${here
+                .map((x) => `<div style="margin:0 0 6px">${entry(x)}</div>`)
+                .join('')}<small>${escapeHtml(p.address)}</small>`;
         L.circleMarker([p.lat, p.lng], {
-          radius: p.group === 'stay' ? 10 : 8,
+          radius: (p.group === 'stay' ? 10 : 8) + (here.length > 1 ? 2 : 0),
           color: '#ffffff',
           weight: 2,
           fillColor: COLORS[p.group],
           fillOpacity: 0.95,
         })
-          .bindPopup(
-            `<strong><a href="${p.href}">${escapeHtml(p.name)}</a></strong><br><span>${escapeHtml(p.kind)}</span><br><small>${escapeHtml(p.address)}</small>`,
-          )
+          .bindPopup(popup)
           .addTo(lg);
       });
       if (shown.length) {

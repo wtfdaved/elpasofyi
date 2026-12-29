@@ -11,10 +11,14 @@ export const MAX_AGE = {
   border: 30 * 60 * 1000,
 };
 
-/** True when `fetchedAt` is missing, unreadable or older than `maxMs`. */
+/** How far ahead of this clock a report's time may be before it counts as wrong. */
+export const FUTURE_SKEW_MS = 5 * 60 * 1000;
+
+/** True when `fetchedAt` is missing, unreadable, older than `maxMs` or more than five minutes in the future. */
 export function tooOld(fetchedAt: string | undefined, maxMs: number, now: number = Date.now()): boolean {
   if (!fetchedAt) return true;
   const t = new Date(fetchedAt).getTime();
   if (!Number.isFinite(t)) return true;
+  if (t - now > FUTURE_SKEW_MS) return true;
   return now - t > maxMs;
 }

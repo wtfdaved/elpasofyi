@@ -78,6 +78,33 @@ export interface NewsPost {
 
 const POSTS: NewsPost[] = [
   {
+    slug: 'new-restaurants-el-paso-december-2026',
+    title: 'New places to eat in El Paso as 2026 wraps up',
+    dek: 'A food truck favorite gets a dining room on Eastlake, a flauta shop opens a second spot nearby, and two chains add East Side and Northeast locations.',
+    date: '2026-12-29',
+    category: 'Food',
+    readMinutes: 2,
+    tags: ['new', 'restaurants', 'eastlake', 'horizon city', 'northeast', 'openings'],
+    related: ['first-48-hours-in-el-paso', 'tex-mex-crawl'],
+    sources: [
+      { label: 'Incredible Texas \u2014 Midnight Grill\u2019s first dining room, Dec. 6, 2026', url: 'https://incredibletexas.com/midnight-grill-el-paso-dining-room/' },
+      { label: 'Roll-In Flautas \u2014 official site (Doniphan location)', url: 'https://roll-inflautas.com/' },
+      { label: 'Uber Eats \u2014 Roll-In Flautas Eastlake menu', url: 'https://www.ubereats.com/store/roll-in-flautas-eastlake/Zl0rkbPMWN2mea-O4hXQtQ' },
+      { label: 'BOSS \u2014 locations', url: 'https://www.bosschicken.com/locations' },
+      { label: 'Dairy Queen \u2014 14998 Darrington Rd., Horizon City', url: 'https://www.dairyqueen.com/en-us/locations/tx/horizon-city/14998-darrington-rd/46161/' },
+    ],
+    body: [
+      'A few new places to eat opened around El Paso in the last weeks of 2026, most of them out east. Here are the ones we could check, with the two local spots first.',
+      '## The local picks',
+      '- **Midnight Grill, 12304 Eastlake Blvd., Suite B:** the late-night food truck known for smash burgers, carne asada fries and wings moved into its first dining room the week of December 4, [Incredible Texas](https://incredibletexas.com/midnight-grill-el-paso-dining-room/) reported, citing KVIA, with seats indoors. The old truck address on North Zaragoza Road isn\u2019t the place to go now. We haven\u2019t confirmed its new hours, so check its Instagram, @midnightgrill_ep, before you drive out.',
+      '- **Roll-In Flautas, 12890 Eastlake Blvd.:** the West Side flauta shop on Doniphan Drive has a second location on Eastlake, and its Eastlake menu is up on Uber Eats: flautas in traditional or nacho style, family platters and Juárez-style hot dogs. Its own website still lists only the Doniphan shop, so the Doniphan phone and hours don\u2019t apply here.',
+      '## Two chains growing out east and northeast',
+      '- **BOSS, 5151 Fairbanks Dr., Suite G:** the chicken chain lists its Northeast location as now open on [its own site](https://www.bosschicken.com/locations).',
+      '- **Dairy Queen, 14998 Darrington Rd., Horizon City:** a new Dairy Queen in Horizon City. [Its own page](https://www.dairyqueen.com/en-us/locations/tx/horizon-city/14998-darrington-rd/46161/) lists 10 a.m. to 10 p.m. Sunday through Thursday and 10 a.m. to 11 p.m. Friday and Saturday.',
+      'We haven\u2019t added the two local spots to our [Eat guide](/eat) yet. We add a place once we can check its hours and details with the restaurant itself.',
+    ],
+  },
+  {
     slug: 'free-things-to-do-in-el-paso-january-2027',
     title: 'Free things to do in El Paso in January 2027',
     dek: 'Free pet adoptions on San Jacinto Plaza on January 2 and 3, a free 2-step class, a free WE HIKE talk, the Lhakhang at UTEP, three free exhibits that close this month, and the museums and open spaces that never charge.',

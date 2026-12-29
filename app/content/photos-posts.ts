@@ -191,6 +191,12 @@ export const POST_PHOTOS: Record<string, Photo> = {
     { author: 'Susan Barnum', ...BY_SA('4.0') },
     'The Digital Wall at the entrance of the El Paso Museum of History',
   ),
+  'news/new-restaurants-el-paso-december-2026': unsplash(
+    'photo-1731090389462-351421240be9',
+    'a-burrito-cut-in-half-on-a-plate-3b4X4tqij1A',
+    'Snappr',
+    'A burrito cut in half on a plate',
+  ),
   'news/el-paso-tacos-statewide': unsplash(
     'photo-1768716575089-7ba787da9afb',
     'three-tacos-with-lime-wedges-in-a-white-box-4xwEQ6IIubA',

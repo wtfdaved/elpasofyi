@@ -5,7 +5,7 @@ import PrintButton from '../components/PrintButton';
 import Link from 'next/link';
 import { Check, Link2, MapPin } from 'lucide-react';
 import SaveButton from '../components/SaveButton';
-import { parseShared, shareUrl, useTrip } from '../lib/trip';
+import { SHARE_MAX, parseShared, shareUrl, useTrip } from '../lib/trip';
 import { CATALOG } from '../lib/catalog';
 import { SITE } from '../content/site';
 
@@ -50,6 +50,7 @@ function SharedTrip({ items, onSaveAll, saved }: { items: Item[]; onSaveAll: () 
 /** Copies (or opens the share sheet with) a link that holds this trip's places. */
 function ShareTripButton({ ids }: { ids: string[] }) {
   const [copied, setCopied] = useState(false);
+  const over = ids.length > SHARE_MAX;
   const share = async () => {
     const url = shareUrl(SITE.url, ids);
     try {
@@ -66,6 +67,7 @@ function ShareTripButton({ ids }: { ids: string[] }) {
   return (
     <button type="button" onClick={share} className="btn-secondary inline-flex items-center gap-2">
       <Link2 className="h-4 w-4" /> {copied ? 'Link copied' : 'Share my trip'}
+      {over && <span className="sr-only">, first {SHARE_MAX} of {ids.length} places</span>}
     </button>
   );
 }
@@ -77,7 +79,7 @@ export default function TripView() {
   const [sharedIds, setSharedIds] = useState<string[]>([]);
 
   useEffect(() => {
-    setSharedIds(parseShared(window.location.search, (id) => byId.has(id)));
+    setSharedIds(parseShared(window.location.search, (id) => byId.has(id), window.location.hash));
     // byId is rebuilt each render from the same catalog; read the link once.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -115,8 +117,13 @@ export default function TripView() {
     <div>
       {sharedBlock}
       <div className="mb-6 flex flex-wrap items-center gap-3">
-        <ShareTripButton ids={ids} />
+        <ShareTripButton ids={items.map((i) => i.id)} />
         <PrintButton label="Print my trip" />
+        {items.length > SHARE_MAX && (
+          <p className="w-full text-sm text-ink-soft">
+            A share link holds up to {SHARE_MAX} places, so it will carry the first {SHARE_MAX} of your {items.length}.
+          </p>
+        )}
       </div>
       {groups.map((g) => {
         const list = items.filter((i) => i.group === g.id);

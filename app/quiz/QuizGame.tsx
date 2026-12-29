@@ -16,6 +16,16 @@ function shuffle<T>(list: T[]): T[] {
 }
 
 /**
+ * The same question with its four choices in a random order, the right answer
+ * still pointing at the right choice. Dealt once per round, so the choices stay
+ * put while the reader sees the feedback.
+ */
+export function shuffleChoices(q: QuizQuestion): QuizQuestion {
+  const order = shuffle(q.choices.map((_, n) => n));
+  return { ...q, choices: order.map((n) => q.choices[n]), answer: order.indexOf(q.answer) };
+}
+
+/**
  * Ten questions from the pool, a new mix each round. The first render uses the
  * first ten in order so the server HTML matches; the browser then deals a
  * shuffled round. Nothing is saved or sent anywhere.
@@ -29,7 +39,7 @@ export default function QuizGame() {
   const [copied, setCopied] = useState(false);
 
   const deal = useCallback(() => {
-    setRound(shuffle(QUIZ).slice(0, ROUND));
+    setRound(shuffle(QUIZ).slice(0, ROUND).map(shuffleChoices));
     setI(0);
     setPicked(null);
     setScore(0);

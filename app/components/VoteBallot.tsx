@@ -48,12 +48,15 @@ export default function VoteBallot({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [board, setBoard] = useState<Board>(null);
+  // The vote service's own phase wins over the one baked into the page at build time.
+  const [livePhase, setLivePhase] = useState<'before' | 'open' | 'closed' | null>(null);
 
   const load = async () => {
     try {
       const res = await fetch(`/api/vote?category=${category}&device=${deviceId()}`, { cache: 'no-store' });
       const data = await res.json();
       setReady(Boolean(data.ready));
+      setLivePhase(data.phase === 'open' || data.phase === 'before' || data.phase === 'closed' ? data.phase : 'closed');
       setVoted(data.voted?.[category]);
       setBoard(data.standings ?? null);
     } catch {
@@ -63,6 +66,12 @@ export default function VoteBallot({
 
   useEffect(() => {
     load();
+    // Check again when the reader comes back to the tab, so a ballot that opened or closed meanwhile shows it.
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') load();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [category]);
 
@@ -93,7 +102,9 @@ export default function VoteBallot({
   };
 
   const votedName = places.find((p) => p.slug === voted)?.name;
-  const canVote = phase === 'open' && ready === true && !voted;
+  // Voting needs the live service to say open; a missing or unknown phase stays closed.
+  const shown = livePhase ?? phase;
+  const canVote = livePhase === 'open' && ready === true && !voted;
 
   return (
     <div className="space-y-10">
@@ -122,9 +133,9 @@ export default function VoteBallot({
         <form onSubmit={submit} className="card p-6 sm:p-8">
           <fieldset disabled={!canVote || busy}>
             <legend className="font-heading text-xl">Pick one</legend>
-            {phase === 'before' && <p className="mt-2 text-sm text-ink-soft">Voting opens {opensLabel}. Have a look at the ballot until then.</p>}
-            {phase === 'closed' && <p className="mt-2 text-sm text-ink-soft">Voting has closed. The results are below.</p>}
-            {phase === 'open' && ready === false && (
+            {shown === 'before' && <p className="mt-2 text-sm text-ink-soft">Voting opens {opensLabel}. Have a look at the ballot until then.</p>}
+            {shown === 'closed' && <p className="mt-2 text-sm text-ink-soft">Voting has closed. The results are below.</p>}
+            {shown === 'open' && ready === false && (
               <p className="mt-2 text-sm text-ink-soft">The ballot box is not open yet. Check back soon.</p>
             )}
             <ul className="mt-5 grid gap-2 sm:grid-cols-2">
@@ -176,11 +187,11 @@ export default function VoteBallot({
 
       <section aria-labelledby={`${name}-standings`}>
         <h2 id={`${name}-standings`} className="flex items-center gap-2 text-2xl">
-          <Trophy className="h-5 w-5 text-gold" aria-hidden /> {phase === 'closed' ? 'Final results' : 'Standings so far'}
+          <Trophy className="h-5 w-5 text-gold" aria-hidden /> {shown === 'closed' ? 'Final results' : 'Standings so far'}
         </h2>
         {!board || !board.show ? (
           <p className="mt-3 text-ink-soft">
-            {phase === 'before'
+            {shown === 'before'
               ? 'Standings show up once voting opens and enough people have voted.'
               : `Standings show up here once ${board?.min ?? 25} people have voted in this category, so a few early votes do not look like a result.`}
           </p>
