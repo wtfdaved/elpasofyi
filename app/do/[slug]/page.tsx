@@ -154,7 +154,7 @@ export default async function ThingPage({ params }: { params: Promise<{ slug: st
             <div className="card p-6">
               <p className="font-bold text-[0.7rem] uppercase tracking-[0.22em] text-ink-faint">Before you go</p>
               <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-                Checked {longDate(THINGS_VERIFIED)}. Seasons, fees and hours change — confirm with the
+                Checked {longDate(thing.verified ?? THINGS_VERIFIED)}. Seasons, fees and hours change — confirm with the
                 park, museum or venue.{' '}
                 <a href={`mailto:${SITE.email}`} className="text-sun underline underline-offset-4">
                   Send a correction

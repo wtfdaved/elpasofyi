@@ -27,6 +27,11 @@ export interface Thing {
   cost?: string;
   tags: string[];
   canon?: boolean;
+  /** Name and street address for the maps link, when it should point somewhere other than the listing name. */
+  mapsName?: string;
+  mapsAddress?: string;
+  /** ISO date this listing was last checked, when newer than THINGS_VERIFIED. */
+  verified?: string;
 }
 
 export const DO_LABELS: Record<DoCategory, string> = {
@@ -176,16 +181,23 @@ export const THINGS: Thing[] = [
     name: 'Magoffin Home State Historic Site',
     category: 'history',
     kind: 'Historic house',
-    area: 'Magoffin, near downtown',
+    area: 'Visitor center at 1117 Magoffin Ave, near downtown',
     zone: 'Central',
-    blurb: 'An 1875 adobe hacienda still holding the furnishings of the family that helped build El Paso.',
+    mapsName: 'Magoffin Home Visitor Center',
+    mapsAddress: '1117 Magoffin Ave',
+    website: 'https://thc.texas.gov/historic-sites/magoffin-home',
+    blurb: 'An 1875 adobe hacienda in the middle of a long restoration. The house is closed, but its visitor center is open, with exhibits and a museum store.',
     why: [
-      'Territorial-style adobe you can walk through, not just look at.',
-      'The guided tour is the shortest route to understanding 19th-century El Paso.',
+      'The visitor center’s exhibits and museum store stay open while the house is closed, per the Texas Historical Commission.',
+      'Crews are repairing the 150-year-old adobe bricks in the house’s walls, and the commission runs limited Hard Hat Tours of the work. Public ones are set for January 13, 15, 20 and 23, 2027, at 1:30 p.m., starting at the visitor center. Space is limited, so check with the site before you go.',
+      'The commission’s page for the site has an online virtual tour of the house while you can’t walk through it.',
     ],
-    note: 'The house itself is closed through 2027 for restoration work, per the Texas Historical Commission (checked December 2026). The visitor center is open.',
-    cost: 'Modest admission',
-    tags: ['adobe', 'tour', 'history'],
+    planning: [
+      'Go to the Magoffin Home Visitor Center at 1117 Magoffin Ave. Regular tours of the house itself are paused until the restoration is done.',
+    ],
+    note: 'The house itself is closed through 2027 for restoration work, per the Texas Historical Commission (checked December 29, 2026). The visitor center is open.',
+    tags: ['adobe', 'history', 'restoration', 'hard hat tours'],
+    verified: '2026-12-29',
   },
   {
     slug: 'el-paso-museum-of-art',

@@ -96,7 +96,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     ...staticRoutes,
     ...detail('/eat', PLACES.map((p) => ({ slug: p.slug, date: checkedOn(p) })), 0.7),
-    ...detail('/do', THINGS.map((t) => ({ slug: t.slug, date: THINGS_VERIFIED })), 0.7),
+    ...detail('/do', THINGS.map((t) => ({ slug: t.slug, date: t.verified ?? THINGS_VERIFIED })), 0.7),
     ...detail('/neighborhoods', NEIGHBORHOODS.map((n) => ({ slug: n.slug })), 0.6),
     ...GUIDES.map((g) => {
       const es = esSlugFor(g.slug);
