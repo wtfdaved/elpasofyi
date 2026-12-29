@@ -42,6 +42,9 @@ jobs:
           fi
       - uses: actions/checkout@v4
         if: steps.ready.outputs.go == 'true'
+        with:
+          # Full history, so scripts/page-dates.mjs can date each page.
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         if: steps.ready.outputs.go == 'true'
         with:

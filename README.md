@@ -85,6 +85,22 @@ Dispatch bodies are an array of strings. `## ` starts a heading, `- ` starts a l
 `**bold**` works inline, and anything else is a paragraph. Routing, sitemap entries and
 structured data are generated from these files automatically — adding an entry is enough.
 
+### Sitemap dates
+
+Every address in the sitemap carries a last-updated day. Pages with a checked
+date in their content (places, things to do, events, news, most guides) use
+it. The rest come from `app/content/page-dates.ts`, which
+`node scripts/page-dates.mjs` writes from git history: the newest commit that
+changed the page's own folder, the components only it uses and the content it
+shows. Neighborhood and guide pages are dated by their own entry in the
+content file; a neighborhood page is also as new as the newest place or thing
+to do it lists. Live pages (Today, Weather, Border wait times, Sunset, the
+ballots) are dated by their last code change, not by the data.
+`npm run build:static` reruns it on every deploy (the workflow checks out full
+history for it), and `npm test` fails if any address has no date. When you
+add a page that has no content date, add its files to `PAGES` in
+`scripts/page-dates.mjs` and read it with `pageDate()` in `app/sitemap.ts`.
+
 ## Editorial rules
 
 These are load-bearing, not decoration. They are why the site can be trusted:

@@ -13,12 +13,16 @@ import { BEST_LISTS, listSize } from './content/best-lists';
 import { FAQ_CHECKED } from './content/faq';
 import { VENUES, VENUES_CHECKED } from './content/venues';
 import { SPORTS_CHECKED } from './content/sports';
+import { PAGE_DATES } from './content/page-dates';
 
 /**
  * lastModified comes from real dates in the content: when a list was last
  * checked, when a guide was checked, when a post was published or updated.
- * Pages with no such date leave it out rather than claim the build time,
- * so search engines can trust the dates we do send.
+ * Pages with no such date use PAGE_DATES: the day the page itself last
+ * changed in git (scripts/page-dates.mjs). Nothing claims the build time, so
+ * search engines can trust every date we send. Live pages (Today, Weather,
+ * Border wait times, Sunset, the ballots) are dated by their last code change,
+ * not by the data, which changes all day.
  */
 const day = (iso: string) => new Date(`${iso}T12:00:00Z`);
 const newest = (dates: (string | undefined)[]) =>
@@ -33,6 +37,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const guidesDate = newest(GUIDES.map((g) => g.checked));
 
   const withDate = (iso: string | undefined) => (iso ? { lastModified: day(iso) } : {});
+  const pageDate = (path: string) => withDate(PAGE_DATES[path]);
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: base, changeFrequency: 'weekly', priority: 1, ...withDate(newsDate) },
@@ -47,8 +52,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.6,
       ...withDate(newest(NEWS.filter((p) => p.category === c).map((p) => p.updated ?? p.date))),
     })),
-    { url: `${base}/today`, changeFrequency: 'daily', priority: 0.8 },
-    { url: `${base}/sunset`, changeFrequency: 'daily', priority: 0.6 },
+    { url: `${base}/today`, changeFrequency: 'daily', priority: 0.8, ...pageDate('/today') },
+    { url: `${base}/sunset`, changeFrequency: 'daily', priority: 0.6, ...pageDate('/sunset') },
     { url: `${base}/faq`, changeFrequency: 'monthly', priority: 0.7, ...withDate(FAQ_CHECKED) },
     { url: `${base}/best`, changeFrequency: 'weekly', priority: 0.8, ...withDate(EAT_CHECKED) },
     ...BEST_LISTS.filter((l) => listSize(l) >= 3).map((l) => ({
@@ -58,15 +63,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
       ...withDate(l.group === 'do' ? THINGS_VERIFIED : EAT_CHECKED),
     })),
     { url: `${base}/guides`, changeFrequency: 'monthly', priority: 0.8, ...withDate(guidesDate) },
-    { url: `${base}/neighborhoods`, changeFrequency: 'monthly', priority: 0.8 },
-    { url: `${base}/map`, changeFrequency: 'monthly', priority: 0.7 },
-    { url: `${base}/plan`, changeFrequency: 'monthly', priority: 0.8 },
-    { url: `${base}/stay`, changeFrequency: 'monthly', priority: 0.6 },
-    { url: `${base}/weather`, changeFrequency: 'daily', priority: 0.6 },
-    { url: `${base}/border-wait-times`, changeFrequency: 'hourly', priority: 0.6 },
-    { url: `${base}/vote`, changeFrequency: 'daily', priority: 0.8 },
-    { url: `${base}/vote/results`, changeFrequency: 'weekly', priority: 0.6 },
-    ...RC_LIVE.map((c) => ({ url: `${base}/vote/${c.slug}`, changeFrequency: 'daily' as const, priority: 0.6 })),
+    { url: `${base}/neighborhoods`, changeFrequency: 'monthly', priority: 0.8, ...pageDate('/neighborhoods') },
+    { url: `${base}/map`, changeFrequency: 'monthly', priority: 0.7, ...pageDate('/map') },
+    { url: `${base}/plan`, changeFrequency: 'monthly', priority: 0.8, ...pageDate('/plan') },
+    { url: `${base}/stay`, changeFrequency: 'monthly', priority: 0.6, ...pageDate('/stay') },
+    { url: `${base}/weather`, changeFrequency: 'daily', priority: 0.6, ...pageDate('/weather') },
+    { url: `${base}/border-wait-times`, changeFrequency: 'hourly', priority: 0.6, ...pageDate('/border-wait-times') },
+    { url: `${base}/vote`, changeFrequency: 'daily', priority: 0.8, ...pageDate('/vote') },
+    { url: `${base}/vote/results`, changeFrequency: 'weekly', priority: 0.6, ...pageDate('/vote/results') },
+    ...RC_LIVE.map((c) => ({ url: `${base}/vote/${c.slug}`, changeFrequency: 'daily' as const, priority: 0.6, ...pageDate('/vote/[category]') })),
     { url: `${base}/venues`, changeFrequency: 'monthly', priority: 0.7, ...withDate(VENUES_CHECKED) },
     ...VENUES.map((v) => ({ url: `${base}/venues/${v.slug}`, changeFrequency: 'monthly' as const, priority: 0.6, ...withDate(VENUES_CHECKED) })),
     { url: `${base}/sports`, changeFrequency: 'weekly', priority: 0.7, ...withDate(SPORTS_CHECKED) },
@@ -75,11 +80,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/newsletter`, changeFrequency: 'monthly', priority: 0.5, lastModified: day('2026-12-28') },
     { url: `${base}/featured`, changeFrequency: 'monthly', priority: 0.4, lastModified: day('2026-12-28') },
     { url: `${base}/badge`, changeFrequency: 'monthly', priority: 0.4, lastModified: day('2026-12-26') },
-    { url: `${base}/submit`, changeFrequency: 'yearly', priority: 0.3 },
-    { url: `${base}/about`, changeFrequency: 'monthly', priority: 0.5 },
+    { url: `${base}/submit`, changeFrequency: 'yearly', priority: 0.3, ...pageDate('/submit') },
+    { url: `${base}/about`, changeFrequency: 'monthly', priority: 0.5, ...pageDate('/about') },
     { url: `${base}/contact`, changeFrequency: 'yearly', priority: 0.4, lastModified: day('2026-12-27') },
-    { url: `${base}/privacy`, changeFrequency: 'yearly', priority: 0.2 },
-    { url: `${base}/terms`, changeFrequency: 'yearly', priority: 0.2 },
+    { url: `${base}/privacy`, changeFrequency: 'yearly', priority: 0.2, ...pageDate('/privacy') },
+    { url: `${base}/terms`, changeFrequency: 'yearly', priority: 0.2, ...pageDate('/terms') },
   ];
 
   const detail = (
@@ -98,14 +103,27 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...staticRoutes,
     ...detail('/eat', PLACES.map((p) => ({ slug: p.slug, date: checkedOn(p) })), 0.7),
     ...detail('/do', THINGS.map((t) => ({ slug: t.slug, date: t.verified ?? THINGS_VERIFIED })), 0.7),
-    ...detail('/neighborhoods', NEIGHBORHOODS.map((n) => ({ slug: n.slug })), 0.6),
+    // A neighborhood page also lists the places and things to do in its zone,
+    // so it is as new as the newest of those or its own text.
+    ...detail(
+      '/neighborhoods',
+      NEIGHBORHOODS.map((n) => ({
+        slug: n.slug,
+        date: newest([
+          PAGE_DATES[`/neighborhoods/${n.slug}`],
+          ...PLACES.filter((p) => p.zone === n.zone).map(checkedOn),
+          ...THINGS.filter((t) => t.zone === n.zone).map((t) => t.verified ?? THINGS_VERIFIED),
+        ]),
+      })),
+      0.6,
+    ),
     ...GUIDES.map((g) => {
       const es = esSlugFor(g.slug);
       return {
         url: `${base}/guides/${g.slug}`,
         changeFrequency: 'monthly' as const,
         priority: 0.7,
-        ...withDate(g.checked),
+        ...withDate(g.checked ?? PAGE_DATES[`/guides/${g.slug}`]),
         ...(es ? { alternates: { languages: { en: `${base}/guides/${g.slug}`, es: `${base}/es/guides/${es}` } } } : {}),
       };
     }),
@@ -113,7 +131,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${base}/es/guides/${g.slug}`,
       changeFrequency: 'monthly' as const,
       priority: 0.6,
-      ...withDate(g.checked),
+      ...withDate(g.checked ?? PAGE_DATES[`/es/guides/${g.slug}`]),
       alternates: { languages: { en: `${base}/guides/${g.enSlug}`, es: `${base}/es/guides/${g.slug}` } },
     })),
     ...NEWS.map((post) => ({

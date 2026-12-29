@@ -18,6 +18,11 @@ if (existsSync(parked)) {
   process.exit(1);
 }
 
+// Last-updated dates for the sitemap, from git history (skipped on a shallow
+// clone, where the committed app/content/page-dates.ts is used as is).
+const dates = spawnSync('node', ['scripts/page-dates.mjs'], { stdio: 'inherit' });
+if (dates.status !== 0) process.exit(dates.status ?? 1);
+
 renameSync(api, parked);
 let status = 1;
 try {
