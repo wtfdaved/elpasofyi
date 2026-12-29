@@ -1,13 +1,14 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import Link from 'next/link';
 import { Car, Droplets, Thermometer } from 'lucide-react';
 import WeatherIcon from '../components/WeatherIcon';
 import type { WeatherDay, WeatherNow } from '../lib/weather';
+import { useLiveBody } from '../lib/use-live';
 
-type Weather = { ok: true; now: WeatherNow; days: WeatherDay[] };
-type Border = { ok: true; shortest: { name: string; minutes: number }; updated: string };
+type Weather = { ok: true; now: WeatherNow; days: WeatherDay[]; fetchedAt?: string };
+type Border = { ok: true; shortest: { name: string; minutes: number }; updated: string; fetchedAt?: string };
 
 /** Hot enough, or wet enough, that indoors wins. */
 export function indoorDay(day: WeatherDay | undefined): boolean {
@@ -19,35 +20,17 @@ export function indoorDay(day: WeatherDay | undefined): boolean {
  * The live part of /today: the airport reading, today's forecast and the
  * shortest car wait into the U.S. Each piece stays hidden until its source
  * answers, so the page never shows a made-up number. It also tells the page
- * which list of things to do to lead with.
+ * which list of things to do to lead with. A reading too old to trust is
+ * hidden, and the cards check again while the page stays open.
  */
 export default function TodayLive({ today, onIndoor }: { today: string; onIndoor?: (indoor: boolean) => void }) {
-  const [weather, setWeather] = useState<Weather | null>(null);
-  const [border, setBorder] = useState<Border | null>(null);
-  const [failed, setFailed] = useState({ weather: false, border: false });
-
-  useEffect(() => {
-    let alive = true;
-    fetch('/api/weather')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (!alive) return;
-        if (d?.ok) setWeather(d);
-        else setFailed((f) => ({ ...f, weather: true }));
-      })
-      .catch(() => alive && setFailed((f) => ({ ...f, weather: true })));
-    fetch('/api/border')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (!alive) return;
-        if (d?.ok) setBorder(d);
-        else setFailed((f) => ({ ...f, border: true }));
-      })
-      .catch(() => alive && setFailed((f) => ({ ...f, border: true })));
-    return () => {
-      alive = false;
-    };
-  }, []);
+  // Shared with the header's weather chip: one request each, newer data wins,
+  // a reading hides once it is too old, and an open page checks again on its own.
+  const w = useLiveBody<Weather>('/api/weather');
+  const bd = useLiveBody<Border>('/api/border');
+  const weather = w.report;
+  const border = bd.report;
+  const failed = { weather: w.status === 'failed', border: bd.status === 'failed' };
 
   const day = weather?.days.find((d) => d.date === today && !/night/i.test(d.name)) ?? weather?.days.find((d) => d.date === today);
 

@@ -20,7 +20,7 @@ export async function weatherApi(full: boolean): Promise<Response> {
   if (!report) return unavailable();
   const body = full
     ? { ok: true, report }
-    : { ok: true, now: report.now, days: report.days.slice(0, 5), updated: report.updated };
+    : { ok: true, now: report.now, days: report.days.slice(0, 5), updated: report.updated, fetchedAt: report.fetchedAt };
   return Response.json(body, {
     headers: { 'Cache-Control': 'public, max-age=300, s-maxage=600, stale-while-revalidate=1800' },
   });
@@ -41,7 +41,7 @@ export async function borderApi(full: boolean): Promise<Response> {
       )
       .sort((a, b) => a.minutes - b.minutes);
     if (lanes.length === 0) return unavailable();
-    body = { ok: true, shortest: lanes[0], updated: report.updated };
+    body = { ok: true, shortest: lanes[0], updated: report.updated, fetchedAt: report.fetchedAt };
   }
   return Response.json(body, {
     headers: { 'Cache-Control': 'public, max-age=120, s-maxage=300, stale-while-revalidate=600' },

@@ -6,8 +6,9 @@ import { usePathname } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
 import WeatherIcon from './WeatherIcon';
 import type { WeatherDay, WeatherNow } from '../lib/weather';
+import { useLiveBody } from '../lib/use-live';
 
-type Data = { ok: true; now: WeatherNow; days: WeatherDay[]; updated: string };
+type Data = { ok: true; now: WeatherNow; days: WeatherDay[]; updated: string; fetchedAt?: string };
 
 const clock = (iso: string) =>
   new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Denver' });
@@ -24,23 +25,11 @@ const weekday = (date: string) =>
  * It stays hidden until the forecast arrives, and stays hidden if it never does.
  */
 export default function WeatherChip() {
-  const [data, setData] = useState<Data | null>(null);
+  // Shared with the other weather cards on the page; hidden once the reading is too old.
+  const data = useLiveBody<Data>('/api/weather').report;
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
-
-  useEffect(() => {
-    let alive = true;
-    fetch('/api/weather')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (alive && d?.ok) setData(d);
-      })
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, []);
 
   useEffect(() => setOpen(false), [pathname]);
 
