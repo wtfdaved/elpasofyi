@@ -7,7 +7,7 @@ import { Trophy } from 'lucide-react';
 type Round = { id: string; label: string; year: number; opens: string; closes: string; winnersWhen: string };
 type Row = { slug: string; name: string; votes: number; share: number };
 type CatResult = { slug: string; title: string; total: number; named: boolean; tie: boolean; winners: Row[]; runnersUp: Row[] };
-type RoundResults = { round: string; label?: string; closed: boolean; ready?: boolean; min?: number; results: CatResult[] | null };
+type RoundResults = { round: string; label?: string; closed: boolean; ready?: boolean; ballotMissing?: boolean; min?: number; results: CatResult[] | null };
 
 /**
  * Winners of each month that has closed, newest first. Asks the site's own
@@ -60,7 +60,9 @@ export default function VoteResults({ firstLabel, firstNext }: { firstLabel: str
             {!d ? (
               <p className="mt-3 text-ink-soft">Loading…</p>
             ) : !d.results ? (
-              <p className="mt-3 text-ink-soft">These results could not load just now. Try again in a minute.</p>
+              <p className="mt-3 text-ink-soft">
+                {d.ballotMissing ? 'These results are not ready yet. Try again later.' : 'These results could not load just now. Try again in a minute.'}
+              </p>
             ) : (
               <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {d.results.map((c) => (

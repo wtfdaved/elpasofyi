@@ -43,8 +43,11 @@ export function roundAfterLoad(
 /**
  * The places to show. The vote service sends this month's saved ballot with
  * each place's details, so a place added after the page was built still shows,
- * and one not on this month's ballot doesn't. Older answers sent slugs only:
- * then the page's own places are filtered to those. With no list, the page's places.
+ * one not on this month's ballot doesn't, and each place shows the name and
+ * details saved for this month, not the ones the page was built with. An empty
+ * list means the category is not on this month's ballot: no places. Older
+ * answers sent slugs only: then the page's own places are filtered to those.
+ * With no list, the page's places.
  */
 export function placesOnBallot<T extends { slug: string }>(places: T[], nominees: unknown): (T | { slug: string; name: string; kind: string; area: string })[] {
   if (!Array.isArray(nominees)) return places;
@@ -58,7 +61,10 @@ export function placesOnBallot<T extends { slug: string }>(places: T[], nominees
     if (!n || typeof n !== 'object') continue;
     const o = n as Record<string, unknown>;
     if (typeof o.slug !== 'string' || typeof o.name !== 'string') continue;
-    out.push(fromPage.get(o.slug) ?? { slug: o.slug, name: o.name, kind: typeof o.kind === 'string' ? o.kind : '', area: typeof o.area === 'string' ? o.area : '' });
+    const page = fromPage.get(o.slug) as (T & { kind?: unknown; area?: unknown }) | undefined;
+    const kind = typeof o.kind === 'string' ? o.kind : typeof page?.kind === 'string' ? page.kind : '';
+    const area = typeof o.area === 'string' ? o.area : typeof page?.area === 'string' ? page.area : '';
+    out.push({ ...(page ?? {}), slug: o.slug, name: o.name, kind, area } as T & { slug: string; name: string; kind: string; area: string });
   }
   return out;
 }

@@ -55,6 +55,9 @@ export default function VoteBallot({
   const [round, setRound] = useState('');
   const [roundLabel, setRoundLabel] = useState('');
   const [nominees, setNominees] = useState<unknown>(null);
+  // This month's saved ballot is missing for now, or this category isn't on it.
+  const [ballotMissing, setBallotMissing] = useState(false);
+  const [offBallot, setOffBallot] = useState(false);
   const shownRound = useRef<ShownRound>({ id: '', label: '' });
   const loads = useRef(0);
 
@@ -78,7 +81,9 @@ export default function VoteBallot({
       setBoard(data.standings ?? null);
       setRound(next.round.id);
       setRoundLabel(next.round.label);
-      setNominees(data.nominees ?? null);
+      setNominees(data.ballotMissing ? [] : (data.nominees ?? null));
+      setBallotMissing(data.ballotMissing === true);
+      setOffBallot(data.onBallot === false);
     } catch {
       if (isNewestLoad(mine, loads.current)) setReady(false);
     }
@@ -132,7 +137,7 @@ export default function VoteBallot({
   const votedName = (onBallot.find((p) => p.slug === voted) ?? places.find((p) => p.slug === voted))?.name;
   // Voting needs the live service to say open; a missing or unknown phase stays closed.
   const shown = livePhase ?? phase;
-  const canVote = livePhase === 'open' && ready === true && !voted && Boolean(round);
+  const canVote = livePhase === 'open' && ready === true && !voted && Boolean(round) && !offBallot;
 
   return (
     <div className="space-y-10">
@@ -164,8 +169,19 @@ export default function VoteBallot({
             {roundLabel && shown === 'open' && <p className="mt-1 text-sm text-ink-soft">Voting in the {roundLabel}.</p>}
             {shown === 'before' && <p className="mt-2 text-sm text-ink-soft">Voting opens {opensLabel}. Have a look at the ballot until then.</p>}
             {shown === 'closed' && <p className="mt-2 text-sm text-ink-soft">Voting has closed. The results are below.</p>}
-            {shown === 'open' && ready === false && (
-              <p className="mt-2 text-sm text-ink-soft">The ballot box is not open yet. Check back soon.</p>
+            {ballotMissing ? (
+              <p className="mt-2 text-sm text-ink-soft">This month&rsquo;s ballot is not ready yet. Try again later.</p>
+            ) : offBallot ? (
+              <p className="mt-2 text-sm text-ink-soft">
+                This category is not on the {roundLabel || 'this month\u2019s'} ballot.{' '}
+                <Link href="/vote" className="font-bold text-sun hover:text-sun-deep">
+                  See this month&rsquo;s categories
+                </Link>
+                .
+              </p>
+            ) : (
+              shown === 'open' &&
+              ready === false && <p className="mt-2 text-sm text-ink-soft">The ballot box is not open yet. Check back soon.</p>
             )}
             <ul className="mt-5 grid gap-2 sm:grid-cols-2">
               {onBallot.map((p) => (

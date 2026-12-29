@@ -18,7 +18,6 @@ import { castVote, readBallot, saveBallotOnce, storeConfig, tallies, tally, vote
 import {
   ballotCategory,
   ballotResults,
-  ballotSeed,
   ballotStandings,
   ballotVoteProblem,
   codeBallot,
@@ -31,27 +30,32 @@ import {
 const ballots = new Map<string, SavedBallot>();
 
 /**
- * The open round's ballot: saved on the round's first request (its opening
- * day) and read back after that. Counting and checking always use this list.
+ * The open round's ballot. January's is saved in code. A later round's is
+ * saved in the store on its first request (its opening day) and read back
+ * after that. When that saved list is missing or damaged the answer is null:
+ * the round takes no votes and shows no standings until a good one is there,
+ * so nothing is ever counted against an unsaved list.
  */
-async function openBallot(round: RcRound, today: string): Promise<SavedBallot> {
-  const hit = ballots.get(round.id);
+async function openBallot(round: RcRound, today: string): Promise<SavedBallot | null> {
+  const hit = ballots.get(round.id) ?? codeBallot(round.id);
   if (hit) return hit;
-  const seed = ballotSeed(round.id, today);
+  const seed = ballotFromDirectory(round.id, today);
   const saved = parseBallot(await saveBallotOnce(round.key, JSON.stringify(seed)), round.id);
-  const ballot = saved ?? seed;
   if (saved) ballots.set(round.id, saved);
-  return ballot;
+  return saved ?? null;
 }
 
-/** A closed round's ballot: the one saved while it was open, else the one in code, else today's Eat list. Never writes. */
-async function closedBallot(round: RcRound): Promise<SavedBallot> {
-  const hit = ballots.get(round.id);
+/**
+ * A closed round's ballot: January's from code, a later round's as saved
+ * while it was open. Never writes, and never falls back to today's Eat list:
+ * with no good saved list the answer is null and the round shows no results.
+ */
+async function closedBallot(round: RcRound): Promise<SavedBallot | null> {
+  const hit = ballots.get(round.id) ?? codeBallot(round.id);
   if (hit) return hit;
   const saved = parseBallot(await readBallot(round.key), round.id);
-  const ballot = saved ?? codeBallot(round.id) ?? ballotFromDirectory(round.id, round.opens);
-  ballots.set(round.id, ballot);
-  return ballot;
+  if (saved) ballots.set(round.id, saved);
+  return saved ?? null;
 }
 
 const json = (data: unknown, status = 200) =>
@@ -91,6 +95,8 @@ export async function voteGet(req: Request) {
 
   try {
     const saved = await openBallot(round, today);
+    // No good saved list for this month yet: take no votes and show nothing until there is one.
+    if (!saved) return json({ phase, round: round.id, roundLabel: round.label, ready: false, ballotMissing: true, voted: {}, standings: null });
     const okDevice = /^[a-z0-9-]{8,64}$/.test(device);
     const voted = okDevice
       ? await votedToday({ round: round.key, day: today, device, categories: category ? [category] : saved.categories.map((c) => c.slug) })
@@ -99,13 +105,14 @@ export async function voteGet(req: Request) {
     const cat = category ? ballotCategory(saved, category) : undefined;
     // This month's saved ballot for the category, with each place's details, so a
     // page built before a nominee was added, or left open into a new month, shows the right places.
-    const ballot = cat ? cat.nominees : undefined;
+    // A category that isn't on this month's saved ballot gets an empty list, so the page shows no places for it.
+    const ballot = category ? (cat ? cat.nominees : []) : undefined;
     if (cat) {
       const s = ballotStandings(await tally(round.key, cat.slug), cat);
       const show = phase === 'closed' || s.total >= RC_MIN_TO_SHOW;
       board = { total: s.total, show, min: RC_MIN_TO_SHOW, rows: show ? s.rows.slice(0, RC_SHOW_TOP) : [] };
     }
-    return json({ phase, round: round.id, roundLabel: round.label, ready, voted, standings: board, nominees: ballot });
+    return json({ phase, round: round.id, roundLabel: round.label, ready, voted, standings: board, nominees: ballot, onBallot: category ? Boolean(cat) : undefined });
   } catch {
     return json({ phase, round: round.id, roundLabel: round.label, ready: false, voted: {}, standings: null });
   }
@@ -127,12 +134,13 @@ export async function votePost(req: Request) {
   // month, or one that names no month, is turned back so its pick never lands
   // in a different month. The reader is shown this month's ballot to pick again.
   const round = rcRound(today);
-  let saved: SavedBallot;
+  let saved: SavedBallot | null;
   try {
     saved = await openBallot(round, today);
   } catch {
     return json({ ok: false, error: 'Your vote didn\u2019t go through. Please try again.' }, 503);
   }
+  if (!saved) return json({ ok: false, error: 'This month\u2019s ballot is not ready yet, so that pick was not counted. Try again later.' }, 503);
   const sent = (body as { round?: unknown } | null)?.round;
   if (sent !== round.id) {
     const sentRound = typeof sent === 'string' ? rcRoundById(sent) : undefined;
@@ -184,6 +192,7 @@ export async function voteResults(req: Request) {
   if (!storeConfig().ready) return json({ round: round.id, closed: true, ready: false, results: null }, 503);
   try {
     const saved = await closedBallot(round);
+    if (!saved) return json({ round: round.id, closed: true, ready: false, ballotMissing: true, results: null }, 503);
     const results = ballotResults(await tallies(round.key, saved.categories.map((c) => c.slug)), saved);
     return Response.json(
       { round: round.id, label: round.label, closed: true, ready: true, min: RC_MIN_TO_SHOW, results },

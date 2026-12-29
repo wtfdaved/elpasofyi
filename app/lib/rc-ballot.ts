@@ -12,7 +12,10 @@
  *   exactly as it was when voting opened on Dec 28, 2026.
  * - Later rounds are saved in the vote store on their first request
  *   (votestore.saveBallotOnce: written only if none is there yet, never
- *   changed after), from the Eat list as it stands that day.
+ *   changed after), from the Eat list as it stands that day. If that saved
+ *   list is missing or damaged, the month takes no votes and shows no
+ *   standings or results until a good one is there; nothing ever falls back
+ *   to today's Eat list.
  * - Votes and totals already cast are never rewritten.
  */
 import { RC_LIVE, RC_MIN_TO_SHOW, RC_RUNNERS_UP, nominees, type RcCategoryResult } from '../content/readers-choice';
