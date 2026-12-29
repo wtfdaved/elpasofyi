@@ -51,6 +51,10 @@ export interface Visit {
   closedOn?: string[];
   /** A note for one month-day date, shown in place of `note` that day. */
   dateNotes?: Record<string, string>;
+  /** A note for one exact date ("2026-12-31"), shown in place of `dateNotes` and `note` that day. */
+  dateNotesOn?: Record<string, string>;
+  /** Exact dates the planner won't schedule it (a special event day), though it may be open. */
+  plannerAvoidOn?: string[];
 }
 
 /** Keyed by things-to-do slug. */
@@ -129,9 +133,18 @@ export const VISITS: Record<string, Visit> = {
     closed: ['12-24', XMAS, '12-31', NEW_YEAR],
   },
   'la-nube': {
-    open: [0, 1, 2, 3, 6], slot: 'morning', hours: 2.5, kids: true, indoor: true,
+    // la-nube.org/visit-us/hours-and-location, checked Dec 28, 2026: Sun 12-5, Mon-Thu 10-5,
+    // Fri closed, Sat 11-5 (members and sensory hour first on Sat and Sun mornings).
+    open: [0, 1, 2, 3, 4, 6], slot: 'afternoon', hours: 2.5, kids: true, indoor: true,
     source: 'https://la-nube.org/visit-us/hours-and-location',
-    note: 'Closed Thursday and Friday, and some days close mid-afternoon.',
+    note: 'Closed Fridays. Opens at noon on Sundays and 11 a.m. on Saturdays, and closes at 5 p.m.',
+    // Thu Dec 31, 2026 is the Noon Time New Year special event, with no posted holiday hours or price,
+    // so the planner leaves it off that day and the Today page points to the event instead.
+    plannerAvoidOn: ['2026-12-31'],
+    dateNotesOn: {
+      '2026-12-31':
+        "Today is La Nube's Noon Time New Year special event (see our New Year's Eve guide). La Nube hasn't posted holiday hours or a price, so check its calendar before you go.",
+    },
   },
   'san-jacinto-plaza': {
     open: ALL, slot: 'any', hours: 0.5, kids: true, indoor: false,

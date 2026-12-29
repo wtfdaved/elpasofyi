@@ -58,9 +58,9 @@ test('the calendar feed is valid and leaves out events that are over', () => {
   assert.equal((ics.match(/BEGIN:VEVENT/g) ?? []).length, (ics.match(/END:VEVENT/g) ?? []).length);
   for (const line of ics.split('\r\n')) assert.ok(line.length <= 75, `line too long: ${line}`);
   const over = ANNUAL_EVENTS.filter((e) => e.next && (e.next.end ?? e.next.start) < '2026-12-27');
-  for (const e of over) assert.ok(!ics.includes(`UID:${e.slug}-${e.next!.start}@`), `${e.slug} is over but in the feed`);
+  for (const e of over) assert.ok(!ics.includes(`UID:${e.slug}-${e.next!.start.slice(0, 4)}@`), `${e.slug} is over but in the feed`);
   const ahead = ANNUAL_EVENTS.filter((e) => e.next && (e.next.end ?? e.next.start) >= '2026-12-27');
-  for (const e of ahead) assert.ok(ics.includes(`UID:${e.slug}-${e.next!.start}@`), `${e.slug} is missing`);
+  for (const e of ahead) assert.ok(ics.includes(`UID:${e.slug}-${e.next!.start.slice(0, 4)}@`), `${e.slug} is missing`);
 });
 
 test('FAQ answers link only to pages that exist', () => {

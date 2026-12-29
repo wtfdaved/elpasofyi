@@ -4,9 +4,14 @@ import AddToCalendar from './AddToCalendar';
 import StayNearLink from './StayNearLink';
 import { HOTEL_LINK_NOTE, hotelsNearEvent } from '../lib/event-stays';
 
+/**
+ * A date label, not a clock: the calendar knows days, not start times, so an event
+ * on its own day reads "Today" (not "Happening now" before it starts or after it ends),
+ * and a multi-day event already underway reads "Ongoing".
+ */
 export function countdown(daysAway: number, happeningNow: boolean): string {
-  if (happeningNow) return 'Happening now';
   if (daysAway === 0) return 'Today';
+  if (happeningNow) return 'Ongoing';
   if (daysAway === 1) return 'Tomorrow';
   if (daysAway < 21) return `In ${daysAway} days`;
   if (daysAway < 70) return `In ${Math.round(daysAway / 7)} weeks`;

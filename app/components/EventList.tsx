@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useElPasoDay } from '../lib/useElPasoDay';
 import { CalendarDays, ChevronDown, Clock, ExternalLink, MapPin, Ticket } from 'lucide-react';
 import type { PostEvent } from '../content/news';
 import { inline } from './Prose';
 import StayNearLink from './StayNearLink';
-import { hotelsNearPlace } from '../lib/event-stays';
+import { HOTEL_LINK_NOTE, hotelsNearPlace } from '../lib/event-stays';
 
 const RUNS = 'all-week';
 
@@ -44,7 +45,7 @@ export function groupEvents(events: PostEvent[]): Group[] {
   return groups;
 }
 
-function EventCard({ e }: { e: PostEvent }) {
+function EventCard({ e, campaign }: { e: PostEvent; campaign: string }) {
   const meta = [
     e.when || e.time ? { icon: Clock, text: [e.when, e.time].filter(Boolean).join(', ') } : null,
     e.place ? { icon: MapPin, text: e.place, href: e.placeHref } : null,
@@ -98,7 +99,7 @@ function EventCard({ e }: { e: PostEvent }) {
         </a>
       )}
       {(() => {
-        const href = hotelsNearPlace(e.placeHref, 'event_post_card');
+        const href = hotelsNearPlace(e.placeHref, campaign);
         return href ? <StayNearLink href={href} label="Hotels nearby" className="mt-3 self-start" /> : null;
       })()}
     </li>
@@ -110,20 +111,20 @@ function EventCard({ e }: { e: PostEvent }) {
  * so the page reads right without JavaScript; once it loads, days that have
  * passed in El Paso fold up behind a "Show" button.
  */
-export default function EventList({ events }: { events: PostEvent[] }) {
+export default function EventList({ events, slug }: { events: PostEvent[]; slug?: string }) {
   const groups = groupEvents(events);
-  const [today, setToday] = useState<string | null>(null);
+  // Per-post campaign so Stay22 shows which post a booking came from (older posts' clicks stay under event_post_card).
+  const campaign = slug ? `news_${slug.replace(/-/g, '_')}_event_card` : 'event_post_card';
+  const hasHotelLinks = events.some((e) => hotelsNearPlace(e.placeHref, campaign));
+  const today = useElPasoDay();
   const [opened, setOpened] = useState<Record<string, boolean>>({});
-
-  useEffect(() => {
-    setToday(new Date().toLocaleDateString('en-CA', { timeZone: 'America/Denver' }));
-  }, []);
 
   const passed = (g: Group) => today !== null && g.last < today;
   const showNav = groups.length > 2;
 
   return (
     <div className="max-w-4xl">
+      {hasHotelLinks && <p className="mb-4 text-xs text-ink-faint">{HOTEL_LINK_NOTE}</p>}
       {showNav && (
         <nav aria-label="Jump to a day" className="mb-8 rounded-card border border-sand-line bg-sand-deep/60 p-4">
           <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-ink-faint">
@@ -173,7 +174,7 @@ export default function EventList({ events }: { events: PostEvent[] }) {
                   {g.events
                     .filter((e) => !(e.until && today && e.until < today && !passed(g)))
                     .map((e) => (
-                      <EventCard key={`${e.day}-${e.name}`} e={e} />
+                      <EventCard key={`${e.day}-${e.name}`} e={e} campaign={campaign} />
                     ))}
                 </ul>
               )}

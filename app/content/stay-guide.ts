@@ -41,7 +41,7 @@ export const STAY_AREAS: StayArea[] = [
     bestFor: 'First visits, walking, museums, shows',
     around: 'On foot and the streetcar',
     intro:
-      'Downtown is the one part of El Paso built for walking. The art and history museums, the Plaza Theatre, the ballpark, San Jacinto Plaza and most of the best restaurants sit within a few blocks of each other, and the only bridge to Juárez you can cross on foot is at the bottom of El Paso Street. Park once and leave the car.',
+      'Downtown is the one part of El Paso built for walking. The art and history museums, the Plaza Theatre, the ballpark, San Jacinto Plaza and most of the best restaurants sit within a few blocks of each other, and the walking bridge to Juárez, Paso del Norte, is at the bottom of El Paso Street. Park once and leave the car.',
     goodFor: [
       'A first trip, when you want to see the most without driving',
       'A Chihuahuas game, a show at the Plaza Theatre or an event at the convention center',
@@ -211,7 +211,7 @@ export function stayFaqs(minutes: number): StayFaq[] {
     },
     {
       q: 'Can I walk to Juárez from my hotel?',
-      a: 'From downtown, yes. Paso del Norte, at the foot of downtown, is the only bridge the City of El Paso runs that is open to people on foot. Bring a passport or passport card for the way back, and read the State Department travel advisory before you go. Our guide to [crossing into Juárez](/guides/crossing-into-juarez) has the details.',
+      a: 'From downtown, yes. Paso del Norte, at the foot of downtown, takes people on foot in both directions, and it is the only walking bridge near downtown. Bring a passport or passport card for the way back, and read the State Department travel advisory before you go. Our guide to [crossing into Juárez](/guides/crossing-into-juarez) has the details.',
     },
     {
       q: 'Do I need a car in El Paso?',

@@ -39,7 +39,7 @@ export default function TodayPage() {
   const open: (OpenThing & { indoor: boolean })[] = THINGS.flatMap((t) => {
     const v = VISITS[t.slug];
     if (!v || !visitOpen(v, wd, today)) return [];
-    const note = v.dateNotes?.[today.slice(5)] ?? v.note;
+    const note = v.dateNotesOn?.[today] ?? v.dateNotes?.[today.slice(5)] ?? v.note;
     return [{ slug: t.slug, name: t.name, kind: t.kind, area: t.area, cost: t.cost, note, indoor: v.indoor }];
   });
   const strip = ({ indoor: _i, ...rest }: OpenThing & { indoor: boolean }): OpenThing => rest; // eslint-disable-line @typescript-eslint/no-unused-vars

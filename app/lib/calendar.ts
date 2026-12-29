@@ -104,16 +104,30 @@ export function googleCalendarUrl(event: AnnualEvent): string | null {
 /** Escapes text for an iCalendar property value. */
 const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 
-/** Folds a content line at 74 characters, as RFC 5545 asks. */
-function fold(line: string): string {
+/**
+ * Folds a content line so no line is longer than 75 bytes, as RFC 5545 asks.
+ * Counts UTF-8 bytes, not characters, and never splits a character, so
+ * accented letters and emoji come through whole in every calendar app.
+ */
+export function fold(line: string): string {
+  const enc = new TextEncoder();
   const out: string[] = [];
-  let rest = line;
-  while (rest.length > 74) {
-    out.push(rest.slice(0, 74));
-    rest = ` ${rest.slice(74)}`;
+  let cur = '';
+  let bytes = 0;
+  for (const ch of line) {
+    const n = enc.encode(ch).length;
+    // The first line holds 75 bytes; continuation lines start with a space, so they hold 74 more.
+    const limit = out.length === 0 ? 75 : 74;
+    if (bytes + n > limit) {
+      out.push(cur);
+      cur = '';
+      bytes = 0;
+    }
+    cur += ch;
+    bytes += n;
   }
-  out.push(rest);
-  return out.join('\r\n');
+  out.push(cur);
+  return out.join('\r\n ');
 }
 
 /** One event's VEVENT lines, or null when it has no confirmed date. */
@@ -125,7 +139,8 @@ function veventLines(event: AnnualEvent, now: Date): string[] | null {
     : [`DTSTART:${utcStamp(span.start)}`, `DTEND:${utcStamp(span.end)}`];
   return [
     'BEGIN:VEVENT',
-    `UID:${event.slug}-${event.next.start}@elpaso.fyi`,
+    // The year, not the full date, so a calendar keeps one entry when an event moves to another day.
+    `UID:${event.slug}-${event.next.start.slice(0, 4)}@elpaso.fyi`,
     `DTSTAMP:${utcStamp(now)}`,
     ...when,
     `SUMMARY:${esc(event.name)}`,

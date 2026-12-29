@@ -75,15 +75,28 @@ export default function CookieChoices() {
     try {
       localStorage.setItem(CONSENT_KEY, choice);
     } catch {}
-    // A yes here turns on Analytics only. Ad cookies follow the defaults in
-    // app/layout.tsx (and Google's own consent message in Europe); a no turns
-    // them off as well.
+    // A yes here turns on Analytics. Ad cookies follow the defaults in
+    // app/layout.tsx: outside Europe a yes puts back the same ad settings a
+    // reload would give (on, but never personalised when the browser sends
+    // Global Privacy Control), so the page and the next visit agree; in Europe
+    // ads stay with Google's own consent message. A no turns everything off.
+    let gpc = false;
+    try {
+      gpc = (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true;
+    } catch {}
     window.gtag?.(
       'consent',
       'update',
       choice === 'denied'
         ? { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' }
-        : { analytics_storage: 'granted' },
+        : looksEuropean()
+          ? { analytics_storage: 'granted' }
+          : {
+              analytics_storage: 'granted',
+              ad_storage: 'granted',
+              ad_user_data: gpc ? 'denied' : 'granted',
+              ad_personalization: gpc ? 'denied' : 'granted',
+            },
     );
     if (choice === 'granted') window.epfyiLoadStay22?.();
     setOpen(false);
@@ -110,8 +123,9 @@ export default function CookieChoices() {
       <h2 className="text-base font-bold">Cookie choices</h2>
       <p className="mt-1 text-sm leading-relaxed text-ink-soft">
         We use Google Analytics to count visits, and Stay22 to credit hotel bookings made through our
-        links. They only set cookies if you say yes. Google, which shows the ads here, asks about ad
-        cookies separately, and Decline turns those off too.{' '}
+        links. In the EU, UK and Switzerland they only set cookies if you say yes; elsewhere they are on
+        unless you decline. Google, which shows the ads here, asks about ad cookies separately in Europe,
+        and Decline turns those off too.{' '}
         <Link href="/privacy#cookies" className="font-semibold text-teal underline underline-offset-2">
           Privacy Policy
         </Link>

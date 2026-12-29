@@ -15,7 +15,7 @@ export default function TripPage() {
       <PageHero
         eyebrow="My trip"
         title="Your saved places"
-        dek="Saved in this browser only. Nothing is sent to us, and there is no account to make."
+        dek="Saved on this device only, with no account to make. Sharing makes a link that carries the places you saved."
       />
       <div className="container-custom py-12">
         <TripView />
