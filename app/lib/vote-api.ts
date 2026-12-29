@@ -26,37 +26,32 @@ import {
   type SavedBallot,
 } from './rc-ballot';
 
-// A round's ballot never changes once saved, so each server keeps the copy it read.
-const ballots = new Map<string, SavedBallot>();
-
 /**
  * The open round's ballot. January's is saved in code. A later round's is
- * saved in the store on its first request (its opening day) and read back
- * after that, and a list lost after its first save, or once votes are in, is
- * never rebuilt. When that saved list is missing or damaged the answer is null:
- * the round takes no votes and shows no standings until a good one is there,
- * so nothing is ever counted against an unsaved list.
+ * saved in the store on its first request (its opening day) and read back on
+ * every request after that, so every server answers the same: none keeps
+ * taking votes from a copy it remembers once the saved list is gone. A list
+ * lost after its first save, or once the month has votes in any category, is
+ * never rebuilt. When the saved list is missing or damaged the answer is null:
+ * the round takes no votes and shows no standings until a good one is there.
  */
 async function openBallot(round: RcRound, today: string): Promise<SavedBallot | null> {
-  const hit = ballots.get(round.id) ?? codeBallot(round.id);
-  if (hit) return hit;
+  const inCode = codeBallot(round.id);
+  if (inCode) return inCode;
   const seed = ballotFromDirectory(round.id, today);
-  const saved = parseBallot(await saveBallotOnce(round.key, JSON.stringify(seed), seed.categories.map((c) => c.slug)), round.id);
-  if (saved) ballots.set(round.id, saved);
-  return saved ?? null;
+  return parseBallot(await saveBallotOnce(round.key, JSON.stringify(seed), seed.categories.map((c) => c.slug)), round.id) ?? null;
 }
 
 /**
  * A closed round's ballot: January's from code, a later round's as saved
- * while it was open. Never writes, and never falls back to today's Eat list:
- * with no good saved list the answer is null and the round shows no results.
+ * while it was open, read fresh each time. Never writes, and never falls back
+ * to today's Eat list: with no good saved list the answer is null and the
+ * round shows no results.
  */
 async function closedBallot(round: RcRound): Promise<SavedBallot | null> {
-  const hit = ballots.get(round.id) ?? codeBallot(round.id);
-  if (hit) return hit;
-  const saved = parseBallot(await readBallot(round.key), round.id);
-  if (saved) ballots.set(round.id, saved);
-  return saved ?? null;
+  const inCode = codeBallot(round.id);
+  if (inCode) return inCode;
+  return parseBallot(await readBallot(round.key), round.id) ?? null;
 }
 
 const json = (data: unknown, status = 200) =>
@@ -165,9 +160,10 @@ export async function votePost(req: Request) {
   const { category, place, device } = body as { category: string; place: string; device: string };
 
   try {
-    const result = await castVote({ round: round.key, day: today, category, place, device, ip: clientIp(req), cap: RC_NETWORK_CAP });
+    const result = await castVote({ round: round.key, day: today, category, place, device, ip: clientIp(req), cap: RC_NETWORK_CAP, needsBallot: !codeBallot(round.id) });
     if (result === 'already') return json({ ok: false, already: true, error: 'You already voted in this category today. Come back tomorrow.' }, 409);
     if (result === 'capped') return json({ ok: false, error: 'This network has hit today\u2019s limit for this category. Try again tomorrow.' }, 429);
+    if (result === 'noballot') return json({ ok: false, error: 'This month\u2019s ballot is not ready yet, so that pick was not counted. Try again later.' }, 503);
     if (result === 'retry') return json({ ok: false, error: 'Your vote didn\u2019t go through. Please try again.' }, 503);
     return json({ ok: true });
   } catch {

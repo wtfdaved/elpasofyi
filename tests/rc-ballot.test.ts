@@ -258,3 +258,45 @@ test('a running month that loses its saved list is never rebuilt, and its votes 
     mock.timers.reset();
   }
 });
+
+test('every server stops taking votes the moment the saved list goes missing (Rio 10:15 AM)', { skip }, async () => {
+  const { mock } = await import('node:test');
+  const api = await import('../app/lib/vote-api.ts');
+  const store = await import('../app/lib/votestore.ts');
+  const tacos = RC_LIVE.find((c) => c.slug === 'tacos')!;
+  const [a] = nominees(tacos);
+  const post = (device: string, ip: string) =>
+    api.votePost(new Request('https://elpaso.test/api/vote', {
+      method: 'POST',
+      headers: { origin: 'https://elpaso.test', host: 'elpaso.test', 'content-type': 'application/json', 'cf-connecting-ip': ip },
+      body: JSON.stringify({ category: 'tacos', place: a.slug, device, round: '2027-11' }),
+    }));
+  mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-11-03T18:00:00Z') });
+  try {
+    // This server loads November's list and takes a vote.
+    const g = (await (await api.voteGet(new Request('https://elpaso.test/api/vote?category=tacos&device=device-nov-0001'))).json()) as { ready: boolean };
+    assert.equal(g.ready, true);
+    assert.equal((await post('device-nov-0001', '192.0.2.111')).status, 200);
+    // The saved list goes missing. The same server must stop too.
+    await fake.redis(['DEL', 'rc:test:2027-11:ballot']);
+    const r = await post('device-nov-0002', '192.0.2.112');
+    assert.equal(r.status, 503);
+    assert.deepEqual(await store.tally('2027-11', 'tacos'), { [a.slug]: 1 }, 'only the vote cast before the list went missing');
+    // Inside the vote itself too, for a request that slips past the ballot load.
+    assert.equal(await store.castVote({ round: '2027-11', day: '2027-11-03', category: 'tacos', place: a.slug, device: 'device-nov-0003', ip: '192.0.2.113', cap: 50, needsBallot: true }), 'noballot');
+    assert.deepEqual(await store.tally('2027-11', 'tacos'), { [a.slug]: 1 });
+  } finally {
+    mock.timers.reset();
+  }
+});
+
+test('votes in a category since removed still stop a rebuilt list', { skip }, async () => {
+  const store = await import('../app/lib/votestore.ts');
+  // December 2027: made-up votes went to a seasonal category that later left the ballot,
+  // then the saved list and its first-saved record were both lost.
+  assert.equal(await store.castVote({ round: '2027-12', day: '2027-12-02', category: 'made-up-seasonal', place: 'made-up-place', device: 'device-dec-0001', ip: '192.0.2.121', cap: 50 }), 'ok');
+  const seed = rb.ballotFromDirectory('2027-12', '2027-12-10');
+  assert.equal(seed.categories.some((c) => c.slug === 'made-up-seasonal'), false);
+  assert.equal(await store.saveBallotOnce('2027-12', JSON.stringify(seed), seed.categories.map((c) => c.slug)), null, 'the month was used, so no new list');
+  assert.equal(await store.readBallot('2027-12'), null);
+});
