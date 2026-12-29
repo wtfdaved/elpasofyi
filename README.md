@@ -88,8 +88,9 @@ structured data are generated from these files automatically — adding an entry
 ### Sitemap dates
 
 Every address in the sitemap carries a last-updated day. Pages with a checked
-date in their content (places, things to do, events, news, most guides) use
-it. The rest come from `app/content/page-dates.ts`, which
+date in their content (places, things to do, events, news) use it; a guide
+uses the later of its checked date and its last text change. The rest come
+from `app/content/page-dates.ts`, which
 `node scripts/page-dates.mjs` writes from git history: the newest commit that
 changed the page's own folder, the components only it uses and the content it
 shows. Neighborhood and guide pages are dated by their own entry in the
