@@ -9,8 +9,14 @@ export function mapsUrl(name: string, address?: string, city = 'El Paso', state 
 }
 
 /** A maps link for a things-to-do listing, in its own town when it is outside El Paso. */
-export function thingMapsUrl(t: { name: string; mapsCity?: string; mapsState?: string }): string {
-  return mapsUrl(t.name, undefined, t.mapsCity ?? 'El Paso', t.mapsState ?? 'TX');
+export function thingMapsUrl(t: {
+  name: string;
+  mapsName?: string;
+  mapsAddress?: string;
+  mapsCity?: string;
+  mapsState?: string;
+}): string {
+  return mapsUrl(t.mapsName ?? t.name, t.mapsAddress, t.mapsCity ?? 'El Paso', t.mapsState ?? 'TX');
 }
 
 /** "elemirestaurant.com" from a full URL, for link labels. */
