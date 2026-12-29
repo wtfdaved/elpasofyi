@@ -50,7 +50,7 @@ export function networkKey(ip: string, day: string): string {
 
 const TWO_DAYS = 60 * 60 * 48;
 
-export type CastResult = 'ok' | 'already' | 'capped' | 'retry' | 'noballot';
+export type CastResult = 'ok' | 'already' | 'capped' | 'retry' | 'noballot' | 'changed';
 
 /**
  * The whole vote as one Redis script, so it happens all at once or not at all.
@@ -70,11 +70,21 @@ export type CastResult = 'ok' | 'already' | 'capped' | 'retry' | 'noballot';
  * category the votes were in. When KEYS[5] is given it is the round's saved
  * nominee list: with it missing, nothing is counted and the answer is
  * 'noballot', so every server stops at once, not only those that never read it.
+ * With ARGV[4] set too, the vote counts only if the saved list is exactly the
+ * one the ballot loaded with (its SHA-1); otherwise the answer is 'changed'.
  * KEYS: network counter, browser lock, category tally, round-used marker, [saved list].
- * ARGV: cap, seconds to keep, place.
+ * ARGV: cap, seconds to keep, place, [SHA-1 of the list the ballot loaded].
  */
 export const CAST_SCRIPT = `
-if KEYS[5] and redis.call('EXISTS', KEYS[5]) == 0 then return 'noballot' end
+if KEYS[5] then
+  local b = redis.call('GET', KEYS[5])
+  if not b then return 'noballot' end
+  if ARGV[4] and ARGV[4] ~= '' then
+    local ok, h = pcall(redis.sha1hex, b)
+    if not ok then h = '' end
+    if h ~= ARGV[4] then return 'changed' end
+  end
+end
 local n = redis.call('INCR', KEYS[1])
 redis.call('EXPIRE', KEYS[1], ARGV[2])
 if n > tonumber(ARGV[1]) then return 'capped' end
@@ -104,6 +114,8 @@ export async function castVote(opts: {
   cap: number;
   /** Count the vote only while the round's saved nominee list is there (every month after January). */
   needsBallot?: boolean;
+  /** With needsBallot: the SHA-1 of the saved list the ballot loaded; the vote counts only if it still matches. */
+  ballotSha?: string;
 }): Promise<CastResult> {
   const { prefix } = storeConfig();
   const base = `${prefix}:${opts.round}`;
@@ -112,8 +124,9 @@ export async function castVote(opts: {
   const tallyKey = `${base}:tally:${opts.category}`;
 
   const keys = [netKey, devKey, tallyKey, `${base}:used`, ...(opts.needsBallot ? [`${base}:ballot`] : [])];
-  const [result] = await pipeline([['EVAL', CAST_SCRIPT, keys.length, ...keys, opts.cap, TWO_DAYS, opts.place]]);
-  if (result === 'ok' || result === 'already' || result === 'capped' || result === 'retry' || result === 'noballot') return result;
+  const argv = [opts.cap, TWO_DAYS, opts.place, ...(opts.needsBallot && opts.ballotSha ? [opts.ballotSha] : [])];
+  const [result] = await pipeline([['EVAL', CAST_SCRIPT, keys.length, ...keys, ...argv]]);
+  if (result === 'ok' || result === 'already' || result === 'capped' || result === 'retry' || result === 'noballot' || result === 'changed') return result;
   throw new Error('store error');
 }
 

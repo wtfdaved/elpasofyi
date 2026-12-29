@@ -3,6 +3,7 @@
  * serve it: Vercel through app/api/vote/route.ts, Cloudflare through
  * functions/api/vote.ts.
  */
+import { createHash } from 'node:crypto';
 import { elPasoToday } from '../content/sponsors';
 import {
   RC_MIN_TO_SHOW,
@@ -35,11 +36,15 @@ import {
  * never rebuilt. When the saved list is missing or damaged the answer is null:
  * the round takes no votes and shows no standings until a good one is there.
  */
-async function openBallot(round: RcRound, today: string): Promise<SavedBallot | null> {
+async function openBallot(round: RcRound, today: string): Promise<{ ballot: SavedBallot; id: string } | null> {
   const inCode = codeBallot(round.id);
-  if (inCode) return inCode;
+  if (inCode) return { ballot: inCode, id: '' };
   const seed = ballotFromDirectory(round.id, today);
-  return parseBallot(await saveBallotOnce(round.key, JSON.stringify(seed), seed.categories.map((c) => c.slug)), round.id) ?? null;
+  const raw = await saveBallotOnce(round.key, JSON.stringify(seed), seed.categories.map((c) => c.slug));
+  const ballot = parseBallot(raw, round.id);
+  // The list's fingerprint goes to the ballot and back with each vote, so a vote
+  // counts only against exactly the list the reader was shown.
+  return ballot && raw ? { ballot, id: createHash('sha1').update(raw, 'utf8').digest('hex') } : null;
 }
 
 /**
@@ -90,9 +95,10 @@ export async function voteGet(req: Request) {
   if (!ready) return json({ phase, round: round.id, roundLabel: round.label, ready, voted: {}, standings: null });
 
   try {
-    const saved = await openBallot(round, today);
+    const opened = await openBallot(round, today);
     // No good saved list for this month yet: take no votes and show nothing until there is one.
-    if (!saved) return json({ phase, round: round.id, roundLabel: round.label, ready: false, ballotMissing: true, voted: {}, standings: null });
+    if (!opened) return json({ phase, round: round.id, roundLabel: round.label, ready: false, ballotMissing: true, voted: {}, standings: null });
+    const saved = opened.ballot;
     const okDevice = /^[a-z0-9-]{8,64}$/.test(device);
     const voted = okDevice
       ? await votedToday({ round: round.key, day: today, device, categories: category ? [category] : saved.categories.map((c) => c.slug) })
@@ -108,7 +114,7 @@ export async function voteGet(req: Request) {
       const show = phase === 'closed' || s.total >= RC_MIN_TO_SHOW;
       board = { total: s.total, show, min: RC_MIN_TO_SHOW, rows: show ? s.rows.slice(0, RC_SHOW_TOP) : [] };
     }
-    return json({ phase, round: round.id, roundLabel: round.label, ready, voted, standings: board, nominees: ballot, onBallot: category ? Boolean(cat) : undefined });
+    return json({ phase, round: round.id, roundLabel: round.label, ready, voted, standings: board, nominees: ballot, onBallot: category ? Boolean(cat) : undefined, ballotId: opened.id || undefined });
   } catch {
     return json({ phase, round: round.id, roundLabel: round.label, ready: false, voted: {}, standings: null });
   }
@@ -130,13 +136,14 @@ export async function votePost(req: Request) {
   // month, or one that names no month, is turned back so its pick never lands
   // in a different month. The reader is shown this month's ballot to pick again.
   const round = rcRound(today);
-  let saved: SavedBallot | null;
+  let opened: { ballot: SavedBallot; id: string } | null;
   try {
-    saved = await openBallot(round, today);
+    opened = await openBallot(round, today);
   } catch {
     return json({ ok: false, error: 'Your vote didn\u2019t go through. Please try again.' }, 503);
   }
-  if (!saved) return json({ ok: false, error: 'This month\u2019s ballot is not ready yet, so that pick was not counted. Try again later.' }, 503);
+  if (!opened) return json({ ok: false, error: 'This month\u2019s ballot is not ready yet, so that pick was not counted. Try again later.' }, 503);
+  const saved = opened.ballot;
   const sent = (body as { round?: unknown } | null)?.round;
   if (sent !== round.id) {
     const sentRound = typeof sent === 'string' ? rcRoundById(sent) : undefined;
@@ -155,14 +162,25 @@ export async function votePost(req: Request) {
     );
   }
 
+  // After January, a vote counts only against exactly the list this ballot loaded with.
+  const changedNotice = {
+    ok: false,
+    roundChanged: true,
+    round: round.id,
+    roundLabel: round.label,
+    error: 'This month\u2019s ballot changed while the page was open, so that pick was not counted. Pick again.',
+  };
+  if (opened.id && (body as { ballotId?: unknown }).ballotId !== opened.id) return json(changedNotice, 409);
+
   const problem = ballotVoteProblem(body, saved);
   if (problem) return json({ ok: false, error: problem }, 400);
   const { category, place, device } = body as { category: string; place: string; device: string };
 
   try {
-    const result = await castVote({ round: round.key, day: today, category, place, device, ip: clientIp(req), cap: RC_NETWORK_CAP, needsBallot: !codeBallot(round.id) });
+    const result = await castVote({ round: round.key, day: today, category, place, device, ip: clientIp(req), cap: RC_NETWORK_CAP, needsBallot: Boolean(opened.id), ballotSha: opened.id });
     if (result === 'already') return json({ ok: false, already: true, error: 'You already voted in this category today. Come back tomorrow.' }, 409);
     if (result === 'capped') return json({ ok: false, error: 'This network has hit today\u2019s limit for this category. Try again tomorrow.' }, 429);
+    if (result === 'changed') return json(changedNotice, 409);
     if (result === 'noballot') return json({ ok: false, error: 'This month\u2019s ballot is not ready yet, so that pick was not counted. Try again later.' }, 503);
     if (result === 'retry') return json({ ok: false, error: 'Your vote didn\u2019t go through. Please try again.' }, 503);
     return json({ ok: true });

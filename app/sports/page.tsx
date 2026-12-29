@@ -10,6 +10,9 @@ import GameDayAlertBox from '../components/GameDayAlertBox';
 import { alertShowing, getVenue } from '../content/venues';
 import { elPasoDay } from '../lib/weekend';
 import { longDate } from '../lib/links';
+import ByDay from '../components/ByDay';
+import { groupDays, servedDays } from '../lib/day-variants';
+import { homeDatesFor } from '../lib/day-pages';
 
 export const metadata: Metadata = {
   title: 'El Paso Sports: Teams, Seasons and Home Games',
@@ -19,11 +22,19 @@ export const metadata: Metadata = {
 };
 
 const fmt = (iso: string) =>
-  new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
 
 export default function SportsPage() {
   const today = elPasoDay(new Date());
-  const dates = upcomingHomeDates(today).slice(0, 14);
+  // The home dates list is built for today and the next two El Paso days, and the
+  // browser shows the one for the day it is when read. Game-day alerts hide themselves.
+  const datesFor = homeDatesFor;
+  const { byDay, keys } = groupDays(servedDays(today), (d) => JSON.stringify(datesFor(d)));
 
   return (
     <>
@@ -79,12 +90,23 @@ export default function SportsPage() {
                     )}
                     <div className="mt-4 flex flex-wrap gap-4 text-sm font-semibold">
                       {(t.schedules ?? [{ label: 'Full schedule', url: t.scheduleUrl }]).map((sch) => (
-                        <a key={sch.url} href={sch.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sun hover:text-sun-deep">
+                        <a
+                          key={sch.url}
+                          href={sch.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-sun hover:text-sun-deep"
+                        >
                           {sch.label} <ExternalLink className="h-3.5 w-3.5" />
                         </a>
                       ))}
                       {t.ticketsUrl && (
-                        <a href={t.ticketsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sun hover:text-sun-deep">
+                        <a
+                          href={t.ticketsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-sun hover:text-sun-deep"
+                        >
                           Official tickets <ExternalLink className="h-3.5 w-3.5" />
                         </a>
                       )}
@@ -105,7 +127,12 @@ export default function SportsPage() {
               <ul className="mt-3 space-y-2">
                 {TEAMS.flatMap((t) => t.sources).map((s) => (
                   <li key={s.url}>
-                    <a href={s.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm text-sun hover:text-sun-deep">
+                    <a
+                      href={s.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-sm text-sun hover:text-sun-deep"
+                    >
                       {s.label} <ExternalLink className="h-3 w-3" />
                     </a>
                   </li>
@@ -120,35 +147,43 @@ export default function SportsPage() {
                 <CalendarDays aria-hidden className="h-5 w-5 text-sun" /> Next home dates
               </h2>
               <p className="mt-1 text-xs text-ink-faint">From each team’s own schedule. Game times move for TV, so check before you go.</p>
-              {dates.length ? (
-                <ul className="mt-4 divide-y divide-sand-line text-sm">
-                  {dates.map((d) => {
-                    const label = DATE_TEAM[d.team];
-                    return (
-                      <li key={`${d.team}-${d.date}`} className="py-2.5">
-                        <p className="font-bold text-ink">
-                          {fmt(d.date)}
-                          {d.end && d.end !== d.date ? ` and ${fmt(d.end)}` : ''}
-                        </p>
-                        <p className="text-ink-soft">
-                          <Link href={`/sports#${label.team}`} className="hover:text-sun">
-                            {label.label}
-                          </Link>{' '}
-                          · {d.opponent}
-                          {d.note ? <span className="text-ink-faint"> ({d.note})</span> : null}
-                        </p>
-                      </li>
-                    );
-                  })}
-                </ul>
-              ) : (
-                <p className="mt-4 text-sm text-ink-soft">No home dates posted right now. Each team’s schedule is linked on its card.</p>
-              )}
+              <ByDay
+                buildDay={today}
+                byDay={byDay}
+                variants={Object.fromEntries(keys.map(({ key, day }) => [key, <HomeDates key={key} dates={datesFor(day)} />]))}
+              />
             </div>
             <WeekendDropSignup className="mt-6" />
           </aside>
         </div>
       </div>
     </>
+  );
+}
+
+function HomeDates({ dates }: { dates: ReturnType<typeof upcomingHomeDates> }) {
+  return dates.length ? (
+    <ul className="mt-4 divide-y divide-sand-line text-sm">
+      {dates.map((d) => {
+        const label = DATE_TEAM[d.team];
+        return (
+          <li key={`${d.team}-${d.date}`} className="py-2.5">
+            <p className="font-bold text-ink">
+              {fmt(d.date)}
+              {d.end && d.end !== d.date ? ` and ${fmt(d.end)}` : ''}
+            </p>
+            <p className="text-ink-soft">
+              <Link href={`/sports#${label.team}`} className="hover:text-sun">
+                {label.label}
+              </Link>{' '}
+              · {d.opponent}
+              {d.note ? <span className="text-ink-faint"> ({d.note})</span> : null}
+            </p>
+          </li>
+        );
+      })}
+    </ul>
+  ) : (
+    <p className="mt-4 text-sm text-ink-soft">No home dates posted right now. Each team’s schedule is linked on its card.</p>
   );
 }

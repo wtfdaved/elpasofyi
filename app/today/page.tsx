@@ -8,13 +8,15 @@ import WeekendDropSignup from '../components/WeekendDropSignup';
 import SubscribeCalendar from '../components/SubscribeCalendar';
 import InstallApp from '../components/InstallApp';
 import TodayPicks, { type OpenThing } from './TodayPicks';
-import { upcomingEvents } from '../content/events';
 import { NEWS } from '../content/news';
 import { THINGS } from '../content/things-to-do';
 import { VISITS } from '../content/visits';
 import { visitOpen } from '../lib/planner';
 import { elPasoClock, sunTimes } from '../lib/sun';
 import { elPasoDay } from '../lib/weekend';
+import ByDay from '../components/ByDay';
+import { groupDays, servedDays } from '../lib/day-variants';
+import { todayEvents } from '../lib/day-pages';
 import { SITE } from '../content/site';
 
 export const metadata: Metadata = {
@@ -28,10 +30,39 @@ export const metadata: Metadata = {
 export const revalidate = 3600;
 
 const dayLabel = (iso: string) =>
-  new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
 
 export default function TodayPage() {
-  const today = elPasoDay(new Date());
+  const buildDay = elPasoDay(new Date());
+  // Built for today and the next two El Paso days; the browser shows the day it is when read.
+  const { byDay, keys } = groupDays(servedDays(buildDay), (d) => d);
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'Today in El Paso',
+    url: `${SITE.url}/today`,
+    description: 'The forecast, border waits, events and what is open today in El Paso, Texas.',
+  };
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      <ByDay
+        buildDay={buildDay}
+        byDay={byDay}
+        staleNote
+        variants={Object.fromEntries(keys.map(({ key, day }) => [key, <TodayBody key={key} today={day} />]))}
+      />
+    </>
+  );
+}
+
+function TodayBody({ today }: { today: string }) {
   const wd = new Date(`${today}T12:00:00Z`).getUTCDay();
   const sun = sunTimes(today);
   const daylight = Math.round((sun.set.getTime() - sun.rise.getTime()) / 60_000);
@@ -40,30 +71,34 @@ export default function TodayPage() {
     const v = VISITS[t.slug];
     if (!v || !visitOpen(v, wd, today)) return [];
     const note = v.dateNotesOn?.[today] ?? v.dateNotes?.[today.slice(5)] ?? v.note;
-    return [{ slug: t.slug, name: t.name, kind: t.kind, area: t.area, cost: t.cost, note, indoor: v.indoor }];
+    return [
+      {
+        slug: t.slug,
+        name: t.name,
+        kind: t.kind,
+        area: t.area,
+        cost: t.cost,
+        note,
+        indoor: v.indoor,
+      },
+    ];
   });
   const strip = ({ indoor: _i, ...rest }: OpenThing & { indoor: boolean }): OpenThing => rest; // eslint-disable-line @typescript-eslint/no-unused-vars
   const indoor = open.filter((t) => t.indoor).map(strip);
   const outdoor = open.filter((t) => !t.indoor).map(strip);
 
-  const onToday = upcomingEvents().filter((e) => e.happeningNow || e.daysAway === 0);
-  const soon = upcomingEvents().filter((e) => !e.happeningNow && e.daysAway > 0 && e.daysAway <= 7);
+  const { onToday, soon } = todayEvents(today);
   const posts = NEWS.filter(
     (p) => p.category === 'Events' && p.covers && !p.covers.broad && p.covers.start <= today && (p.covers.end ?? p.covers.start) >= today,
   ).slice(0, 4);
 
-  const schema = {
-    '@context': 'https://schema.org',
-    '@type': 'WebPage',
-    name: 'Today in El Paso',
-    url: `${SITE.url}/today`,
-    description: 'The forecast, border waits, events and what is open today in El Paso, Texas.',
-  };
-
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
-      <PageHero eyebrow="Today in El Paso" title={dayLabel(today)} dek="The weather, the border, what is on and what is open, on one page. It moves on to tomorrow by itself.">
+      <PageHero
+        eyebrow="Today in El Paso"
+        title={dayLabel(today)}
+        dek="The weather, the border, what is on and what is open, on one page. It moves on to tomorrow by itself."
+      >
         <ul className="flex flex-wrap gap-2 text-sm">
           <li className="inline-flex items-center gap-2 rounded-full bg-white/80 px-4 py-2">
             <Sunrise aria-hidden className="h-4 w-4 text-sun" /> Sunrise {elPasoClock(sun.rise)}

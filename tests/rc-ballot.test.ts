@@ -106,9 +106,14 @@ test('end to end: a place added mid-month stays off that month\'s ballot, and a 
     api.votePost(new Request('https://elpaso.test/api/vote', {
       method: 'POST',
       headers: { origin: 'https://elpaso.test', host: 'elpaso.test', 'content-type': 'application/json', 'cf-connecting-ip': ip },
-      body: JSON.stringify({ category: 'tacos', place, device, round }),
+      body: JSON.stringify({ category: 'tacos', place, device, round, ballotId }),
     }));
-  const get = async () => (await (await api.voteGet(new Request(`https://elpaso.test/api/vote?category=tacos&device=${device}`))).json()) as { round: string; nominees: { slug: string }[] };
+  let ballotId = '';
+  const get = async () => {
+    const g = (await (await api.voteGet(new Request(`https://elpaso.test/api/vote?category=tacos&device=${device}`))).json()) as { round: string; nominees: { slug: string }[]; ballotId: string };
+    ballotId = g.ballotId;
+    return g;
+  };
   const added = { ...PLACES.find((p) => p.slug === a.slug)!, slug: 'made-up-new-taqueria', name: 'Made-Up New Taqueria' };
 
   mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-03-01T08:00:00Z') }); // Mar 1, 1 AM El Paso
@@ -269,13 +274,15 @@ test('every server stops taking votes the moment the saved list goes missing (Ri
     api.votePost(new Request('https://elpaso.test/api/vote', {
       method: 'POST',
       headers: { origin: 'https://elpaso.test', host: 'elpaso.test', 'content-type': 'application/json', 'cf-connecting-ip': ip },
-      body: JSON.stringify({ category: 'tacos', place: a.slug, device, round: '2027-11' }),
+      body: JSON.stringify({ category: 'tacos', place: a.slug, device, round: '2027-11', ballotId }),
     }));
+  let ballotId = '';
   mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-11-03T18:00:00Z') });
   try {
     // This server loads November's list and takes a vote.
-    const g = (await (await api.voteGet(new Request('https://elpaso.test/api/vote?category=tacos&device=device-nov-0001'))).json()) as { ready: boolean };
+    const g = (await (await api.voteGet(new Request('https://elpaso.test/api/vote?category=tacos&device=device-nov-0001'))).json()) as { ready: boolean; ballotId: string };
     assert.equal(g.ready, true);
+    ballotId = g.ballotId;
     assert.equal((await post('device-nov-0001', '192.0.2.111')).status, 200);
     // The saved list goes missing. The same server must stop too.
     await fake.redis(['DEL', 'rc:test:2027-11:ballot']);
@@ -299,4 +306,53 @@ test('votes in a category since removed still stop a rebuilt list', { skip }, as
   assert.equal(seed.categories.some((c) => c.slug === 'made-up-seasonal'), false);
   assert.equal(await store.saveBallotOnce('2027-12', JSON.stringify(seed), seed.categories.map((c) => c.slug)), null, 'the month was used, so no new list');
   assert.equal(await store.readBallot('2027-12'), null);
+});
+
+test('a vote counts only against exactly the list the ballot loaded (Rio 11:15 AM add-on)', { skip }, async () => {
+  const { mock } = await import('node:test');
+  const api = await import('../app/lib/vote-api.ts');
+  const store = await import('../app/lib/votestore.ts');
+  const tacos = RC_LIVE.find((c) => c.slug === 'tacos')!;
+  const [a] = nominees(tacos);
+  const post = (device: string, ip: string, ballotId: string) =>
+    api.votePost(new Request('https://elpaso.test/api/vote', {
+      method: 'POST',
+      headers: { origin: 'https://elpaso.test', host: 'elpaso.test', 'content-type': 'application/json', 'cf-connecting-ip': ip },
+      body: JSON.stringify({ category: 'tacos', place: a.slug, device, round: '2028-02', ballotId }),
+    }));
+  mock.timers.enable({ apis: ['Date'], now: Date.parse('2028-02-03T18:00:00Z') });
+  try {
+    const g = (await (await api.voteGet(new Request('https://elpaso.test/api/vote?category=tacos&device=device-feb28-001'))).json()) as { ballotId: string };
+    assert.match(g.ballotId, /^[0-9a-f]{40}$/);
+    // The saved list is swapped for a different one while the page is open.
+    const other = rb.ballotFromDirectory('2028-02', '2028-02-03');
+    other.savedOn = '2028-02-02';
+    await fake.redis(['SET', 'rc:test:2028-02:ballot', JSON.stringify(other)]);
+    const r = await post('device-feb28-001', '192.0.2.131', g.ballotId);
+    assert.equal(r.status, 409);
+    assert.equal(((await r.json()) as { roundChanged?: boolean }).roundChanged, true, 'the ballot reloads and the reader picks again');
+    // Inside the vote too, for a request that slips past the check above.
+    assert.equal(await store.castVote({ round: '2028-02', day: '2028-02-03', category: 'tacos', place: a.slug, device: 'device-feb28-002', ip: '192.0.2.132', cap: 50, needsBallot: true, ballotSha: g.ballotId }), 'changed');
+    assert.deepEqual(await store.tally('2028-02', 'tacos'), {}, 'nothing counted');
+    // After reloading, the new list's fingerprint works.
+    const g2 = (await (await api.voteGet(new Request('https://elpaso.test/api/vote?category=tacos&device=device-feb28-001'))).json()) as { ballotId: string };
+    assert.notEqual(g2.ballotId, g.ballotId);
+    assert.equal((await post('device-feb28-001', '192.0.2.133', g2.ballotId)).status, 200);
+    assert.deepEqual(await store.tally('2028-02', 'tacos'), { [a.slug]: 1 });
+  } finally {
+    mock.timers.reset();
+  }
+});
+
+test('January sends no fingerprint and its votes work as before', { skip }, async () => {
+  const { mock } = await import('node:test');
+  const api = await import('../app/lib/vote-api.ts');
+  mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-01-20T18:00:00Z') });
+  try {
+    const g = (await (await api.voteGet(new Request('https://elpaso.test/api/vote?category=tacos&device=device-jan-fp-001'))).json()) as { round: string; ballotId?: string };
+    assert.equal(g.round, '2027-01');
+    assert.equal(g.ballotId, undefined);
+  } finally {
+    mock.timers.reset();
+  }
 });

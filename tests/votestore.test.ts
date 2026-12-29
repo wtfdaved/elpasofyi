@@ -104,12 +104,13 @@ test('at midnight Jan 31 to Feb 1 (El Paso time) votes move to the February roun
   const cat = RC_LIVE[0];
   const [a, b] = nominees(cat);
   const device = 'device-midnight-0001';
+  let ballotId = '';
   const post = (place: string, round: string) =>
     api.votePost(
       new Request('https://elpaso.test/api/vote', {
         method: 'POST',
         headers: { origin: 'https://elpaso.test', host: 'elpaso.test', 'content-type': 'application/json', 'cf-connecting-ip': '192.0.2.44' },
-        body: JSON.stringify({ category: cat.slug, place, device, round }),
+        body: JSON.stringify({ category: cat.slug, place, device, round, ballotId }),
       }),
     );
   const get = async () =>
@@ -140,6 +141,8 @@ test('at midnight Jan 31 to Feb 1 (El Paso time) votes move to the February roun
     assert.equal(g.phase, 'open');
     assert.deepEqual(g.voted, {}, 'a new round starts with nobody marked as voted');
     assert.equal(g.standings.total, 0, 'February standings start from zero');
+    ballotId = (g as unknown as { ballotId?: string }).ballotId ?? '';
+    assert.match(ballotId, /^[0-9a-f]{40}$/, 'February sends the fingerprint of its saved list');
     assert.equal((await post(b.slug, '2027-02')).status, 200);
     assert.equal((await post(a.slug, '2027-02')).status, 409);
 
@@ -226,7 +229,9 @@ test('a ballot left open from January, or naming no month, is turned back on Feb
     }
     assert.deepEqual(await keys(), [], 'nothing was written: no tally, no lock, no network count');
     // The reader picks again on the February ballot, and that vote counts once, in February.
-    assert.equal((await post({ round: '2027-02' })).status, 200);
+    const g = (await (await api.voteGet(new Request(`https://elpaso.test/api/vote?category=${cat.slug}&device=${device}`))).json()) as { ballotId: string };
+    assert.equal((await post({ round: '2027-02' })).status, 409, 'a vote without the list it loaded is turned back');
+    assert.equal((await post({ round: '2027-02', ballotId: g.ballotId })).status, 200);
     assert.deepEqual(await store.tally('2027-02', cat.slug), { [a.slug]: 1 });
     assert.deepEqual(await store.tally('2027', cat.slug), {}, 'January untouched');
   } finally {
