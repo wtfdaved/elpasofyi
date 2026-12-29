@@ -9,6 +9,12 @@ import type { Place } from './places';
  * and every dish named is on its own menu or listing. The words are ours. Leads we
  * could not confirm, closed spots, food trucks with no fixed address and chains are
  * not here (see the Agent Journal entry for Dec 26).
+ *
+ * Price marks are our own estimate on the scale in places.ts ($ cheap, $$ a
+ * regular sit-down meal, $$$ a splurge), set from the kind of place and, where
+ * its own menu shows prices, those prices. They are never copied from Google
+ * Maps price tiers. Re-checked Dec 28, 2026: the marks that matched the
+ * Google-based sheet were re-set this way and came out the same.
  */
 export const NEW_PLACES_VERIFIED = '2026-12-26';
 

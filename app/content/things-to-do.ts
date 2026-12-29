@@ -16,6 +16,9 @@ export interface Thing {
   kind: string;
   area: string;
   zone: Zone;
+  /** City and state for map links, when the place is outside El Paso. */
+  mapsCity?: string;
+  mapsState?: string;
   website?: string;
   blurb: string;
   why: string[];
@@ -434,6 +437,8 @@ export const THINGS: Thing[] = [
     category: 'daytrip',
     kind: 'National park',
     area: 'Alamogordo, NM — about 90 minutes',
+    mapsCity: 'Alamogordo',
+    mapsState: 'NM',
     zone: 'Out of town',
     blurb: 'Gypsum dunes so white they read as snow, and the best sledding in the desert.',
     why: [
@@ -456,6 +461,7 @@ export const THINGS: Thing[] = [
     category: 'daytrip',
     kind: 'Winery',
     area: 'Canutillo, on Highway 28 in the Rio Grande valley',
+    mapsCity: 'Canutillo',
     zone: 'Out of town',
     blurb: 'El Paso’s only vineyard and winery, by its own account, with a patio looking over the Zinfandel vines to the Franklin Mountains.',
     why: [
@@ -473,6 +479,8 @@ export const THINGS: Thing[] = [
     category: 'daytrip',
     kind: 'Historic town',
     area: 'Doña Ana County, NM — about 45 minutes',
+    mapsCity: 'Mesilla',
+    mapsState: 'NM',
     zone: 'Out of town',
     blurb: 'An adobe plaza where Billy the Kid was sentenced, surrounded by New Mexico chile country.',
     why: [
@@ -487,6 +495,7 @@ export const THINGS: Thing[] = [
     category: 'daytrip',
     kind: 'National park',
     area: 'About 2 hours east',
+    mapsCity: 'Salt Flat',
     zone: 'Out of town',
     blurb: 'The highest point in Texas, a reef that used to be underwater, and McKittrick Canyon turning gold every fall.',
     why: [

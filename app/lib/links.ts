@@ -8,6 +8,11 @@ export function mapsUrl(name: string, address?: string, city = 'El Paso', state 
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }
 
+/** A maps link for a things-to-do listing, in its own town when it is outside El Paso. */
+export function thingMapsUrl(t: { name: string; mapsCity?: string; mapsState?: string }): string {
+  return mapsUrl(t.name, undefined, t.mapsCity ?? 'El Paso', t.mapsState ?? 'TX');
+}
+
 /** "elemirestaurant.com" from a full URL, for link labels. */
 export function prettyHost(url: string): string {
   try {

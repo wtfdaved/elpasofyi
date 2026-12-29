@@ -23,6 +23,10 @@ export interface Team {
   /** One or two plain facts worth knowing before you go. */
   notes: string[];
   scheduleUrl: string;
+  /** Separate schedule links, when one card covers two teams. */
+  schedules?: { label: string; url: string }[];
+  /** Label for the link to our venue guide, when the default would mislead. */
+  venueLinkLabel?: string;
   ticketsUrl?: string;
   /** Who sells tickets, in the team's words. */
   ticketsLine: string;
@@ -86,6 +90,10 @@ export const TEAMS: Team[] = [
     season: 'November to March. Both Mountain West tournaments are in Las Vegas in March.',
     notes: ['UTEP joined the Mountain West for 2026-27, so these are new conference rivals.', 'Kids 2 and up need their own ticket.'],
     scheduleUrl: 'https://utepminers.com/sports/mens-basketball/schedule',
+    schedules: [
+      { label: 'Men\u2019s schedule', url: 'https://utepminers.com/sports/mens-basketball/schedule' },
+      { label: 'Women\u2019s schedule', url: 'https://utepminers.com/sports/womens-basketball/schedule' },
+    ],
     ticketsUrl: 'https://utepminers.com/tickets',
     ticketsLine: 'UTEP Athletics, online or at the Eisenberg Family Ticket Office on Glory Road.',
     sources: [
@@ -113,13 +121,14 @@ export const TEAMS: Team[] = [
     sport: 'Hockey',
     level: 'North American Hockey League (NAHL), junior hockey, South Division',
     venueName: '4100 E Paisano, Building B',
-    season: 'September to April. The last home game of 2026-27 is Saturday, April 10, 2027.',
+    season: 'September to April. The last home series of 2026-27 is Friday and Saturday, April 9 and 10, 2027.',
     notes: ['Home games come in Friday-Saturday pairs against the same team.'],
     scheduleUrl: 'https://www.elpasorhinos.com/schedule-3/',
     ticketsUrl: 'https://www.elpasorhinos.com/single-game-tickets/',
     ticketsLine: 'The Rhinos\u2019 own site.',
     sources: [
       { label: 'El Paso Rhinos \u2014 Home schedule', url: 'https://www.elpasorhinos.com/schedule-3/' },
+      { label: 'El Paso Rhinos \u2014 2026-27 schedule (PDF)', url: 'https://www.elpasorhinos.com/wp-content/uploads/2026/06/Rhinos_Schedule.pdf' },
       { label: 'NAHL \u2014 El Paso Rhinos', url: 'https://nahl.com/teams/team-detail.cfm?id=522' },
     ],
   },
@@ -132,7 +141,11 @@ export const TEAMS: Team[] = [
     venue: 'sun-bowl-stadium',
     venueName: 'Sun Bowl Stadium',
     season: 'Every year around December 31. The 2026 game is SMU vs. No. 15 UCLA on Thursday, December 31, on CBS.',
-    notes: ['Old El Paso replaced Tony the Tiger as title sponsor in 2026.'],
+    notes: [
+      'Old El Paso replaced Tony the Tiger as title sponsor in 2026.',
+      'Our Sun Bowl Stadium guide covers UTEP\u2019s regular-season rules. The Sun Bowl game sets its own parking, re-entry and food rules.',
+    ],
+    venueLinkLabel: 'Stadium guide (UTEP regular-season rules)',
     scheduleUrl: 'https://sunbowl.org/events/sun_bowl_game',
     ticketsUrl: 'https://sunbowl.org/tickets',
     ticketsLine: 'Ticketmaster, linked from the Sun Bowl Association\u2019s site.',
@@ -160,12 +173,14 @@ export const TEAMS: Team[] = [
 
 /** Home dates posted on each team's own schedule page, read Dec 28, 2026. */
 export const HOME_DATES: HomeDate[] = [
+  { team: 'utep-mbb', date: '2026-12-29', opponent: 'New Mexico Highlands' },
   { team: 'sun-bowl', date: '2026-12-31', opponent: 'SMU vs. UCLA', note: 'The 93rd Sun Bowl' },
   { team: 'utep-mbb', date: '2027-01-02', opponent: 'New Mexico', note: 'Sold out' },
   { team: 'utep-mbb', date: '2027-01-05', opponent: 'Wyoming' },
   { team: 'utep-wbb', date: '2027-01-06', opponent: 'UC Davis' },
   { team: 'sunland-park-racing', date: '2027-01-08', opponent: 'Opening day of live racing' },
   { team: 'utep-wbb', date: '2027-01-09', opponent: 'San Jose State' },
+  { team: 'utep-mbb', date: '2027-01-12', opponent: 'Nevada' },
   { team: 'rhinos', date: '2027-01-15', end: '2027-01-16', opponent: 'Lone Star Brahmas' },
   { team: 'utep-wbb', date: '2027-01-16', opponent: 'Nevada' },
   { team: 'utep-mbb', date: '2027-01-23', opponent: 'UC Davis' },
@@ -187,7 +202,7 @@ export const HOME_DATES: HomeDate[] = [
   { team: 'rhinos', date: '2027-03-19', end: '2027-03-20', opponent: 'Houston Bulls' },
   { team: 'rhinos', date: '2027-03-26', end: '2027-03-27', opponent: 'Amarillo Wranglers' },
   { team: 'chihuahuas', date: '2027-04-06', opponent: 'Oklahoma City Comets', note: 'Home opener' },
-  { team: 'rhinos', date: '2027-04-10', opponent: 'New Mexico Ice Wolves', note: 'Last home game' },
+  { team: 'rhinos', date: '2027-04-09', end: '2027-04-10', opponent: 'New Mexico Ice Wolves', note: 'Last home series' },
 ];
 
 /** Labels for the home-date list (the two UTEP basketball teams share one team card). */

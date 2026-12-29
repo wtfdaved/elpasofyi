@@ -114,3 +114,23 @@ test('the Sun Bowl alert shows on the stadium page and the Sports card, and link
   assert.ok(NEWS.some((p: { slug: string }) => p.slug === slug), 'game-day guide exists');
   assert.match(SUN_BOWL_2026_ALERT.usualLabel, /regular-season/);
 });
+
+test('the Sun Bowl alert stops showing after December 31, El Paso time', async () => {
+  const { SUN_BOWL_2026_ALERT, alertShowing } = await import('../app/content/venues.ts');
+  assert.equal(SUN_BOWL_2026_ALERT.until, '2026-12-31');
+  assert.equal(alertShowing(SUN_BOWL_2026_ALERT, '2026-12-31'), true);
+  assert.equal(alertShowing(SUN_BOWL_2026_ALERT, '2027-01-01'), false);
+  assert.equal(alertShowing(undefined, '2026-12-28'), false);
+});
+
+test('day trips outside El Paso get map links in their own town', async () => {
+  const { THINGS } = await import('../app/content/things-to-do.ts');
+  const { thingMapsUrl } = await import('../app/lib/links.ts');
+  const trips = THINGS.filter((t: { category: string }) => t.category === 'daytrip');
+  assert.ok(trips.length >= 4);
+  for (const t of trips) {
+    const q = decodeURIComponent(thingMapsUrl(t).split('query=')[1]);
+    assert.doesNotMatch(q, /El Paso, TX/, `${t.slug} map link points at El Paso`);
+  }
+  assert.match(decodeURIComponent(thingMapsUrl({ name: 'Scenic Drive Overlook' })), /El Paso, TX/);
+});
