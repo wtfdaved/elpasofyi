@@ -137,7 +137,7 @@ export const ANNUAL_EVENTS: AnnualEvent[] = [
     where: 'El Paso Convention Center, Downtown',
     what: 'The free night-before party for the Sun Bowl: local bands, university pep rallies and a battle of the two schools’ marching bands.',
     why: 'The easiest way to get the bowl-week atmosphere without a game ticket.',
-    next: { start: '2026-12-30', startTime: '16:00', endTime: '22:00', detail: '4 to 10 p.m., free. SMU and UCLA bands' },
+    next: { start: '2026-12-30', startTime: '16:00', endTime: '22:00', detail: 'From 4 p.m., free. Ends at 10 p.m. per the Sun Bowl Association, 9 p.m. per Visit El Paso. SMU and UCLA bands' },
     source: { label: 'Sun Bowl Association', url: 'https://sunbowl.org/events/old-el-paso-sun-bowl-fan-fiesta-presented-by-el-paso-live' },
     tags: ['football', 'free', 'family', 'downtown'],
   },
