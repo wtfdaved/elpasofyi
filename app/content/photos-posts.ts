@@ -191,6 +191,12 @@ export const POST_PHOTOS: Record<string, Photo> = {
     { author: 'Susan Barnum', ...BY_SA('4.0') },
     'The Digital Wall at the entrance of the El Paso Museum of History',
   ),
+  'news/mlk-day-2027-el-paso': unsplash(
+    'photo-1617292793731-a12d8b6ac145',
+    'man-statue-under-white-clouds-during-daytime-VqacC7cJGY8',
+    'Raffaele Nicolussi',
+    'The Martin Luther King Jr. Memorial in Washington, D.C., under a cloudy sky',
+  ),
   'news/three-kings-day-rosca-de-reyes-el-paso-2027': unsplash(
     'photo-1617859047277-9f47d2bd9696',
     'white-ceramic-plate-with-brown-and-white-bread-OKVy56rFemo',
