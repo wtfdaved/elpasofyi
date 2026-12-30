@@ -78,6 +78,25 @@ export interface NewsPost {
 
 const POSTS: NewsPost[] = [
   {
+    slug: 'proof-and-press-downtown-gardner-hotel',
+    title: 'Proof & Press celebrates its downtown spot in the Gardner Hotel',
+    dek: 'The Westside coffee and cocktail bar held a ribbon-cutting on December 29 for its second location, in the historic Gardner Hotel building on Franklin Avenue.',
+    date: '2026-12-29',
+    category: 'Food',
+    readMinutes: 1,
+    tags: ['new', 'coffee', 'cocktails', 'downtown', 'openings'],
+    related: ['downtown-on-foot'],
+    sources: [
+      { label: 'KFOX14 \u2014 Proof & Press marks downtown El Paso opening with ribbon-cutting ceremony', url: 'https://kfoxtv.com/news/local/proof-press-marks-downtown-el-paso-opening-with-ribbon-cutting-ceremony' },
+    ],
+    body: [
+      'Proof & Press, the locally owned coffee and cocktail bar that opened on the Westside in March 2022, held a ribbon-cutting on Tuesday, December 29, for its downtown location at 305 E. Franklin Ave., in the historic Gardner Hotel building, [KFOX14 reports](https://kfoxtv.com/news/local/proof-press-marks-downtown-el-paso-opening-with-ribbon-cutting-ceremony). The station says the downtown spot first welcomed customers in a soft opening in June 2026.',
+      '- **By day:** specialty coffee made with Onyx Coffee Lab beans, house-made syrups, schiacciata bread baked in house, and breakfast and lunch.',
+      '- **By night:** a cocktail lounge with classic and new drinks, including an espresso martini and a carajillo.',
+      'KFOX14 didn\u2019t list hours, so check with Proof & Press before you go. We haven\u2019t added it to our [Eat guide](/eat) yet. We add a place once we can check its hours and details with the business itself.',
+    ],
+  },
+  {
     slug: 'whats-open-new-years-day-el-paso-2027',
     title: 'What\u2019s open in El Paso on New Year\u2019s Day 2027',
     dek: 'New Year\u2019s Day is a Friday. The mall, the big parks out of town and beer and wine sales are open. Liquor stores are closed by law, and no menudo spot we checked has posted holiday hours yet.',
