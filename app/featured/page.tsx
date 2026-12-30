@@ -21,7 +21,7 @@ const BODY = encodeURIComponent(
 const INCLUDES = [
   {
     title: 'A sponsor card in your section',
-    body: 'Your business sits in its own card for a full calendar month: above the list on the Eat page or the Do page, or on every guide, whichever fits you.',
+    body: 'Your business sits in its own card for a full calendar month: above the list on the Eat page or the Do page, or in every English-language guide article, whichever fits you. The guides directory page itself has no paid spot.',
   },
   {
     title: 'Your own words and link',
@@ -115,7 +115,7 @@ export default function FeaturedPage() {
                   <Link href="/do" className="text-ink-soft hover:text-sun">Do: trails, museums and things to see</Link>
                 </li>
                 <li>
-                  <Link href="/guides" className="text-ink-soft hover:text-sun">Guides: every itinerary and how-to guide</Link>
+                  <Link href="/guides" className="text-ink-soft hover:text-sun">Guides: every English-language guide article</Link>
                 </li>
               </ul>
             </div>
