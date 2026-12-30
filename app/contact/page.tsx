@@ -27,7 +27,7 @@ const WAYS: { title: string; body: string; href: string; label: string }[] = [
   },
   {
     title: 'A featured spot for your business',
-    body: 'A labeled sponsor card on Eat & Drink or Things to Do, kept apart from our lists.',
+    body: 'A labeled sponsor card in Eat, Do or Guides, $49 a month per section, kept apart from our free listings.',
     href: '/featured',
     label: 'How featured spots work',
   },
