@@ -78,6 +78,34 @@ export interface NewsPost {
 
 const POSTS: NewsPost[] = [
   {
+    slug: 'three-kings-day-rosca-de-reyes-el-paso-2027',
+    title: 'Three Kings Day in El Paso: the rosca de reyes and the tamales that follow',
+    dek: 'D\u00eda de Reyes is Wednesday, January 6. What the rosca\u2019s shape, fruit and hidden baby stand for, why whoever finds the baby hosts tamales on February 2, and how to find one in town.',
+    date: '2026-12-30',
+    category: 'Food',
+    readMinutes: 2,
+    tags: ['three kings day', 'dia de reyes', 'rosca de reyes', 'epiphany', 'january', '2027', 'tradition', 'bakery', 'tamales', 'candelaria'],
+    related: ['tex-mex-crawl', 'free-things-to-do-in-el-paso'],
+    sources: [
+      { label: 'Smithsonian Center for Folklife and Cultural Heritage \u2014 Foodways and holidays: Rosca de Reyes', url: 'https://folklife.si.edu/magazine/foodways-holidays-rosca-de-reyes' },
+      { label: 'Spotlight EP News \u2014 The Three Wise Men and La Rosca de Reyes', url: 'https://spotlightepnews.com/the-three-wise-men-and-la-rosca-de-reyes-they-extend-christmas/' },
+    ],
+    body: [
+      'Three Kings Day, or D\u00eda de Reyes, is Wednesday, January 6, 2027. It marks the day the three Magi found the baby Jesus, and in many El Paso homes it is the day the family cuts a rosca de reyes, a sweet bread baked in a ring.',
+      '## What the rosca stands for',
+      '- **The ring:** the oval stands for a crown and for God\u2019s endless love, the [Smithsonian\u2019s folklife center](https://folklife.si.edu/magazine/foodways-holidays-rosca-de-reyes) explains.',
+      '- **The candied fruit on top:** the jewels on the kings\u2019 crowns.',
+      '- **The baby inside:** one or more small baby Jesus figures are baked into the dough, recalling the time Jesus was hidden from King Herod.',
+      '- **The knife:** [Spotlight EP News](https://spotlightepnews.com/the-three-wise-men-and-la-rosca-de-reyes-they-extend-christmas/) notes that the knife used to cut the slices stands for the danger the baby Jesus faced.',
+      '## Find the baby, host the tamales',
+      'Whoever finds a figure in their slice hosts the next gathering on D\u00eda de la Candelaria, February 2, which falls on a Tuesday in 2027. That means tamales, and often hot chocolate, for everyone who shared the rosca. Spotlight EP News describes it as the feast that closes the holiday season, and the day many families put away the nativity scene. Finding the baby can feel like bad luck because of the hosting, but it is also counted as good luck.',
+      '## Where to get one in El Paso',
+      'We looked for El Paso bakeries that have posted their 2026\u201327 rosca plans on their own websites or social accounts, or in a local news report, and couldn\u2019t confirm any as of December 30. Call your neighborhood panader\u00eda to ask whether it is baking roscas this year, when they will be ready and whether it takes orders. We\u2019ll add bakeries here once we can confirm them.',
+      '## More for January',
+      'Our [January guide](/news/things-to-do-el-paso-january-2027) has the month\u2019s events and dates to know, and [free things to do in January](/news/free-things-to-do-in-el-paso-january-2027) lists what costs nothing.',
+    ],
+  },
+  {
     slug: 'proof-and-press-downtown-gardner-hotel',
     title: 'Proof & Press celebrates its downtown spot in the Gardner Hotel',
     dek: 'The Westside coffee and cocktail bar held a ribbon-cutting on December 29 for its second location, in the historic Gardner Hotel building on Franklin Avenue.',
