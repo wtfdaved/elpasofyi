@@ -37,7 +37,7 @@ export default function SubmitPage() {
           <div className="mt-8 rounded-xl2 bg-sand-deep p-6">
             <h2 className="text-xl">Want to be seen first?</h2>
             <p className="mt-2 text-sm text-ink-soft">
-              Businesses can put a clearly labeled featured card above the list in Eat or Do.
+              Businesses can put a clearly labeled sponsor card in Eat, Do or Guides for $49 a month per section, kept apart from the free listings.
             </p>
             <Link href="/featured" className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-teal hover:text-teal-deep">
               How featured spots work <ArrowRight className="h-4 w-4" />
