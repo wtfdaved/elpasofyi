@@ -191,6 +191,12 @@ export const POST_PHOTOS: Record<string, Photo> = {
     { author: 'Susan Barnum', ...BY_SA('4.0') },
     'The Digital Wall at the entrance of the El Paso Museum of History',
   ),
+  'news/proof-and-press-downtown-gardner-hotel': unsplash(
+    'photo-1559496417-e7f25cb247f3',
+    'clear-drinking-glass-with-coffee-on-top-of-white-table-IhqDpFz7I8Q',
+    'Jarek Ceborski',
+    'An iced coffee in a clear glass on a white table',
+  ),
   'news/whats-open-new-years-day-el-paso-2027': unsplash(
     'photo-1765498068867-6865fb0e4a38',
     'white-sand-dunes-with-distant-mountains-under-a-pale-sky-4l1TgqxNjzA',
