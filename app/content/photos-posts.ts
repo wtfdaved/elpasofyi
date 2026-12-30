@@ -191,6 +191,12 @@ export const POST_PHOTOS: Record<string, Photo> = {
     { author: 'Susan Barnum', ...BY_SA('4.0') },
     'The Digital Wall at the entrance of the El Paso Museum of History',
   ),
+  'news/three-kings-day-rosca-de-reyes-el-paso-2027': unsplash(
+    'photo-1617859047277-9f47d2bd9696',
+    'white-ceramic-plate-with-brown-and-white-bread-OKVy56rFemo',
+    'GERARDO MR',
+    'Mexican pan dulce conchas on a white plate',
+  ),
   'news/proof-and-press-downtown-gardner-hotel': unsplash(
     'photo-1559496417-e7f25cb247f3',
     'clear-drinking-glass-with-coffee-on-top-of-white-table-IhqDpFz7I8Q',
