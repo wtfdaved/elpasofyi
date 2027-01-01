@@ -191,6 +191,12 @@ export const POST_PHOTOS: Record<string, Photo> = {
     { author: 'Susan Barnum', ...BY_SA('4.0') },
     'The Digital Wall at the entrance of the El Paso Museum of History',
   ),
+  'news/best-winter-hikes-near-el-paso': unsplash(
+    'photo-1583123720148-96d2ec1bce32',
+    'brown-rock-formation-under-blue-sky-during-night-time-D4yHZyZwmZ0',
+    'Leonardo Corral',
+    'The Milky Way over the rock formations at Hueco Tanks',
+  ),
   'news/mlk-day-2027-el-paso': unsplash(
     'photo-1617292793731-a12d8b6ac145',
     'man-statue-under-white-clouds-during-daytime-VqacC7cJGY8',
