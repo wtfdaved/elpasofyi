@@ -4,7 +4,7 @@ import { ExternalLink, Rss } from 'lucide-react';
 import NewsTabs from '../components/NewsTabs';
 import PageHero from '../components/PageHero';
 import ChangeLog from '../components/ChangeLog';
-import { NEWS, formatDate } from '../content/news';
+import { NEWS, cardDate } from '../content/news';
 import { photoAt } from '../content/photos';
 import { postPhoto, postPhotoKey } from '../lib/newsphoto';
 import PhotoCredits from '../components/PhotoCredits';
@@ -69,7 +69,7 @@ export default function NewsPage() {
               <div className="flex flex-wrap items-center gap-3 text-xs">
                 <span className="chip chip-active">{lead.category}</span>
                 <span className="font-bold uppercase tracking-wider text-ink-faint">
-                  {formatDate(lead.date)} · {lead.readMinutes} min read
+                  {cardDate(lead)} · {lead.readMinutes} min read
                 </span>
               </div>
               <h2 className="mt-5 text-3xl leading-tight group-hover:text-sun sm:text-4xl">{lead.title}</h2>
@@ -109,7 +109,7 @@ export default function NewsPage() {
                     <div className="flex flex-wrap items-center gap-3 text-[0.7rem]">
                       <span className="chip">{post.category}</span>
                       <span className="font-bold uppercase tracking-wider text-ink-faint">
-                        {formatDate(post.date)} · {post.readMinutes} min read
+                        {cardDate(post)} · {post.readMinutes} min read
                       </span>
                     </div>
                     <h3 className="mt-3 text-2xl leading-snug group-hover:text-sun">{post.title}</h3>

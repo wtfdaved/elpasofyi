@@ -4,7 +4,7 @@ import { CalendarCheck, Mail, MapPin, ShieldCheck } from 'lucide-react';
 import PageHero from '../components/PageHero';
 import Breadcrumbs from '../components/Breadcrumbs';
 import NewsletterForm from '../components/NewsletterForm';
-import { NEWS, formatDate } from '../content/news';
+import { NEWS, cardDate } from '../content/news';
 
 export const metadata: Metadata = {
   title: 'The Weekend Drop: a Free Weekly Email of Things to Do in El Paso',
@@ -62,7 +62,7 @@ export default function NewsletterPage() {
               {recent.map((p) => (
                 <li key={p.slug}>
                   <Link href={`/news/${p.slug}`} className="card-hover block h-full p-5">
-                    <span className="text-xs font-bold uppercase tracking-[0.16em] text-ink-faint">{formatDate(p.date)}</span>
+                    <span className="text-xs font-bold uppercase tracking-[0.16em] text-ink-faint">{cardDate(p)}</span>
                     <span className="mt-2 block font-bold leading-snug text-ink">{p.title}</span>
                     <span className="mt-1 block text-sm leading-relaxed text-ink-soft">{p.dek}</span>
                   </Link>
