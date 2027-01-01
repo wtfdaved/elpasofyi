@@ -10,6 +10,7 @@
  * publish a post, add it here with the time it goes live.
  */
 export const NEWS_PUBLISHED_AT: Record<string, string> = {
+  'best-winter-hikes-near-el-paso': '2027-01-01T14:10:00-07:00',
   'mlk-day-2027-el-paso': '2026-12-30T16:45:00-07:00',
   'three-kings-day-rosca-de-reyes-el-paso-2027': '2026-12-30T00:30:00-07:00',
   'proof-and-press-downtown-gardner-hotel': '2026-12-29T23:15:00-07:00',
