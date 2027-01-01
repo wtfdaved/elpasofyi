@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { formatDate, type NewsPost } from '../content/news';
+import { cardDate, type NewsPost } from '../content/news';
 import { isFresh, postPhoto } from '../lib/newsphoto';
 import { photoAt } from '../content/photos';
 
@@ -26,7 +26,7 @@ export default function NewsCard({ post, size = 'card' }: { post: NewsPost; size
         )}
         <span className="min-w-0">
           <span className="flex flex-wrap items-center gap-2 text-[0.7rem] font-bold uppercase tracking-[0.12em] text-ink-faint">
-            <span className="text-sun">{post.category}</span> {formatDate(post.date)} <FreshBadge post={post} />
+            <span className="text-sun">{post.category}</span> {cardDate(post)} <FreshBadge post={post} />
           </span>
           <span className="mt-1 block font-extrabold leading-snug text-ink group-hover:text-teal">{post.title}</span>
         </span>
@@ -59,7 +59,7 @@ export default function NewsCard({ post, size = 'card' }: { post: NewsPost; size
       )}
       <span className={`flex flex-1 flex-col ${lead ? 'p-6 sm:p-7' : 'p-5'}`}>
         <span className="text-[0.7rem] font-bold uppercase tracking-[0.12em] text-ink-faint">
-          {formatDate(post.date)} · {post.readMinutes} min read
+          {cardDate(post)} · {post.readMinutes} min read
         </span>
         <span
           className={`mt-2 block font-extrabold leading-snug text-ink group-hover:text-teal ${

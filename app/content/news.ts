@@ -612,6 +612,24 @@ const POSTS: NewsPost[] = [
       },
       {
         day: '2027-01-02',
+        name: 'Aqua Strength (Live Active EP)',
+        time: '6:30 to 7:30 a.m.',
+        place: 'Marty Robbins Aquatic Center, 11600 Vista del Sol Dr.',
+        price: 'Live Active EP, which the City calls free',
+        details: 'A low-impact water workout. It runs every Saturday through January 30. The listing posts no price, so check with the center.',
+        link: { url: 'https://events.elpasotexas.gov/event-detail.php?id=2069&date=1798896600', label: 'City of El Paso' },
+      },
+      {
+        day: '2027-01-02',
+        name: 'Body Strength Fitness (Live Active EP)',
+        time: '9 to 10 a.m.',
+        place: 'Sylvia A. Carreon Community Center, 709 Lomita Dr.',
+        price: 'Live Active EP, which the City calls free',
+        details: 'A City fitness class every Saturday through January 30. The listing posts no price, so check with the center.',
+        link: { url: 'https://events.elpasotexas.gov/event-detail.php?id=2068&date=1798905600', label: 'City of El Paso' },
+      },
+      {
+        day: '2027-01-02',
         name: 'Saturday Morning Cartoons and Hot Chocolate',
         time: '9:15 a.m.',
         place: 'Enrique Moreno Library, 7380 Alameda Ave.',
@@ -830,6 +848,8 @@ const POSTS: NewsPost[] = [
       { label: 'City of El Paso \u2014 Sensory Sunday at the El Paso Zoo', url: 'https://events.elpasotexas.gov/event-detail.php?departments%5B0%5D=5&id=2240' },
       { label: 'UTEP Athletics \u2014 UTEP hosts New Mexico on January 2', url: 'https://utepminers.com/news/2026/12/22/mens-basketball-utep-set-to-host-new-mexico-on-january-2nd-in-sold-out-gecu-arena-at-the-don-haskins-center.aspx' },
       { label: 'Sun Metro \u2014 Streetcar brochure (Read+Ride)', url: 'https://sunmetro.net/assets/documents/Streetcar/Streetcar-Brochure.pdf' },
+      { label: 'City of El Paso \u2014 Live Active EP', url: 'https://www.liveactiveep.com/' },
+      { label: 'City of El Paso \u2014 events calendar (Live Active classes)', url: 'https://events.elpasotexas.gov/event-detail.php?id=2069&date=1798896600' },
       { label: 'Hyperlocal Loop \u2014 El Paso City Council members to be sworn in Jan. 4', url: 'https://hyperlocalloop.com/el-paso-city-council-members-to-be-sworn-in-jan-4-at-public-ceremony/' },
       { label: 'KFOX14 \u2014 Free live Christmas tree recycling drop-offs Dec. 28 to Jan. 16', url: 'https://kfoxtv.com/news/local/el-paso-offers-free-live-christmas-tree-recycling-drop-offs-dec-28-to-jan-16' },
       { label: 'City of El Paso \u2014 Citizen Collection Stations', url: 'https://www.elpasotexas.gov/environmental-services/collection-stations' },
@@ -862,6 +882,13 @@ const POSTS: NewsPost[] = [
       '- **Sunday, January 3, from 1 p.m.:** [Jezzika Sax](https://www.zinvalle.com/add-events-here/ms7whttpwbn9agf-xetxf-z54h5-j424r-4a45m-ars3y-zmeal-h9gze-bb96s-j66rd-9ahc7-26a92-n74hf-3cc6l-wd89g-x649m-nxw33-aaxkb-ep2nt-t8af4-s6l4m-p75s2-w3dle).',
       '## Sunday, January 3: Sensory Sunday at the El Paso Zoo',
       'The [El Paso Zoo](/do/el-paso-zoo) holds Sensory Sunday all day across the zoo grounds on the first Sunday of each month. The [City\u2019s listing](https://events.elpasotexas.gov/event-detail.php?departments%5B0%5D=5&id=2240) says it\u2019s free with paid zoo admission.',
+      '## All January: City fitness classes with Live Active EP',
+      'The City of El Paso runs these classes under [Live Active EP](https://www.liveactiveep.com/), which the City calls a free program for the community. The class listings don\u2019t post a price, so check with the center before you go.',
+      '- **Aqua Strength, Saturdays January 2 to 30, 6:30 to 7:30 a.m.:** a low-impact water workout at Marty Robbins Aquatic Center, 11600 Vista del Sol Dr. [City listing](https://events.elpasotexas.gov/event-detail.php?id=2069&date=1798896600).',
+      '- **Body Strength Fitness, Saturdays January 2 to 30, 9 to 10 a.m.:** Sylvia A. Carreon Community Center, 709 Lomita Dr. [City listing](https://events.elpasotexas.gov/event-detail.php?id=2068&date=1798905600).',
+      '- **Aqua Zumba Fitness, Tuesdays and Thursdays January 5 to 28, 9:30 to 10:30 a.m.:** William W. Cowan, 8100 Independence Dr. [City listing](https://events.elpasotexas.gov/event-detail.php?id=2067&date=1799166600).',
+      '- **Zumba Lift, Tuesdays and Thursdays January 5 to 28, 6 to 7 p.m.:** San Juan Recreation Center, 701 N. Glenwood St. [City listing](https://events.elpasotexas.gov/event-detail.php?id=2063&date=1799197200).',
+      '- **Zumba Fitness, Tuesdays and Thursdays January 5 to 28, 7 to 8 p.m.:** Officer David Ortiz, 563 N. Carolina Dr. [City listing](https://events.elpasotexas.gov/event-detail.php?id=2064&date=1799200800).',
       '## Monday, January 4: City Council swearing-in at MACC',
       'Four City Council members take the oath at 5:30 p.m. at the [Mexican American Cultural Center](/do/mexican-american-cultural-center), 201 W. Franklin Ave.: Alejandra Ch\u00e1vez, Ivan Ni\u00f1o and Chris Canales, who were re-elected, and Jesse Moreno, newly elected in District 6. [Hyperlocal Loop reports](https://hyperlocalloop.com/el-paso-city-council-members-to-be-sworn-in-jan-4-at-public-ceremony/) that the public is invited and parking is free in the El Paso Convention Center garage.',
       '## UTEP basketball at the Don Haskins Center',
@@ -882,7 +909,7 @@ const POSTS: NewsPost[] = [
       '## Wednesday, January 6: a free WE HIKE talk',
       'WE HIKE founder and president Lisa Enriquez talks about the group\u2019s free outdoor programs at the District 4 community meeting, 5:30 to 6:30 p.m. at the Northeast Regional Command Center, 9600 Dyer St. It\u2019s free, hosted with the City of El Paso.',
       '## January 7 to 10: Gabriel Iglesias at the Plaza Theatre',
-      'Gabriel Iglesias brings The 1976 Tour to the [Plaza Theatre](/do/plaza-theatre) for four nights: Thursday through Saturday at 8 p.m., and Sunday at 8:30 p.m. Doors open an hour before. Tickets are through Ticketmaster or the box office at (915) 231-1100.',
+      'Gabriel Iglesias brings The 1976 Tour to the [Plaza Theatre](/do/plaza-theatre) for four nights: Thursday through Saturday, January 7 to 9, at 8 p.m., and Sunday, January 10, at 7:30 p.m., as [El Paso Live](https://www.elpasolive.com/events/gabriel-iglesias-the-1976-tour) lists them. Doors open an hour before. Tickets are through Ticketmaster or the box office at (915) 231-1100.',
       '## Saturday, January 9: Peak Challenge, North Franklin',
       'Rangers lead a climb of North Franklin Peak in [Franklin Mountains State Park](/do/franklin-mountains-state-park) from 8:30 a.m. to 2:30 p.m. The park calls it very strenuous: about 8 miles, starting on scree and turning into a steady climb over loose rock. Meet at the West Cottonwood Springs trailhead in the Tom Mays Unit after paying at the visitor center. It costs $5 for ages 13 and up, and a reservation is required at (915) 444-9121. Bring 2 to 4 liters of water, snacks and hiking boots: the park won\u2019t let hikers with less than 1.5 liters or the wrong gear start.',
       '## Saturday, January 9: Lake Lucero Tour at White Sands',
@@ -1799,4 +1826,9 @@ export function formatDate(iso: string): string {
     day: 'numeric',
     timeZone: 'UTC',
   });
+}
+
+/** The date line on a story card: the real updated date when there is one, otherwise the first published date. */
+export function cardDate(post: { date: string; updated?: string }): string {
+  return post.updated && post.updated !== post.date ? `Updated ${formatDate(post.updated)}` : `Published ${formatDate(post.date)}`;
 }

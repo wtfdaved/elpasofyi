@@ -15,7 +15,7 @@ import { PartnerStayPicks } from '../../components/PartnerStays';
 import WeekendDropSignup from '../../components/WeekendDropSignup';
 import ReadAlongSignup from '../../components/ReadAlongSignup';
 import PrintButton from '../../components/PrintButton';
-import { NEWS, formatDate, getPost, type NewsPost } from '../../content/news';
+import { NEWS, cardDate, formatDate, getPost, type NewsPost } from '../../content/news';
 import { GUIDES, type Guide } from '../../content/guides';
 import { SITE } from '../../content/site';
 import { EVENT_POST_STAY_BOX } from '../../lib/event-stays';
@@ -245,7 +245,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
             {more.map((p) => (
               <Link key={p.slug} href={`/news/${p.slug}`} className="card-hover p-6">
                 <span className="font-bold text-[0.65rem] uppercase tracking-widest text-sun">
-                  {formatDate(p.date)}
+                  {cardDate(p)}
                 </span>
                 <h3 className="mt-2 text-lg leading-snug">{p.title}</h3>
               </Link>
