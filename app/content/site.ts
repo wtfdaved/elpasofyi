@@ -97,24 +97,51 @@ export const NAV: { label: string; href: string; blurb: string }[] = [
   { label: 'Weather', href: '/weather', blurb: 'This week, and the best time to visit' },
 ];
 
-/** The short list in the desktop header; everything in NAV is still in the menu and footer. */
+/** The short list in the desktop header; everything in NAV is still in the menu. */
 export const HEADER_NAV = ['/this-weekend', '/eat', '/do', '/stay', '/plan', '/news', '/map'];
 
-export const SECONDARY_NAV: { label: string; href: string }[] = [
-  { label: "Readers' Choice", href: '/vote' },
-  { label: 'My Trip', href: '/trip' },
-  { label: 'El Paso FAQ', href: '/faq' },
-  { label: 'Sunset times', href: '/sunset' },
-  { label: 'The Weekend Drop newsletter', href: '/newsletter' },
-  { label: 'El Paso quiz', href: '/quiz' },
-  { label: 'Find your neighborhood', href: '/neighborhoods/match' },
-  { label: 'About', href: '/about' },
-  { label: 'Contact', href: '/contact' },
-  { label: 'Events, invites and partners', href: '/partner' },
-  { label: 'Get a featured spot', href: '/featured' },
-  { label: 'Free badge for listed places', href: '/badge' },
-  { label: 'Submit an event or place', href: '/submit' },
-  { label: 'Search', href: '/search' },
+/**
+ * The footer, kept short on purpose: five links a group, then one row of legal links.
+ * Everything else is in the menu, in search, or linked from the page it belongs to
+ * (the quiz and the neighborhood match from Neighborhoods, sunset times from Today,
+ * the free badge from Get a featured spot). Before adding a link here, check whether
+ * it belongs on one of those pages instead. Keep Contact, Privacy and Terms: ad
+ * networks look for them on every page.
+ */
+export const FOOTER_NAV: { title: string; links: { label: string; href: string }[] }[] = [
+  {
+    title: 'Explore',
+    links: [
+      { label: 'Eat & Drink', href: '/eat' },
+      { label: 'Things to Do', href: '/do' },
+      { label: 'Where to Stay', href: '/stay' },
+      { label: 'Neighborhoods', href: '/neighborhoods' },
+      { label: 'Guides', href: '/guides' },
+    ],
+  },
+  {
+    title: 'Plan',
+    links: [
+      { label: 'Plan a Trip', href: '/plan' },
+      { label: 'This Weekend', href: '/this-weekend' },
+      { label: 'Events', href: '/events' },
+      { label: 'News', href: '/news' },
+      { label: 'El Paso FAQ', href: '/faq' },
+    ],
+  },
+  {
+    title: 'About us',
+    links: [
+      { label: 'About', href: '/about' },
+      { label: 'Contact', href: '/contact' },
+      { label: 'Submit an event or place', href: '/submit' },
+      { label: 'Partner with us', href: '/partner' },
+      { label: 'Get a featured spot', href: '/featured' },
+    ],
+  },
+];
+
+export const FOOTER_LEGAL: { label: string; href: string }[] = [
   { label: 'Privacy', href: '/privacy' },
   { label: 'Terms', href: '/terms' },
 ];

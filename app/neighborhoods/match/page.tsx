@@ -33,6 +33,7 @@ export default function NeighborhoodMatchPage() {
         <MatchQuiz hoods={hoods} />
         <p className="mt-10 text-sm text-ink-soft">
           Rather read them all? <Link href="/neighborhoods" className="font-semibold text-sun hover:text-sun-deep">Every neighborhood, block by block</Link>.
+          Know the city already? <Link href="/quiz" className="font-semibold text-sun hover:text-sun-deep">Take the El Paso quiz</Link>.
         </p>
       </div>
     </>

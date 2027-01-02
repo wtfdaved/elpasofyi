@@ -60,6 +60,10 @@ export function buildSearchIndex(): SearchItem[] {
     { type: 'Page', title: 'Get featured', href: '/featured', line: 'A labeled sponsor card for your business', text: words('featured sponsor advertise business listing') },
     { type: 'Page', title: 'The Weekend Drop', href: '/newsletter', line: 'A free weekly email of things to do', text: words('newsletter weekend drop email subscribe sign up weekly') },
     { type: 'Page', title: 'El Paso quiz', href: '/quiz', line: 'How El Paso are you?', text: words('quiz trivia game test how el paso are you') },
+    { type: 'Page', title: "Readers' Choice", href: '/vote', line: 'Vote for the best of El Paso', text: words('readers choice vote ballot best of el paso awards winners') },
+    { type: 'Page', title: 'Sunset times', href: '/sunset', line: "Tonight's sunset and where to watch it", text: words('sunset sunrise times tonight golden hour where to watch') },
+    { type: 'Page', title: 'El Paso FAQ', href: '/faq', line: 'Quick answers about El Paso', text: words('faq questions answers time zone area code airport sales tax passport') },
+    { type: 'Page', title: 'Free badge for listed places', href: '/badge', line: 'For restaurants and attractions we list', text: words('badge featured on elpaso.fyi free listed business sticker') },
     { type: 'Page', title: 'Find your neighborhood', href: '/neighborhoods/match', line: 'Three questions, one part of town', text: words('neighborhood quiz match where to stay which part of town area') },
   );
   for (const v of VENUES)

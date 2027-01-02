@@ -97,6 +97,7 @@ export default function FeaturedPage() {
               </a>
               . See how we choose places on the <Link href="/about" className="text-sun underline underline-offset-4">About page</Link>,
               or <Link href="/partner" className="text-sun underline underline-offset-4">how to send us an event or invite</Link>.
+              Already listed? <Link href="/badge" className="text-sun underline underline-offset-4">Get your free badge</Link>.
             </p>
           </div>
 
