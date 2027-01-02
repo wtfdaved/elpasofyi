@@ -3,6 +3,7 @@
 import { useId, useRef, useState } from 'react';
 import { Send } from 'lucide-react';
 import type { SignupResult } from '@/app/lib/newsletter';
+import { JOINED_EVENT, rememberJoined, type SignupPlacement } from '@/app/lib/drop-box';
 
 /** Text for the form. The server's own messages are English, so Spanish pages swap in their own. */
 const TEXT = {
@@ -30,7 +31,13 @@ const TEXT = {
   },
 } as const;
 
-export default function NewsletterForm({ lang = 'en' }: { lang?: 'en' | 'es' }) {
+export default function NewsletterForm({
+  lang = 'en',
+  placement = 'inline',
+}: {
+  lang?: 'en' | 'es';
+  placement?: SignupPlacement;
+}) {
   const t = TEXT[lang];
   const inputId = useId();
   const messageId = useId();
@@ -60,7 +67,10 @@ export default function NewsletterForm({ lang = 'en' }: { lang?: 'en' | 'es' }) 
       const result = (await res.json()) as SignupResult;
 
       if (result.success) {
-        window.dispatchEvent(new Event('epfyi:newsletter-joined'));
+        // Remembered in this browser only, so the read-along box never comes back after a signup
+        // on any page. Only the form's placement goes with the event, never the address.
+        rememberJoined(typeof window !== 'undefined' ? window.localStorage : undefined);
+        window.dispatchEvent(new CustomEvent(JOINED_EVENT, { detail: { placement } }));
         setStatus('success');
         setMessage(t.success ?? result.message);
         setEmail('');
