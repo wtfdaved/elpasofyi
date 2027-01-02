@@ -15,14 +15,29 @@ import { addDays, prettyRange, weekendWindow } from '../lib/weekend';
 import ByDay from '../components/ByDay';
 import { groupDays, servedDays } from '../lib/day-variants';
 import { weekendFor } from '../lib/day-pages';
+import { SITE } from '../content/site';
+
+const TITLE = 'Things to Do in El Paso This Weekend';
+const DESCRIPTION = 'What is on in El Paso this weekend: confirmed events, our latest picks, free things to do and sunset times, refreshed every day.';
 
 export const metadata: Metadata = {
-  title: 'Things to Do in El Paso This Weekend',
-  description: 'What is on in El Paso this weekend: confirmed events, our latest picks, free things to do and sunset times, updated every hour.',
+  title: TITLE,
+  description: DESCRIPTION,
   alternates: { canonical: '/this-weekend' },
+  openGraph: {
+    title: `${TITLE} | elpaso.fyi`,
+    description: DESCRIPTION,
+    url: `${SITE.url}/this-weekend`,
+    siteName: SITE.name,
+    locale: 'en_US',
+    type: 'website',
+    images: [{ url: '/og-image.svg', width: 1200, height: 630, alt: 'elpaso.fyi' }],
+  },
+  twitter: { card: 'summary_large_image', title: `${TITLE} | elpaso.fyi`, description: DESCRIPTION, images: ['/og-image.svg'] },
 };
 
-// The weekend moves on its own, so this page is rebuilt every hour.
+// The weekend moves on its own. The static site is rebuilt every day, and the
+// browser picks the right day's version when the page is read.
 export const revalidate = 3600;
 
 export default function ThisWeekendPage() {

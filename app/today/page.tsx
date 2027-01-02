@@ -19,14 +19,28 @@ import { groupDays, servedDays } from '../lib/day-variants';
 import { todayEvents } from '../lib/day-pages';
 import { SITE } from '../content/site';
 
+const TITLE = 'Today in El Paso: Weather, Border Waits, What Is Open and On';
+const DESCRIPTION =
+  'One page for today in El Paso, Texas: the forecast, sunrise and sunset, the shortest border wait, events on today and the museums, parks and sights open today.';
+
 export const metadata: Metadata = {
-  title: 'Today in El Paso: Weather, Border Waits, What Is Open and On',
-  description:
-    'One page for today in El Paso, Texas: the forecast, sunrise and sunset, the shortest border wait, events on today and the museums, parks and sights open today.',
+  title: TITLE,
+  description: DESCRIPTION,
   alternates: { canonical: '/today' },
+  openGraph: {
+    title: `${TITLE} | elpaso.fyi`,
+    description: DESCRIPTION,
+    url: `${SITE.url}/today`,
+    siteName: SITE.name,
+    locale: 'en_US',
+    type: 'website',
+    images: [{ url: '/og-image.svg', width: 1200, height: 630, alt: 'elpaso.fyi' }],
+  },
+  twitter: { card: 'summary_large_image', title: `${TITLE} | elpaso.fyi`, description: DESCRIPTION, images: ['/og-image.svg'] },
 };
 
-// "Today" moves on its own; rebuilt every hour (and every night on the static build).
+// "Today" moves on its own. The static site is rebuilt every day, and the
+// browser picks the right day's version when the page is read.
 export const revalidate = 3600;
 
 const dayLabel = (iso: string) =>
