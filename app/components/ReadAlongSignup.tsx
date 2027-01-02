@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Mail, X } from 'lucide-react';
 import NewsletterForm from './NewsletterForm';
-import { DROP_BOX_KEY, JOINED_EVENT, boxAllowed, rememberClosed, rememberJoined } from '@/app/lib/drop-box';
+import { DROP_BOX_KEY, JOINED_EVENT, boxAllowed, browserStore, rememberClosed, rememberJoined } from '@/app/lib/drop-box';
 
 export { DROP_BOX_KEY };
 
@@ -69,7 +69,7 @@ export default function ReadAlongSignup({ lang = 'en' }: { lang?: 'en' | 'es' })
   useEffect(() => {
     const onJoined = (e: Event) => {
       joined.current = true;
-      rememberJoined(window.localStorage);
+      rememberJoined(browserStore());
       const placement = (e as CustomEvent<{ placement?: string }>).detail?.placement;
       if (placement !== 'read-along') setGone(true);
     };
@@ -79,7 +79,7 @@ export default function ReadAlongSignup({ lang = 'en' }: { lang?: 'en' | 'es' })
 
   const close = () => {
     setGone(true);
-    rememberClosed(window.localStorage, new Date());
+    rememberClosed(browserStore(), new Date());
   };
 
   if (!show || gone) return null;

@@ -70,3 +70,29 @@ test('storage that is off or throws never breaks a signup or a close', () => {
   assert.doesNotThrow(() => rememberJoined(undefined));
   assert.doesNotThrow(() => rememberClosed(undefined, new Date(NOW)));
 });
+
+test('blocked site storage: reading localStorage throws, and the helpers still never throw', async () => {
+  const { browserStore } = await import('../app/lib/drop-box.ts');
+  const g = globalThis as unknown as { window?: unknown };
+  const had = 'window' in g;
+  const before = g.window;
+  g.window = {};
+  Object.defineProperty(g.window, 'localStorage', {
+    get() {
+      throw new Error('SecurityError: storage is blocked');
+    },
+  });
+  try {
+    assert.equal(browserStore(), undefined);
+    assert.doesNotThrow(() => rememberJoined(browserStore()));
+    assert.doesNotThrow(() => rememberClosed(browserStore(), new Date(NOW)));
+  } finally {
+    if (had) g.window = before;
+    else delete g.window;
+  }
+});
+
+test('with no window (server render), there is no store and nothing throws', async () => {
+  const { browserStore } = await import('../app/lib/drop-box.ts');
+  assert.equal(browserStore(), undefined);
+});
