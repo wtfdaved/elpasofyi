@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowRight, Sunset } from 'lucide-react';
 import Breadcrumbs from '../components/Breadcrumbs';
 import HappeningNext from '../components/HappeningNext';
+import DayList from '../components/DayList';
 import NewsCard from '../components/NewsCard';
 import PhotoCredits from '../components/PhotoCredits';
 import ShareBar from '../components/ShareBar';
@@ -15,6 +16,7 @@ import { addDays, prettyRange, weekendWindow } from '../lib/weekend';
 import ByDay from '../components/ByDay';
 import { groupDays, servedDays } from '../lib/day-variants';
 import { weekendFor } from '../lib/day-pages';
+import { asUpcoming, oneOffs } from '../lib/dated';
 import { SITE } from '../content/site';
 
 const TITLE = 'Things to Do in El Paso This Weekend';
@@ -45,11 +47,12 @@ export default function ThisWeekendPage() {
   // Built for today and the next two El Paso days; the browser shows the day it is when read.
   // Search engines and the first paint get today's, with its event data.
   const { byDay, keys } = groupDays(servedDays(buildDay), (d) => d);
-  const { weekend } = weekendFor(buildDay);
+  const { weekend, dated } = weekendFor(buildDay);
+  const withData = [...weekend, ...oneOffs(dated).filter((o) => o.event.place).map((o) => asUpcoming(o, buildDay))];
   return (
     <>
-      {eventSchemas(weekend).map((e) => (
-        <script key={e.name} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(e) }} />
+      {eventSchemas(withData).map((e, i) => (
+        <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(e) }} />
       ))}
       <ByDay
         buildDay={buildDay}
@@ -62,7 +65,7 @@ export default function ThisWeekendPage() {
 }
 
 function WeekendBody({ day }: { day: string }) {
-  const { fri, sun, today, weekend, ahead, weekendPicks, morePicks } = weekendFor(day);
+  const { fri, sun, today, weekend, ahead, weekendPicks, morePicks, dated } = weekendFor(day);
   const free = weekend.filter((e) => e.event.tags.includes('free'));
   // Our picks (see sortPicks). A post with event dates leads only if its dates
   // fall on this weekend; later dates and season or month guides go under
@@ -137,13 +140,19 @@ function WeekendBody({ day }: { day: string }) {
         <section className="mt-16">
           <p className="eyebrow">Confirmed dates</p>
           <h2 className="mt-2 text-3xl">On the calendar this weekend</h2>
-          {weekend.length ? (
+          {dated.length > 0 && (
             <div className="mt-6">
+              <DayList items={dated} />
+            </div>
+          )}
+          {weekend.length > 0 && (
+            <div className="mt-8">
               <HappeningNext events={weekend} limit={12} columns="sm:grid-cols-2 lg:grid-cols-3" />
             </div>
-          ) : (
+          )}
+          {weekend.length + dated.length === 0 && (
             <p className="mt-4 max-w-2xl text-ink-soft">
-              None of the big annual events land on this weekend. Our picks above have the smaller things worth doing.
+              Nothing on our calendar for this weekend yet. Our picks above have things worth doing.
             </p>
           )}
           {free.length > 0 && (

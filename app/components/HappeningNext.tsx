@@ -1,8 +1,8 @@
 import { CalendarDays, ExternalLink } from 'lucide-react';
-import { formatEventDate, upcomingEvents, type UpcomingEvent } from '../content/events';
+import { formatEventDate, upcomingEvents, type CalendarEvent, type UpcomingEvent } from '../content/events';
 import AddToCalendar from './AddToCalendar';
 import StayNearLink from './StayNearLink';
-import { HOTEL_LINK_NOTE, hotelsNearEvent } from '../lib/event-stays';
+import { HOTEL_LINK_NOTE, hotelsNearEvent, hotelsNearPlace } from '../lib/event-stays';
 
 /**
  * A date label, not a clock: the calendar knows days, not start times, so an event
@@ -18,6 +18,10 @@ export function countdown(daysAway: number, happeningNow: boolean): string {
   return `In ${Math.round(daysAway / 30)} months`;
 }
 
+/** Hotels near a yearly event's venue, or near a dated event's place when it has a page here. */
+const hotelsNear = (event: CalendarEvent) =>
+  event.uid ? hotelsNearPlace(event.placeHref, 'calendar_event_card') : hotelsNearEvent(event.slug)?.href;
+
 /**
  * The next confirmed events on the calendar. Recomputed from the current date,
  * so it moves forward on its own as dates pass.
@@ -31,10 +35,10 @@ export default function HappeningNext({
   limit?: number;
   tone?: 'light' | 'dark';
   /** A list to show instead of the next ones on the calendar, e.g. one weekend's. */
-  events?: UpcomingEvent[];
+  events?: UpcomingEvent<CalendarEvent>[];
   columns?: string;
 }) {
-  const upcoming = (events ?? upcomingEvents()).slice(0, limit);
+  const upcoming: UpcomingEvent<CalendarEvent>[] = (events ?? upcomingEvents()).slice(0, limit);
   if (upcoming.length === 0) return null;
 
   const dark = tone === 'dark';
@@ -87,12 +91,12 @@ export default function HappeningNext({
           )}
           <AddToCalendar event={event} dark={dark} />
           {(() => {
-            const stay = hotelsNearEvent(event.slug);
-            return stay ? <StayNearLink href={stay.href} dark={dark} className="mt-3" /> : null;
+            const stay = hotelsNear(event);
+            return stay ? <StayNearLink href={stay} dark={dark} className="mt-3" /> : null;
           })()}
         </li>
       ))}
-      {upcoming.some(({ event }) => hotelsNearEvent(event.slug)) && (
+      {upcoming.some(({ event }) => hotelsNear(event)) && (
         <li className={`list-none text-xs sm:col-span-full ${dark ? 'text-white/60' : 'text-ink-faint'}`}>{HOTEL_LINK_NOTE}</li>
       )}
     </ul>

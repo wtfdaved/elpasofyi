@@ -1,4 +1,4 @@
-import { eventLocation, type AnnualEvent, type ConfirmedDate } from '../content/events';
+import { eventLocation, type CalendarEvent, type ConfirmedDate } from '../content/events';
 import { SITE } from '../content/site';
 
 /**
@@ -78,13 +78,13 @@ export function calendarSpan(date: ConfirmedDate): Span {
   return { allDay: false, start, end: new Date(start.getTime() + 60 * 60_000), endPosted: false };
 }
 
-function details(event: AnnualEvent): string {
+function details(event: CalendarEvent): string {
   const span = event.next ? calendarSpan(event.next) : null;
   const noEnd = span && !span.allDay && !span.endPosted ? 'The start time is the organizer’s. No end time is posted, so this entry is one hour long.' : undefined;
   return [event.next?.detail, noEnd, event.what, `More: ${SITE.url}/events`].filter(Boolean).join('\n\n');
 }
 
-export function googleCalendarUrl(event: AnnualEvent): string | null {
+export function googleCalendarUrl(event: CalendarEvent): string | null {
   if (!event.next) return null;
   const span = calendarSpan(event.next);
   const dates = span.allDay
@@ -131,7 +131,7 @@ export function fold(line: string): string {
 }
 
 /** One event's VEVENT lines, or null when it has no confirmed date. */
-function veventLines(event: AnnualEvent, now: Date): string[] | null {
+function veventLines(event: CalendarEvent, now: Date): string[] | null {
   if (!event.next) return null;
   const span = calendarSpan(event.next);
   const when = span.allDay
@@ -139,8 +139,9 @@ function veventLines(event: AnnualEvent, now: Date): string[] | null {
     : [`DTSTART:${utcStamp(span.start)}`, `DTEND:${utcStamp(span.end)}`];
   return [
     'BEGIN:VEVENT',
-    // The year, not the full date, so a calendar keeps one entry when an event moves to another day.
-    `UID:${event.slug}-${event.next.start.slice(0, 4)}@elpaso.fyi`,
+    // Yearly events use the year, not the full date, so a calendar keeps one entry when an event moves to
+    // another day. Dated events bring their own ID, with the date in it, because some repeat within a year.
+    `UID:${event.uid ?? `${event.slug}-${event.next.start.slice(0, 4)}`}@elpaso.fyi`,
     `DTSTAMP:${utcStamp(now)}`,
     ...when,
     `SUMMARY:${esc(event.name)}`,
@@ -153,7 +154,7 @@ function veventLines(event: AnnualEvent, now: Date): string[] | null {
 
 const HEAD = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//elpaso.fyi//Events//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
 
-export function icsFor(event: AnnualEvent, now: Date = new Date()): string | null {
+export function icsFor(event: CalendarEvent, now: Date = new Date()): string | null {
   const ev = veventLines(event, now);
   if (!ev) return null;
   return [...HEAD, ...ev, 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n';
@@ -167,7 +168,7 @@ export const FEED_PATH = '/events/calendar.ics';
  * can subscribe to. Calendar apps check it again on their own, so new dates
  * show up without anyone doing anything.
  */
-export function icsFeed(events: AnnualEvent[], now: Date = new Date()): string {
+export function icsFeed(events: CalendarEvent[], now: Date = new Date()): string {
   const today = now.toLocaleDateString('en-CA', { timeZone: ZONE });
   const live = events.filter((e) => e.next && (e.next.end ?? e.next.start) >= today);
   const lines = [

@@ -1,16 +1,19 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ExternalLink } from 'lucide-react';
+import { ChevronDown, ExternalLink } from 'lucide-react';
 import PageHero from '../components/PageHero';
 import HappeningNext from '../components/HappeningNext';
+import DayList from '../components/DayList';
 import SubscribeCalendar from '../components/SubscribeCalendar';
 import NewsCard from '../components/NewsCard';
 import { ANNUAL_EVENTS, EVENTS_VERIFIED, eventsByMonth, formatEventDate, upcomingEvents } from '../content/events';
+import { DATED_EVENTS_CHECKED } from '../content/dated-events';
+import { OCCURRENCES, asUpcoming, byWeek, oneOffs } from '../lib/dated';
 import { longDate } from '../lib/links';
 import { NEWS_SOURCES, SITE } from '../content/site';
 import { eventSchemas } from '../lib/eventschema';
 import { NEWS } from '../content/news';
-import { currentEventPosts, elPasoDay } from '../lib/weekend';
+import { currentEventPosts, elPasoDay, prettyRange } from '../lib/weekend';
 import StayNearLink from '../components/StayNearLink';
 import { HOTEL_LINK_NOTE, hotelsNearEvent } from '../lib/event-stays';
 
@@ -27,7 +30,12 @@ export const revalidate = 3600;
 export default function EventsPage() {
   const grouped = eventsByMonth();
   const upcomingCount = upcomingEvents().length;
-  const stories = currentEventPosts(NEWS, elPasoDay(new Date()));
+  const today = elPasoDay(new Date());
+  const stories = currentEventPosts(NEWS, today);
+  const dated = oneOffs(OCCURRENCES.filter((o) => o.day >= today));
+  const [thisWeek, ...laterWeeks] = byWeek(dated);
+  // Event data for search engines: this week's events and the bigger ones after it.
+  const withData = dated.filter((o) => o.event.place && (o.event.pick || o.day <= thisWeek.to));
 
   const schema = {
     '@context': 'https://schema.org',
@@ -42,8 +50,8 @@ export default function EventsPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
-      {eventSchemas(upcomingEvents()).map((e) => (
-        <script key={e.name} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(e) }} />
+      {eventSchemas([...upcomingEvents(), ...withData.map((o) => asUpcoming(o, today))]).map((e, i) => (
+        <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(e) }} />
       ))}
       <PageHero
         eyebrow="Events"
@@ -63,12 +71,53 @@ export default function EventsPage() {
       </PageHero>
 
       <div className="container-custom py-14">
+        {thisWeek && (
+          <section id="whats-on" className="mb-16 scroll-mt-24">
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="eyebrow">Day by day</p>
+                <h2 className="mt-2 text-3xl">What&rsquo;s on in El Paso</h2>
+              </div>
+              <p className="font-bold text-xs uppercase tracking-widest text-ink-faint">Updated {longDate(DATED_EVENTS_CHECKED)}</p>
+            </div>
+            <DayList items={thisWeek.items} />
+            {laterWeeks.length > 0 && (
+              <div className="mt-8 space-y-3">
+                {laterWeeks.map((w) => (
+                  <details key={w.to} className="group/week rounded-card border border-sand-line bg-sand-deep/40">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-4 sm:px-5 [&::-webkit-details-marker]:hidden">
+                      <span className="text-lg font-bold text-ink">{prettyRange(w.from, w.to)}</span>
+                      <span className="flex items-center gap-2 text-sm font-semibold text-ink-soft">
+                        {w.items.length} {w.items.length === 1 ? 'event' : 'events'}
+                        <ChevronDown className="h-4 w-4 transition-transform group-open/week:rotate-180" aria-hidden />
+                      </span>
+                    </summary>
+                    <div className="px-3 pb-4 sm:px-5">
+                      <DayList items={w.items} />
+                    </div>
+                  </details>
+                ))}
+              </div>
+            )}
+            <p className="mt-4 text-sm text-ink-soft">
+              Weekly classes and drop-ins are on{' '}
+              <Link href="/today" className="font-semibold text-sun underline underline-offset-4">
+                Today
+              </Link>{' '}
+              and{' '}
+              <Link href="/this-weekend" className="font-semibold text-sun underline underline-offset-4">
+                This Weekend
+              </Link>{' '}
+              on the days they run.
+            </p>
+          </section>
+        )}
         {upcomingCount > 0 && (
           <section className="mb-16">
             <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
               <div>
-                <p className="eyebrow">Confirmed dates</p>
-                <h2 className="mt-2 text-3xl">Coming up next</h2>
+                <p className="eyebrow">Every year</p>
+                <h2 className="mt-2 text-3xl">Annual events coming up</h2>
               </div>
               <p className="font-bold text-xs uppercase tracking-widest text-ink-faint">
                 Updated {longDate(EVENTS_VERIFIED)}
@@ -173,12 +222,8 @@ export default function EventsPage() {
           <Link href="/submit" className="text-sun underline underline-offset-4">
             Send us the details
           </Link>{' '}
-          and we will look at adding it. Recurring events go in the annual calendar; one-off happenings go
-          in our{' '}
-          <Link href="/news/category/events" className="text-sun underline underline-offset-4">
-            event stories
-          </Link>
-          .
+          and we will look at adding it. Recurring events go in the annual calendar, and one-off dates go
+          in the day-by-day list at the top.
         </div>
       </div>
     </>

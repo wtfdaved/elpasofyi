@@ -2,9 +2,13 @@
 // last-updated time that covers every story. Run with `npm test`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { denverOffsetMinutes, elPasoNoon, feedLastUpdated, postPublished } from '../app/lib/feed-dates.ts';
-import { NEWS_PUBLISHED_AT } from '../app/content/news-times.ts';
-import { NEWS } from '../app/content/news.ts';
+import { register } from 'node:module';
+
+register('./helpers/resolve-ts.mjs', import.meta.url);
+
+const { denverOffsetMinutes, elPasoNoon, feedLastUpdated, postPublished } = await import('../app/lib/feed-dates.ts');
+const { NEWS_PUBLISHED_AT } = await import('../app/content/news-times.ts');
+const { NEWS } = await import('../app/content/news.ts');
 
 test('noon uses MST in winter and MDT in summer', () => {
   assert.equal(elPasoNoon('2026-12-27').toISOString(), '2026-12-27T19:00:00.000Z');

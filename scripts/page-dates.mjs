@@ -35,7 +35,7 @@ const RC = T('readers-choice');
 
 /** Route → the files that make it. A folder means everything in it. */
 const PAGES = {
-  '/today': ['app/today', C('HappeningNext')],
+  '/today': ['app/today', C('HappeningNext'), C('DayList')],
   '/sunset': ['app/sunset', L('sun')],
   '/weather': ['app/weather', L('weather'), T('climate')],
   '/border-wait-times': ['app/border-wait-times', L('border')],

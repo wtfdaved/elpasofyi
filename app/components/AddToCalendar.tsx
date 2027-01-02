@@ -1,9 +1,9 @@
 import { CalendarPlus } from 'lucide-react';
-import type { AnnualEvent } from '../content/events';
+import type { CalendarEvent } from '../content/events';
 import { googleCalendarUrl } from '../lib/calendar';
 
 /** Two small links: download an .ics file (Apple, Outlook) or add it to Google Calendar. */
-export default function AddToCalendar({ event, dark = false }: { event: AnnualEvent; dark?: boolean }) {
+export default function AddToCalendar({ event, dark = false }: { event: CalendarEvent; dark?: boolean }) {
   const google = googleCalendarUrl(event);
   if (!google) return null;
   const link = dark ? 'text-white/80 hover:text-white' : 'text-teal hover:text-teal-deep';
