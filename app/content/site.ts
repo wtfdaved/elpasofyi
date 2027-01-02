@@ -110,6 +110,7 @@ export const SECONDARY_NAV: { label: string; href: string }[] = [
   { label: 'Find your neighborhood', href: '/neighborhoods/match' },
   { label: 'About', href: '/about' },
   { label: 'Contact', href: '/contact' },
+  { label: 'Events, invites and partners', href: '/partner' },
   { label: 'Get a featured spot', href: '/featured' },
   { label: 'Free badge for listed places', href: '/badge' },
   { label: 'Submit an event or place', href: '/submit' },
