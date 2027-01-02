@@ -55,7 +55,7 @@ const iconFor = (href: string): LucideIcon => ICONS[href] ?? ChevronRight;
 const LEAD = '/plan';
 const TILES = ['/eat', '/do', '/stay', '/this-weekend'];
 
-/** One-line blurbs that fit a half-width tile on a phone; the full blurbs stay in NAV for the footer. */
+/** One-line blurbs that fit a half-width tile on a phone; the full blurbs stay in NAV. */
 const TILE_BLURB: Record<string, string> = {
   '/eat': 'Tacos, bars, coffee',
   '/do': 'Hikes, museums, games',
@@ -174,123 +174,122 @@ export default function SiteHeader() {
         </div>
       </div>
 
-      {open && (
-        <>
-          {/* Dims the page under the menu on tablets and desktops; a tap on it closes the menu. */}
-          <button
-            type="button"
-            tabIndex={-1}
-            aria-hidden="true"
-            onClick={() => close(false)}
-            className="absolute inset-x-0 top-full hidden h-[calc(100dvh-4rem)] w-full cursor-default bg-ink/30 sm:block"
-          />
-          <div
-            id="site-menu"
-            ref={panel}
-            className="absolute inset-x-0 top-full h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-sand-line bg-sand motion-safe:animate-menuIn sm:h-auto sm:max-h-[calc(100dvh-4rem)] sm:shadow-lift"
+      {/* Always in the page, only hidden while closed, so search engines can follow every section link. */}
+      <div hidden={!open}>
+        {/* Dims the page under the menu on tablets and desktops; a tap on it closes the menu. */}
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-hidden="true"
+          onClick={() => close(false)}
+          className="absolute inset-x-0 top-full hidden h-[calc(100dvh-4rem)] w-full cursor-default bg-ink/30 sm:block"
+        />
+        <div
+          id="site-menu"
+          ref={panel}
+          className="absolute inset-x-0 top-full h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-sand-line bg-sand motion-safe:animate-menuIn sm:h-auto sm:max-h-[calc(100dvh-4rem)] sm:shadow-lift"
+        >
+          <nav
+            aria-label="All sections"
+            className="container-custom flex flex-col gap-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:gap-4 sm:py-6"
           >
-            <nav
-              aria-label="All sections"
-              className="container-custom flex flex-col gap-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:gap-4 sm:py-6"
+            {/* Plan a Trip: the one tool, so it leads as a wide card. */}
+            <Link
+              href={lead.href}
+              aria-current={current(lead.href)}
+              className="group flex items-center gap-3 rounded-card bg-teal px-4 py-3 text-white shadow-card transition-colors hover:bg-teal-deep [@media(max-height:620px)]:py-2.5"
             >
-              {/* Plan a Trip: the one tool, so it leads as a wide card. */}
-              <Link
-                href={lead.href}
-                aria-current={current(lead.href)}
-                className="group flex items-center gap-3 rounded-card bg-teal px-4 py-3 text-white shadow-card transition-colors hover:bg-teal-deep [@media(max-height:620px)]:py-2.5"
-              >
-                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15">
-                  <LeadIcon className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-base font-bold leading-tight">{lead.label}</span>
-                  <span className="block truncate text-[13px] leading-snug text-white/85">{lead.blurb}</span>
-                </span>
-                <ChevronRight className="h-5 w-5 shrink-0 text-white/80 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-              </Link>
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15">
+                <LeadIcon className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-base font-bold leading-tight">{lead.label}</span>
+                <span className="block truncate text-[13px] leading-snug text-white/85">{lead.blurb}</span>
+              </span>
+              <ChevronRight className="h-5 w-5 shrink-0 text-white/80 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+            </Link>
 
-              {/* The big four. */}
-              <ul className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
-                {TILES.map((href) => {
-                  const item = byHref(href);
-                  const Icon = iconFor(href);
-                  const active = isActive(href);
-                  return (
-                    <li key={href}>
-                      <Link
-                        href={href}
-                        aria-current={current(href)}
-                        className={`flex h-full flex-col gap-2 rounded-card border bg-white p-3 transition-colors hover:border-ink [@media(max-height:620px)]:flex-row [@media(max-height:620px)]:gap-2 [@media(max-height:620px)]:px-2.5 [@media(max-height:620px)]:items-center [@media(max-height:620px)]:py-2.5 ${
-                          active ? 'border-sun' : 'border-sand-line'
+            {/* The big four. */}
+            <ul className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
+              {TILES.map((href) => {
+                const item = byHref(href);
+                const Icon = iconFor(href);
+                const active = isActive(href);
+                return (
+                  <li key={href}>
+                    <Link
+                      href={href}
+                      aria-current={current(href)}
+                      className={`flex h-full flex-col gap-2 rounded-card border bg-white p-3 transition-colors hover:border-ink [@media(max-height:620px)]:flex-row [@media(max-height:620px)]:gap-2 [@media(max-height:620px)]:px-2.5 [@media(max-height:620px)]:items-center [@media(max-height:620px)]:py-2.5 ${
+                        active ? 'border-sun' : 'border-sand-line'
+                      }`}
+                    >
+                      <span
+                        className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl [@media(max-height:620px)]:h-8 [@media(max-height:620px)]:w-8 ${
+                          active ? 'bg-sun text-white' : 'bg-teal-soft text-teal'
                         }`}
                       >
-                        <span
-                          className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl [@media(max-height:620px)]:h-8 [@media(max-height:620px)]:w-8 ${
-                            active ? 'bg-sun text-white' : 'bg-teal-soft text-teal'
-                          }`}
-                        >
-                          <Icon className="h-5 w-5" aria-hidden="true" />
+                        <Icon className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className={`block text-[15px] font-bold leading-tight ${active ? 'text-sun' : 'text-ink'}`}>
+                          {item.label}
                         </span>
-                        <span className="min-w-0">
-                          <span className={`block text-[15px] font-bold leading-tight ${active ? 'text-sun' : 'text-ink'}`}>
-                            {item.label}
-                          </span>
-                          <span className="mt-0.5 line-clamp-1 text-xs leading-snug text-ink-faint [@media(max-height:620px)]:hidden">
-                            {TILE_BLURB[href] ?? item.blurb}
-                          </span>
+                        <span className="mt-0.5 line-clamp-1 text-xs leading-snug text-ink-faint [@media(max-height:620px)]:hidden">
+                          {TILE_BLURB[href] ?? item.blurb}
                         </span>
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+
+            {/* Everything else, as compact rows two across. */}
+            <div>
+              <p className="mb-1.5 px-1 text-[11px] font-bold uppercase tracking-[0.12em] text-ink-faint">More to explore</p>
+              <ul className="grid grid-cols-2 gap-x-2 gap-y-1 sm:grid-cols-4 sm:gap-x-3">
+                {rest.map((item) => {
+                  const Icon = iconFor(item.href);
+                  const active = isActive(item.href);
+                  return (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        aria-current={current(item.href)}
+                        title={item.blurb}
+                        className={`flex h-11 items-center gap-2.5 rounded-xl px-2 text-[15px] font-semibold transition-colors hover:bg-sand-deep ${
+                          active ? 'bg-sand-deep text-sun' : 'text-ink'
+                        }`}
+                      >
+                        <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? 'text-sun' : 'text-teal'}`} aria-hidden="true" />
+                        <span className="truncate">{item.label}</span>
                       </Link>
                     </li>
                   );
                 })}
               </ul>
+            </div>
 
-              {/* Everything else, as compact rows two across. */}
-              <div>
-                <p className="mb-1.5 px-1 text-[11px] font-bold uppercase tracking-[0.12em] text-ink-faint">More to explore</p>
-                <ul className="grid grid-cols-2 gap-x-2 gap-y-1 sm:grid-cols-4 sm:gap-x-3">
-                  {rest.map((item) => {
-                    const Icon = iconFor(item.href);
-                    const active = isActive(item.href);
-                    return (
-                      <li key={item.href}>
-                        <Link
-                          href={item.href}
-                          aria-current={current(item.href)}
-                          title={item.blurb}
-                          className={`flex h-11 items-center gap-2.5 rounded-xl px-2 text-[15px] font-semibold transition-colors hover:bg-sand-deep ${
-                            active ? 'bg-sand-deep text-sun' : 'text-ink'
-                          }`}
-                        >
-                          <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? 'text-sun' : 'text-teal'}`} aria-hidden="true" />
-                          <span className="truncate">{item.label}</span>
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-
-              <div className="flex items-center gap-2 border-t border-sand-line pt-3">
-                <Link
-                  href="/vote"
-                  aria-current={current('/vote')}
-                  className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-sand-line bg-white px-2 text-sm font-bold text-ink hover:border-ink sm:flex-none"
-                >
-                  <Trophy className="h-4 w-4 text-gold" aria-hidden="true" />
-                  Readers&apos; Choice
-                </Link>
-                <Link
-                  href="/#newsletter"
-                  className="inline-flex h-11 flex-1 items-center justify-center whitespace-nowrap rounded-xl bg-sun px-2 text-sm font-bold text-white hover:bg-sun-deep sm:flex-none"
-                >
-                  The Weekend Drop
-                </Link>
-              </div>
-            </nav>
-          </div>
-        </>
-      )}
+            <div className="flex items-center gap-2 border-t border-sand-line pt-3">
+              <Link
+                href="/vote"
+                aria-current={current('/vote')}
+                className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-sand-line bg-white px-2 text-sm font-bold text-ink hover:border-ink sm:flex-none"
+              >
+                <Trophy className="h-4 w-4 text-gold" aria-hidden="true" />
+                Readers&apos; Choice
+              </Link>
+              <Link
+                href="/#newsletter"
+                className="inline-flex h-11 flex-1 items-center justify-center whitespace-nowrap rounded-xl bg-sun px-2 text-sm font-bold text-white hover:bg-sun-deep sm:flex-none"
+              >
+                The Weekend Drop
+              </Link>
+            </div>
+          </nav>
+        </div>
+      </div>
     </header>
   );
 }

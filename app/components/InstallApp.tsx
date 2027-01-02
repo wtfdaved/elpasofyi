@@ -41,7 +41,7 @@ export default function InstallApp({ tone = 'light', className = '' }: { tone?: 
   const dark = tone === 'dark';
 
   return (
-    <div className={`flex flex-wrap items-center gap-3 text-sm ${dark ? 'text-white/80' : 'text-ink-soft'} ${className}`} data-no-print>
+    <div className={`flex ${prompt ? 'flex-wrap' : ''} items-center gap-3 text-sm ${dark ? 'text-white/80' : 'text-ink-soft'} ${className}`} data-no-print>
       <Smartphone aria-hidden className={`h-5 w-5 shrink-0 ${dark ? 'text-gold' : 'text-teal'}`} />
       {prompt ? (
         <>
