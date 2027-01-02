@@ -6,11 +6,24 @@ import { SITE } from '../content/site';
 import { PLACES } from '../content/places';
 import { THINGS } from '../content/things-to-do';
 
+const TITLE = 'Get a featured spot on elpaso.fyi';
+const DESCRIPTION =
+  'El Paso restaurants, shops and attractions can put a clearly labeled sponsor card in the Eat, Do or Guides section of elpaso.fyi. It is $49 a month per section. Here is what it includes and how to ask.';
+
 export const metadata: Metadata = {
-  title: 'Get a featured spot on elpaso.fyi',
-  description:
-    'El Paso restaurants, shops and attractions can put a clearly labeled sponsor card in the Eat, Do or Guides section of elpaso.fyi. It is $49 a month per section. Here is what it includes and how to ask.',
+  title: TITLE,
+  description: DESCRIPTION,
   alternates: { canonical: '/featured' },
+  openGraph: {
+    title: `${TITLE} | elpaso.fyi`,
+    description: DESCRIPTION,
+    url: `${SITE.url}/featured`,
+    siteName: SITE.name,
+    locale: 'en_US',
+    type: 'website',
+    images: [{ url: '/og-image.svg', width: 1200, height: 630, alt: 'elpaso.fyi' }],
+  },
+  twitter: { card: 'summary_large_image', title: `${TITLE} | elpaso.fyi`, description: DESCRIPTION, images: ['/og-image.svg'] },
 };
 
 const SUBJECT = encodeURIComponent('Featured spot on elpaso.fyi');

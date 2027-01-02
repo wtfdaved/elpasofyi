@@ -3,7 +3,7 @@
 import { useId, useRef, useState } from 'react';
 import { Send } from 'lucide-react';
 import type { SignupResult } from '@/app/lib/newsletter';
-import { JOINED_EVENT, rememberJoined, type SignupPlacement } from '@/app/lib/drop-box';
+import { JOINED_EVENT, browserStore, rememberJoined, type SignupPlacement } from '@/app/lib/drop-box';
 
 /** Text for the form. The server's own messages are English, so Spanish pages swap in their own. */
 const TEXT = {
@@ -67,13 +67,19 @@ export default function NewsletterForm({
       const result = (await res.json()) as SignupResult;
 
       if (result.success) {
-        // Remembered in this browser only, so the read-along box never comes back after a signup
-        // on any page. Only the form's placement goes with the event, never the address.
-        rememberJoined(typeof window !== 'undefined' ? window.localStorage : undefined);
-        window.dispatchEvent(new CustomEvent(JOINED_EVENT, { detail: { placement } }));
+        // The signup worked, so show that first. Nothing after this line may turn it into an error.
         setStatus('success');
         setMessage(t.success ?? result.message);
         setEmail('');
+        // Remembered in this browser only, so the read-along box never comes back after a signup
+        // on any page. Only the form's placement goes with the event, never the address.
+        // Storage can be blocked, so this is best effort.
+        try {
+          rememberJoined(browserStore());
+          window.dispatchEvent(new CustomEvent(JOINED_EVENT, { detail: { placement } }));
+        } catch {
+          /* the signup still counts */
+        }
       } else {
         setStatus('error');
         setMessage(lang === 'es' ? (result.fallbackUrl ? t.fallback ?? result.message : t.error) : result.message);

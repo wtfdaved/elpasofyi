@@ -28,6 +28,19 @@ export function boxAllowed(saved: string | null, now: number): boolean {
   return true;
 }
 
+/**
+ * The browser's localStorage, or undefined when there is none or the browser blocks it.
+ * Some browsers throw on the mere read of `window.localStorage` when site storage is
+ * blocked, so the read itself has to sit inside a try.
+ */
+export function browserStore(): Store | undefined {
+  try {
+    return typeof window === 'undefined' ? undefined : window.localStorage;
+  } catch {
+    return undefined;
+  }
+}
+
 /** Remember a signup. Best effort: storage may be off. */
 export function rememberJoined(store: Store | undefined): void {
   try {

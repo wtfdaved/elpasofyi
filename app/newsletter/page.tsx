@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { SITE } from '../content/site';
 import Link from 'next/link';
 import { CalendarCheck, Mail, MapPin, ShieldCheck } from 'lucide-react';
 import PageHero from '../components/PageHero';
@@ -6,11 +7,24 @@ import Breadcrumbs from '../components/Breadcrumbs';
 import NewsletterForm from '../components/NewsletterForm';
 import { NEWS, cardDate } from '../content/news';
 
+const TITLE = 'The Weekend Drop: Free El Paso Weekend Picks, Coming Soon';
+const DESCRIPTION =
+  'Coming soon: a free email with what is worth doing in El Paso on the weekend. Join the list for events checked at their source, new places on our lists and the guides that fit the season.';
+
 export const metadata: Metadata = {
-  title: 'The Weekend Drop: Free El Paso Weekend Picks, Coming Soon',
-  description:
-    'Coming soon: a free email with what is worth doing in El Paso on the weekend. Join the list for events checked at their source, new places on our lists and the guides that fit the season.',
+  title: TITLE,
+  description: DESCRIPTION,
   alternates: { canonical: '/newsletter' },
+  openGraph: {
+    title: `${TITLE} | elpaso.fyi`,
+    description: DESCRIPTION,
+    url: `${SITE.url}/newsletter`,
+    siteName: SITE.name,
+    locale: 'en_US',
+    type: 'website',
+    images: [{ url: '/og-image.svg', width: 1200, height: 630, alt: 'elpaso.fyi' }],
+  },
+  twitter: { card: 'summary_large_image', title: `${TITLE} | elpaso.fyi`, description: DESCRIPTION, images: ['/og-image.svg'] },
 };
 
 const WHAT = [
