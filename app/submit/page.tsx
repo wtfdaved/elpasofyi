@@ -33,6 +33,13 @@ export default function SubmitPage() {
               <strong className="text-ink">What we add:</strong> things a visitor or a local would actually go to,
               with a date and a place we can confirm.
             </li>
+            <li>
+              <strong className="text-ink">Inviting us to something?</strong> See{' '}
+              <Link href="/partner" className="font-semibold text-sun underline underline-offset-4">
+                how to send an invite
+              </Link>
+              .
+            </li>
           </ul>
           <div className="mt-8 rounded-xl2 bg-sand-deep p-6">
             <h2 className="text-xl">Want to be seen first?</h2>

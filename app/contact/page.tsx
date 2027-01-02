@@ -26,6 +26,12 @@ const WAYS: { title: string; body: string; href: string; label: string }[] = [
     label: 'Submit an event or place',
   },
   {
+    title: 'An invite to an opening or tasting',
+    body: 'How to invite us to openings, previews, tastings and press nights, and what we say when something is free.',
+    href: '/partner',
+    label: 'How to invite us',
+  },
+  {
     title: 'A featured spot for your business',
     body: 'A labeled sponsor card in Eat, Do or Guides, $49 a month per section, kept apart from our free listings.',
     href: '/featured',
