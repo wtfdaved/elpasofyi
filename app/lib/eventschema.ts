@@ -1,4 +1,4 @@
-import type { UpcomingEvent } from '../content/events';
+import type { CalendarEvent, UpcomingEvent } from '../content/events';
 import { SITE } from '../content/site';
 import { calendarSpan, elPasoIso } from './calendar';
 
@@ -10,7 +10,7 @@ const elPasoDay = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: 'Americ
  * and the organizer's page. A start or end time goes in only when the
  * organizer posted it. No prices or tickets we did not confirm.
  */
-export function eventSchemas(list: UpcomingEvent[]) {
+export function eventSchemas(list: UpcomingEvent<CalendarEvent>[]) {
   return list.map(({ event, date }) => {
     const span = calendarSpan(date);
     const startDate = date.startTime ? elPasoIso(date.start, date.startTime) : date.start;
@@ -37,7 +37,8 @@ export function eventSchemas(list: UpcomingEvent[]) {
         },
       },
       url: event.source?.url ?? `${SITE.url}/events`,
-      ...(event.source ? { organizer: { '@type': 'Organization', name: event.source.label, url: event.source.url } } : {}),
+      // A dated event links to its listing, which is not always the organizer (Visit El Paso, a ticket seller).
+      ...(event.source && !event.uid ? { organizer: { '@type': 'Organization', name: event.source.label, url: event.source.url } } : {}),
     };
   });
 }

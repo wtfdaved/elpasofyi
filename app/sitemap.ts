@@ -3,6 +3,7 @@ import { SITE } from './content/site';
 import { EAT_CHECKED, PLACES, checkedOn } from './content/places';
 import { THINGS, THINGS_VERIFIED } from './content/things-to-do';
 import { EVENTS_VERIFIED } from './content/events';
+import { DATED_EVENTS_CHECKED } from './content/dated-events';
 import { NEIGHBORHOODS } from './content/neighborhoods';
 import { GUIDES } from './content/guides';
 import { GUIDES_ES, esSlugFor } from './content/guides-es';
@@ -47,7 +48,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: base, changeFrequency: 'weekly', priority: 1, ...withDate(newsDate) },
     { url: `${base}/eat`, changeFrequency: 'weekly', priority: 0.9, ...withDate(EAT_CHECKED) },
     { url: `${base}/do`, changeFrequency: 'weekly', priority: 0.9, ...withDate(THINGS_VERIFIED) },
-    { url: `${base}/events`, changeFrequency: 'weekly', priority: 0.9, ...withDate(EVENTS_VERIFIED) },
+    { url: `${base}/events`, changeFrequency: 'weekly', priority: 0.9, ...withDate(DATED_EVENTS_CHECKED > EVENTS_VERIFIED ? DATED_EVENTS_CHECKED : EVENTS_VERIFIED) },
     { url: `${base}/news`, changeFrequency: 'daily', priority: 0.9, ...withDate(newsDate) },
     { url: `${base}/this-weekend`, changeFrequency: 'daily', priority: 0.9, ...withDate(newsDate) },
     ...NEWS_CATEGORIES.filter((c) => NEWS.some((p) => p.category === c)).map((c) => ({

@@ -18,6 +18,8 @@ import { GUIDES } from './content/guides';
 import { STAYS } from './content/stays';
 import { NEWS, formatDate } from './content/news';
 import { upcomingEvents } from './content/events';
+import { upcomingPicks } from './lib/dated';
+import { elPasoDay } from './lib/weekend';
 import { postPhotoKey } from './lib/newsphoto';
 import { getPhoto, photoAt } from './content/photos';
 import { SITE } from './content/site';
@@ -75,8 +77,9 @@ export default function HomePage() {
 
   const lead = NEWS[0];
   const latest = NEWS.slice(1, 6);
-  const upcoming = upcomingEvents();
-  const nextUp = upcoming.find((e) => !e.happeningNow) ?? upcoming[0];
+  // Yearly events and the bigger dated ones, soonest first. What starts today can lead; a season already running can't.
+  const upcoming = [...upcomingEvents(), ...upcomingPicks(elPasoDay(new Date()))].sort((a, b) => a.daysAway - b.daysAway);
+  const nextUp = upcoming.find((e) => e.daysAway >= 0) ?? upcoming[0];
   const tiles = TILES.map((t) => ({
     ...t,
     line:
@@ -218,7 +221,7 @@ export default function HomePage() {
               </Link>
             </div>
           </div>
-          <HappeningNext limit={3} tone="dark" columns="sm:grid-cols-2 lg:grid-cols-3" />
+          <HappeningNext events={upcoming} limit={3} tone="dark" columns="sm:grid-cols-2 lg:grid-cols-3" />
           <p className="mt-6 text-sm text-white/70">
             Running something?{' '}
             <Link href="/submit" className="font-semibold text-white underline underline-offset-4">

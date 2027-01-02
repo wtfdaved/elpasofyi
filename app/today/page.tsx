@@ -4,6 +4,7 @@ import { ArrowRight, CalendarDays, Sunrise, Sunset } from 'lucide-react';
 import PageHero from '../components/PageHero';
 import Breadcrumbs from '../components/Breadcrumbs';
 import HappeningNext from '../components/HappeningNext';
+import DayList from '../components/DayList';
 import WeekendDropSignup from '../components/WeekendDropSignup';
 import SubscribeCalendar from '../components/SubscribeCalendar';
 import InstallApp from '../components/InstallApp';
@@ -101,7 +102,7 @@ function TodayBody({ today }: { today: string }) {
   const indoor = open.filter((t) => t.indoor).map(strip);
   const outdoor = open.filter((t) => !t.indoor).map(strip);
 
-  const { onToday, soon } = todayEvents(today);
+  const { onToday, soon, datedToday, datedSoon } = todayEvents(today);
   const posts = NEWS.filter(
     (p) => p.category === 'Events' && p.covers && !p.covers.broad && p.covers.start <= today && (p.covers.end ?? p.covers.start) >= today,
   ).slice(0, 4);
@@ -140,13 +141,19 @@ function TodayBody({ today }: { today: string }) {
           <h2 id="on-h" className="text-2xl sm:text-3xl">
             On today
           </h2>
-          {onToday.length > 0 ? (
+          {datedToday.length > 0 && (
             <div className="mt-5">
+              <DayList items={datedToday} heading={false} />
+            </div>
+          )}
+          {onToday.length > 0 && (
+            <div className="mt-6">
               <HappeningNext events={onToday} limit={6} />
             </div>
-          ) : (
+          )}
+          {datedToday.length + onToday.length === 0 && (
             <p className="mt-3 text-sm text-ink-soft">
-              Nothing from our annual calendar falls on today. Our picks below and the weekend page have more.
+              Nothing on our calendar today. What is coming up is below, and the weekend page has more.
             </p>
           )}
           {posts.length > 0 && (
@@ -160,12 +167,22 @@ function TodayBody({ today }: { today: string }) {
               ))}
             </ul>
           )}
-          {soon.length > 0 && (
+          {soon.length + datedSoon.length > 0 && (
             <>
-              <h3 className="mt-10 text-xl">Coming up this week</h3>
-              <div className="mt-4">
-                <HappeningNext events={soon} limit={4} />
-              </div>
+              <h3 className="mb-4 mt-10 text-2xl">Coming up this week</h3>
+              {soon.length > 0 && (
+                <div className="mb-6">
+                  <HappeningNext events={soon} limit={4} />
+                </div>
+              )}
+              <DayList items={datedSoon.slice(0, 6)} />
+              {datedSoon.length > 6 && (
+                <p className="mt-4">
+                  <Link href="/events#whats-on" className="btn-secondary">
+                    See all {datedSoon.length} this week
+                  </Link>
+                </p>
+              )}
             </>
           )}
           <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">

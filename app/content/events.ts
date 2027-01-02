@@ -1,5 +1,6 @@
 /**
- * The annual calendar.
+ * The annual calendar: traditions that come back every year. Concerts, games,
+ * classes and other one-off dates go in dated-events.ts.
  *
  * Two kinds of information live here, and they are kept apart on purpose:
  *  - `window`: the time of year the event normally lands in. Always safe.
@@ -328,8 +329,20 @@ export function eventsByMonth(): { month: string; events: AnnualEvent[] }[] {
     .map(([month, events]) => ({ month: MONTHS[month], events }));
 }
 
-export interface UpcomingEvent {
-  event: AnnualEvent;
+/**
+ * What a card, a calendar file and event data need to know about an event.
+ * Yearly events have all of it; dated ones (dated-events.ts) are turned into
+ * this shape by asCalendarEvent() in lib/dated.ts.
+ */
+export type CalendarEvent = Pick<AnnualEvent, 'slug' | 'name' | 'where' | 'town' | 'what' | 'next' | 'source' | 'tags'> & {
+  /** The ID in people's calendars. Yearly events leave it out and use their slug and year. */
+  uid?: string;
+  /** Our own page for the place. */
+  placeHref?: string;
+};
+
+export interface UpcomingEvent<E extends CalendarEvent = AnnualEvent> {
+  event: E;
   date: ConfirmedDate;
   /** Whole days from today until the start. 0 means today. */
   daysAway: number;
@@ -369,7 +382,7 @@ export function upcomingEvents(now: Date = new Date()): UpcomingEvent[] {
 }
 
 /** Where an event is, with its town and state, for calendars and event data. */
-export function eventLocation(event: AnnualEvent): string {
+export function eventLocation(event: CalendarEvent): string {
   const { locality, region } = event.town ?? { locality: 'El Paso', region: 'TX' };
   return event.where.toLowerCase().includes(locality.toLowerCase()) ? event.where : `${event.where}, ${locality}, ${region}`;
 }
