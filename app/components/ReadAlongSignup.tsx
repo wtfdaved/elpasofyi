@@ -1,12 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Mail, X } from 'lucide-react';
 import NewsletterForm from './NewsletterForm';
+import { DROP_BOX_KEY, JOINED_EVENT, boxAllowed, rememberClosed, rememberJoined } from '@/app/lib/drop-box';
 
-/** Kept in the browser's own storage: "closed" with a date, or "joined". Never sent anywhere. */
-export const DROP_BOX_KEY = 'epfyi-drop-box';
-const QUIET_DAYS = 30;
+export { DROP_BOX_KEY };
 
 const TEXT = {
   en: {
@@ -33,20 +32,21 @@ export default function ReadAlongSignup({ lang = 'en' }: { lang?: 'en' | 'es' })
   const t = TEXT[lang];
   const [show, setShow] = useState(false);
   const [gone, setGone] = useState(false);
+  // Set by a signup on this page, so a later scroll can't open the box.
+  const joined = useRef(false);
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(DROP_BOX_KEY);
-      if (saved === 'joined') return;
-      if (saved?.startsWith('closed:')) {
-        const when = Date.parse(saved.slice(7));
-        if (Number.isFinite(when) && Date.now() - when < QUIET_DAYS * 86_400_000) return;
-      }
+      if (!boxAllowed(localStorage.getItem(DROP_BOX_KEY), Date.now())) return;
       if (sessionStorage.getItem(DROP_BOX_KEY)) return;
     } catch {
       return;
     }
     const onScroll = () => {
+      if (joined.current) {
+        window.removeEventListener('scroll', onScroll);
+        return;
+      }
       const doc = document.documentElement;
       const read = (window.scrollY + window.innerHeight) / doc.scrollHeight;
       const cookieOpen = document.querySelector('[data-cookie-banner]');
@@ -64,26 +64,22 @@ export default function ReadAlongSignup({ lang = 'en' }: { lang?: 'en' | 'es' })
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // A signup anywhere on the page counts, so the box does not come back.
+  // A signup anywhere on the page counts, so the box does not come back. A signup in
+  // another form hides the box; its own signup keeps the thank-you on screen until closed.
   useEffect(() => {
-    const onJoined = () => {
-      try {
-        localStorage.setItem(DROP_BOX_KEY, 'joined');
-      } catch {
-        /* nothing to keep */
-      }
+    const onJoined = (e: Event) => {
+      joined.current = true;
+      rememberJoined(window.localStorage);
+      const placement = (e as CustomEvent<{ placement?: string }>).detail?.placement;
+      if (placement !== 'read-along') setGone(true);
     };
-    window.addEventListener('epfyi:newsletter-joined', onJoined);
-    return () => window.removeEventListener('epfyi:newsletter-joined', onJoined);
+    window.addEventListener(JOINED_EVENT, onJoined);
+    return () => window.removeEventListener(JOINED_EVENT, onJoined);
   }, []);
 
   const close = () => {
     setGone(true);
-    try {
-      localStorage.setItem(DROP_BOX_KEY, `closed:${new Date().toISOString()}`);
-    } catch {
-      /* nothing to keep */
-    }
+    rememberClosed(window.localStorage, new Date());
   };
 
   if (!show || gone) return null;
@@ -109,7 +105,7 @@ export default function ReadAlongSignup({ lang = 'en' }: { lang?: 'en' | 'es' })
       <p className="mt-2 pr-8 text-lg font-bold leading-snug text-ink">{t.title}</p>
       <p className="mt-1 text-sm text-ink-soft">{t.line}</p>
       <div className="mt-4">
-        <NewsletterForm lang={lang} />
+        <NewsletterForm lang={lang} placement="read-along" />
       </div>
     </aside>
   );

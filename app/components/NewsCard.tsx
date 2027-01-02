@@ -3,12 +3,16 @@ import { cardDate, type NewsPost } from '../content/news';
 import { isFresh, postPhoto } from '../lib/newsphoto';
 import { photoAt } from '../content/photos';
 
-/** "New" for a post from the last few days, so returning readers spot what changed. */
+/**
+ * "New" for a post from the last few days, so returning readers spot what changed.
+ * An updated post shows no badge: its date line already reads "Updated <date>".
+ */
 export function FreshBadge({ post }: { post: NewsPost }) {
   if (!isFresh(post)) return null;
+  if (post.updated && post.updated !== post.date) return null;
   return (
     <span className="rounded-full bg-gold px-2 py-0.5 text-[0.65rem] font-extrabold uppercase tracking-[0.12em] text-ink">
-      {post.updated && post.updated !== post.date ? 'Updated' : 'New'}
+      New
     </span>
   );
 }
