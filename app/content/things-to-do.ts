@@ -212,9 +212,15 @@ export const THINGS: Thing[] = [
       'Free, air-conditioned, and right in the middle of downtown.',
       'The Mexican colonial and regional contemporary holdings are the reason to come back.',
     ],
+    planning: [
+      'Open Wednesday to Saturday 10 a.m. to 6 p.m. and Sunday 11 a.m. to 3 p.m., and closed Monday, Tuesday and major holidays, per epma.art.',
+      'On now, with closing dates from the museum\u2019s exhibitions page: Blast: Trancazos de la Vida Real, through January 10, 2027; Eric Santoscoy-Mckillip: composites-my eyes tear in the sun, through February 21, 2027; the 2026 Border Biennial / Bienal Fronteriza, through May 2, 2027; and Dislocations, a long-term show through September 24, 2029.',
+      'Shows change through the year, so check epma.art/art before you go.',
+    ],
     cost: 'Free general admission',
     tags: ['free', 'art', 'downtown', 'rainy day'],
     canon: true,
+    verified: '2027-01-02',
   },
   {
     slug: 'el-paso-museum-of-history',
