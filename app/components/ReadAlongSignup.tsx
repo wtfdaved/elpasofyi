@@ -10,14 +10,14 @@ export { DROP_BOX_KEY };
 const TEXT = {
   en: {
     eyebrow: 'The Weekend Drop',
-    title: 'What is worth doing in El Paso this weekend',
-    line: 'One free email each week. Unsubscribe any time.',
+    title: 'El Paso weekend picks, coming soon',
+    line: 'One free email. Join the list and get the first one. Unsubscribe any time.',
     close: 'Close',
   },
   es: {
     eyebrow: 'The Weekend Drop',
-    title: 'Qué vale la pena hacer en El Paso este fin de semana',
-    line: 'Un correo gratis cada semana (en inglés). Date de baja cuando quieras.',
+    title: 'Ideas para el fin de semana en El Paso, muy pronto',
+    line: 'Un correo gratis (en inglés). Únete a la lista y recibe el primero. Date de baja cuando quieras.',
     close: 'Cerrar',
   },
 } as const;

@@ -25,7 +25,7 @@ const TEXT = {
     join: 'Únete a The Weekend Drop',
     fine: 'Es gratis y puedes darte de baja cuando quieras. Lee nuestra',
     privacy: 'Política de privacidad',
-    success: 'Ya estás en la lista. Busca The Weekend Drop en tu correo.',
+    success: 'Ya estás en la lista. The Weekend Drop empieza pronto y te llegará el primero.',
     fallback: 'Nuestro formulario tiene un problema. Puedes suscribirte en la página del boletín.',
     error: 'Algo salió mal. Inténtalo de nuevo.',
   },

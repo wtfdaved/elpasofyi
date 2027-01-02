@@ -7,16 +7,16 @@ import NewsletterForm from '../components/NewsletterForm';
 import { NEWS, cardDate } from '../content/news';
 
 export const metadata: Metadata = {
-  title: 'The Weekend Drop: a Free Weekly Email of Things to Do in El Paso',
+  title: 'The Weekend Drop: Free El Paso Weekend Picks, Coming Soon',
   description:
-    'One free email a week with what is worth doing in El Paso this weekend: events checked at their source, new places on our lists and the guides that fit the season.',
+    'Coming soon: a free email with what is worth doing in El Paso on the weekend. Join the list for events checked at their source, new places on our lists and the guides that fit the season.',
   alternates: { canonical: '/newsletter' },
 };
 
 const WHAT = [
   { icon: CalendarCheck, title: 'This weekend, checked', body: 'Events we have checked at the organizer’s own page, with the dates that matter. No guesses, no last year’s flyer.' },
   { icon: MapPin, title: 'From the same guide', body: 'The same checked listings and guides you find on elpaso.fyi, picked for the weekend ahead.' },
-  { icon: ShieldCheck, title: 'Short, and yours to stop', body: 'One email a week. Every issue has an unsubscribe link, and your address is used only to send the newsletter.' },
+  { icon: ShieldCheck, title: 'Short, and yours to stop', body: 'Every issue has an unsubscribe link, and your address is used only to send the newsletter.' },
 ];
 
 export default function NewsletterPage() {
@@ -28,12 +28,12 @@ export default function NewsletterPage() {
       <PageHero
         eyebrow="The Weekend Drop"
         title="El Paso’s weekend, in one free email"
-        dek="What is worth doing in El Paso this weekend, checked at the source and sent once a week. Free, short, and easy to stop."
+        dek="What is worth doing in El Paso on the weekend, checked at the source. Coming soon: join the list and get the first one. Free, short, and easy to stop."
       >
         <div className="max-w-xl rounded-xl2 bg-white/90 p-5 shadow-sm">
           <p className="flex items-center gap-2 text-teal">
             <Mail aria-hidden className="h-4 w-4" />
-            <span className="text-xs font-bold uppercase tracking-[0.16em]">Get the Weekend Drop</span>
+            <span className="text-xs font-bold uppercase tracking-[0.16em]">Join the list</span>
           </p>
           <div className="mt-3">
             <NewsletterForm />
@@ -43,7 +43,7 @@ export default function NewsletterPage() {
 
       <div className="container-custom py-10 sm:py-12">
         <Breadcrumbs items={[{ label: 'The Weekend Drop' }]} className="mb-6" />
-        <h2 className="text-2xl">What is in it</h2>
+        <h2 className="text-2xl">What will be in it</h2>
         <ul className="mt-5 grid gap-4 md:grid-cols-3">
           {WHAT.map(({ icon: Icon, title, body }) => (
             <li key={title} className="card p-6">
@@ -56,7 +56,7 @@ export default function NewsletterPage() {
 
         {recent.length > 0 && (
           <section className="mt-14">
-            <h2 className="text-2xl">The kind of picks you get</h2>
+            <h2 className="text-2xl">The kind of picks you will get</h2>
             <p className="mt-1 text-sm text-ink-soft">Our latest event roundups on the site.</p>
             <ul className="mt-5 grid gap-4 sm:grid-cols-2">
               {recent.map((p) => (
@@ -88,7 +88,7 @@ export default function NewsletterPage() {
           <div className="card p-6">
             <h2 className="font-heading text-lg">Own a local business?</h2>
             <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-              A featured business can add a short, labeled mention to the Weekend Drop during its featured month.{' '}
+              Once it starts, a featured business can add a short, labeled mention to the Weekend Drop during its featured month.{' '}
               <Link href="/featured" className="font-semibold text-sun hover:text-sun-deep">How featured spots work</Link>.
             </p>
           </div>

@@ -58,7 +58,7 @@ export function buildSearchIndex(): SearchItem[] {
     { type: 'Page', title: 'Submit an event or place', href: '/submit', line: 'Tell us what we are missing', text: words('submit event add listing suggest place correction') },
     { type: 'Page', title: 'Contact', href: '/contact', line: 'How to reach the editors', text: words('contact email editors correction tip reach us') },
     { type: 'Page', title: 'Get featured', href: '/featured', line: 'A labeled sponsor card for your business', text: words('featured sponsor advertise business listing') },
-    { type: 'Page', title: 'The Weekend Drop', href: '/newsletter', line: 'A free weekly email of things to do', text: words('newsletter weekend drop email subscribe sign up weekly') },
+    { type: 'Page', title: 'The Weekend Drop', href: '/newsletter', line: 'Free weekend picks by email, coming soon', text: words('newsletter weekend drop email subscribe sign up weekly') },
     { type: 'Page', title: 'El Paso quiz', href: '/quiz', line: 'How El Paso are you?', text: words('quiz trivia game test how el paso are you') },
     { type: 'Page', title: "Readers' Choice", href: '/vote', line: 'Vote for the best of El Paso', text: words('readers choice vote ballot best of el paso awards winners') },
     { type: 'Page', title: 'Sunset times', href: '/sunset', line: "Tonight's sunset and where to watch it", text: words('sunset sunrise times tonight golden hour where to watch') },
