@@ -58,8 +58,8 @@ export default function SiteFooter() {
                 <Mail className="h-5 w-5" aria-hidden="true" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-base font-bold leading-tight">Get The Weekend Drop</span>
-                <span className="mt-0.5 block text-[13px] leading-snug text-white/85">One free email a week on what to do</span>
+                <span className="block text-base font-bold leading-tight">Get El Paso in your inbox</span>
+                <span className="mt-0.5 block text-[13px] leading-snug text-white/85">Weekend picks, coming soon</span>
               </span>
               <ChevronRight className="h-5 w-5 shrink-0 text-white/80 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
             </Link>
