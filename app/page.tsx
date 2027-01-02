@@ -431,8 +431,8 @@ export default function HomePage() {
               <Mail className="h-4 w-4" />
               <span className="text-xs font-bold uppercase tracking-[0.16em]">The Weekend Drop</span>
             </p>
-            <h2 className="mt-3 text-3xl">What is worth doing this weekend, once a week.</h2>
-            <p className="mt-2 text-ink-soft">One email. Where to eat, what is open, what is happening.</p>
+            <h2 className="mt-3 text-3xl">El Paso weekend picks, coming soon.</h2>
+            <p className="mt-2 text-ink-soft">Where to eat, what is open and what is happening, in one free email. Join the list and get the first one.</p>
           </div>
           <div>
             <NewsletterForm />

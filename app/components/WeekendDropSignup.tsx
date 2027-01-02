@@ -3,10 +3,10 @@ import NewsletterForm from './NewsletterForm';
 
 const COPY = {
   en: {
-    pitch: 'What is worth doing in El Paso this weekend, in one free email each week.',
+    pitch: 'El Paso weekend picks in one free email, coming soon. Join the list and get the first one.',
   },
   es: {
-    pitch: 'Qué vale la pena hacer en El Paso este fin de semana, en un correo gratis cada semana (en inglés).',
+    pitch: 'Ideas para el fin de semana en El Paso en un correo gratis (en inglés), muy pronto. Únete a la lista y recibe el primero.',
   },
 } as const;
 

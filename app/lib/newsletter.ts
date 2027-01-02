@@ -12,7 +12,7 @@ export type SignupResult = {
   fallbackUrl?: string;
 };
 
-const SUCCESS = 'You are on the list. Look out for The Weekend Drop.';
+const SUCCESS = 'You are on the list. The Weekend Drop starts soon, and you will get the first one.';
 const FALLBACK = 'Our signup box is having trouble. You can join on our newsletter page instead.';
 
 function fallback(reason: string, detail?: unknown): SignupResult {

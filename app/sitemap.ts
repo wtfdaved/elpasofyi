@@ -81,7 +81,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/sports`, changeFrequency: 'weekly', priority: 0.7, ...withDate(SPORTS_CHECKED) },
     { url: `${base}/quiz`, changeFrequency: 'monthly', priority: 0.5, lastModified: day('2026-12-28') },
     { url: `${base}/neighborhoods/match`, changeFrequency: 'monthly', priority: 0.5, lastModified: day('2026-12-28') },
-    { url: `${base}/newsletter`, changeFrequency: 'monthly', priority: 0.5, lastModified: day('2026-12-28') },
+    { url: `${base}/newsletter`, changeFrequency: 'monthly', priority: 0.5, lastModified: day('2027-01-02') },
     { url: `${base}/partner`, changeFrequency: 'yearly', priority: 0.4, lastModified: day('2027-01-01') },
     { url: `${base}/featured`, changeFrequency: 'monthly', priority: 0.4, lastModified: day('2027-01-01') },
     { url: `${base}/badge`, changeFrequency: 'monthly', priority: 0.4, lastModified: day('2026-12-26') },

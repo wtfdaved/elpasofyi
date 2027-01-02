@@ -101,7 +101,7 @@ export const FAQ: FaqGroup[] = [
       },
       {
         q: 'Where do I find out what is going on this week?',
-        a: '[Today in El Paso](/today) has the forecast, the border and what is open today, [this weekend](/this-weekend) has our event picks, and you can [subscribe to our events calendar](/events) in Google, Apple or Outlook. [The Weekend Drop](/#newsletter) is our free weekly email.',
+        a: '[Today in El Paso](/today) has the forecast, the border and what is open today, [this weekend](/this-weekend) has our event picks, and you can [subscribe to our events calendar](/events) in Google, Apple or Outlook. [The Weekend Drop](/#newsletter), our free email of weekend picks, is coming soon.',
       },
     ],
   },
